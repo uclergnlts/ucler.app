@@ -1,9 +1,9 @@
 {
-  "_not": "Uygulamanın sürüm notları. Sayfa: /updates/ (İngilizce) ve /tr/guncellemeler/ (Türkçe), components/SurumNotlari.tsx. Yeni sürüm: listenin EN ÜSTÜNE bir öğe ekle. Mağazada yayına girdiği gün 'yayin' içine o platformun tarihini yaz (YYYY-AA-GG). Tarihi boş olan platform sayfada 'mağaza onayında' görünür. İki platformun da tarihi boşsa sürüm 'yakında' etiketiyle görünür. Maddeler tam cümleyle yazılır (docs/DOGAL-TURKCE.md).",
+  "_not": "Uygulamanın sürüm notları. Sayfa: /updates/ (İngilizce) ve /tr/guncellemeler/ (Türkçe), components/SurumNotlari.tsx. Yeni sürüm: listenin EN ÜSTÜNE bir öğe ekle. Yalnızca tek platforma çıkan sürümde 'yayin' içine yalnızca o platformu yaz. Mağazada yayına girdiği gün 'yayin' içine o platformun tarihini yaz (YYYY-AA-GG). Tarihi boş olan platform sayfada 'mağaza onayında' görünür. İki platformun da tarihi boşsa sürüm 'yakında' etiketiyle görünür. Maddeler tam cümleyle yazılır (docs/DOGAL-TURKCE.md).",
   "surumler": [
     {
       "surum": "1.2",
-      "yayin": { "ios": "", "android": "" },
+      "yayin": { "ios": "" },
       "tr": {
         "baslik": "App Store'da İngilizce görünüyor",
         "maddeler": [
