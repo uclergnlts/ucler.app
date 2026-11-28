@@ -2,8 +2,26 @@
   "_not": "Uygulamanın sürüm notları. Sayfa: /updates/ (İngilizce) ve /tr/guncellemeler/ (Türkçe), components/SurumNotlari.tsx. Yeni sürüm: listenin EN ÜSTÜNE bir öğe ekle. Mağazada yayına girdiği gün 'yayin' içine o platformun tarihini yaz (YYYY-AA-GG). Tarihi boş olan platform sayfada 'mağaza onayında' görünür. İki platformun da tarihi boşsa sürüm 'yakında' etiketiyle görünür. Maddeler tam cümleyle yazılır (docs/DOGAL-TURKCE.md).",
   "surumler": [
     {
-      "surum": "1.1.1",
+      "surum": "1.2",
       "yayin": { "ios": "", "android": "" },
+      "tr": {
+        "baslik": "App Store'da İngilizce görünüyor",
+        "maddeler": [
+          "App Store sayfası artık uygulamanın İngilizce ve Türkçe olduğunu gösteriyor. Önceden yalnızca Türkçe görünüyordu.",
+          "Uygulamanın adı ve mağaza görselleri yenilendi."
+        ]
+      },
+      "en": {
+        "baslik": "English shown on the App Store",
+        "maddeler": [
+          "The App Store page now shows that the app is in English and Turkish. Before, it only listed Turkish.",
+          "The app has a new name and new store screenshots."
+        ]
+      }
+    },
+    {
+      "surum": "1.1.1",
+      "yayin": { "ios": "2026-11-25", "android": "2026-11-25" },
       "tr": {
         "baslik": "Google ile giriş düzeldi",
         "maddeler": [
