@@ -44,7 +44,7 @@ const surumSirasi = (a: string, b: string) => {
 function yayinSatirlari(yayin: Record<Platform, string>, dil: Dil): string[] {
   const m = METIN[dil];
   if (yayin.ios && yayin.ios === yayin.android) return [`${m.ikisi} · ${tarih(yayin.ios, dil)}`];
-  return (["android", "ios"] as const).map((p) =>`${PLATFORM_AD[p]} · ${yayin[p] ? tarih(yayin[p], dil) : m.onayda}`);
+  return (["android", "ios"] as const).filter((p) => p in yayin).map((p) =>`${PLATFORM_AD[p]} · ${yayin[p] ? tarih(yayin[p], dil) : m.onayda}`);
 }
 
 export default function SurumNotlari({ dil }: { dil: Dil }) {
