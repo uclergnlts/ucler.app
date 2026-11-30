@@ -24,7 +24,7 @@ import { Icon } from "./icons";
 import { KayitSayfasi } from "./KayitDavet";
 import Bildir, { BildirDugme } from "./Bildir";
 import { Alt } from "./Soru";
-import { dogruMu, geriBaslik, geriMetin, hazir, ilkCevap, TestGovde, yonerge, type Cevap } from "./TestSoru";
+import { dogruCevap, dogruMu, geriBaslik, geriMetin, hazir, ilkCevap, TestGovde, yonerge, type Cevap } from "./TestSoru";
 import { Govde, Html, href, UstBar } from "./temel";
 import { Button } from "./ui/button";
 
@@ -142,7 +142,7 @@ export default function GunSorusu({ havuz }: { havuz: Record<string, TekrarSoru 
       try { sonuc = sunucuSonuc(await sunucuBitir(cevap, Q.iz, ok)) ?? sonuc; } catch { /* bağlantı yok: sonuç bu cihazda kalır, kaydedilmedi */ }
       setBekle(false);
     }
-    gunKayitYaz({ ...kayit, sonuc });
+    gunKayitYaz({ ...kayit, sonuc, cevap });
     kaydet("soru");
     olay("gunun_sorusu_bitti", { dogru: ok ? 1 : 0, sn: Math.round(ms / 1000) });
     setDurum("sonuc");
@@ -208,6 +208,9 @@ export default function GunSorusu({ havuz }: { havuz: Record<string, TekrarSoru 
   } else if (durum === "sonuc" && kayit?.sonuc) {
     const s = kayit.sonuc, ok = s.dogru, Kupa = Icon.kupa, Seri = Icon.seri;
     const digerleri = (s.ist?.kisi ?? 0) - 1;
+    // Uygulama kapanıp açılınca ekrandaki cevap kaybolur: kayıttaki cevap, o da yoksa doğrusu gösterilir.
+    const verilen = (cevap ?? kayit.cevap) as Cevap | undefined;
+    const goster = verilen ?? dogruCevap(Q);
     govde = (
       <section className="grid gap-4" data-ders={ders}>
         <motion.div
@@ -248,10 +251,10 @@ export default function GunSorusu({ havuz }: { havuz: Record<string, TekrarSoru 
 
         <article className="grid gap-3 rounded-2xl border border-border bg-card p-4">
           <Html as="div" className="font-display text-[17px] font-bold" html={Q.q} />
-          {cevap !== undefined && <TestGovde q={Q} cevap={cevap} setCevap={() => {}} sonuc={ok} sec={() => {}} tohum={key!} />}
+          {goster !== undefined && <TestGovde q={Q} cevap={goster} setCevap={() => {}} sonuc={verilen !== undefined ? ok : true} sec={() => {}} tohum={key!} />}
           <div>
             <b className={cn("block text-[15px]", ok ? "text-good" : "text-bad")}>{geriBaslik(Q, ok)}</b>
-            <Html as="p" className="text-[15px] leading-normal" html={geriMetin(Q, cevap ?? ilkCevap(Q), ok)} />
+            <Html as="p" className="text-[15px] leading-normal" html={geriMetin(Q, verilen ?? ilkCevap(Q), ok)} />
           </div>
         </article>
         <p className="text-center text-[14px] font-semibold text-muted-foreground">{cev("Yeni soru {0} sonra.", yeniSoruya())}</p>

@@ -55,6 +55,15 @@ export function dogruMu(q: Question, c: Cevap): boolean {
   return false;
 }
 
+/** Etkileşimli sorunun doğru cevabı (sonuç ekranında öğrencinin cevabı bilinmiyorsa doğrusu gösterilir). Sayı ve sahne için yok. */
+export function dogruCevap(q: Question): Cevap | undefined {
+  if (secmeli(q)) return q.a;
+  if (q.tur === "sirala") return q.ogeler.map((_, i) => i);
+  if (q.tur === "eslestir") return q.ciftler.map((_, i) => i);
+  if (q.tur === "ayir") return q.ogeler.map((o) => o[1]);
+  return undefined;
+}
+
 /** Doğru cevabı gösterir. Binlik ayracı nokta olunca "2.700" ondalık "2,7" sanılabiliyor; bu yüzden 9999'a kadar
  *  ayraç konmaz (2700), daha büyük sayılar boşlukla gruplanır (103 000). Ondalık ayracı virgüldür. */
 const sayiYaz = (x: number) =>
