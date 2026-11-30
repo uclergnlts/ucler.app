@@ -25,6 +25,8 @@ Araç: `tools/seo-haftalik.mjs`. Rapor: `seo/haftalik/oneri-YYYY-AA-GG.md` (orta
 
 Raporun sonunda ayrıca **soru ve sorgu fırsatları** listelenir: Search Console regex filtrelerinin Türkçe + İngilizce karşılıkları (soru, tanım, nasıl, öğrenme, 4+ kelime; kalıplar `SORGU_KALIPLARI`). Bunlar öneri değil bilgidir; bir sayfaya soru başlığı eklemek yine tek öneri ve onayla yapılır.
 
+**Hedef kitle (Üçler 2026-11-30):** ABD ve Avrupa'dan gelen kullanıcı Türkiye'den gelenden çok daha değerli (abonelik dolar/euro ile planlanır). Bu yüzden İngilizce sayfalardaki (/en/, /drawings/, /updates/, /) adayların tahmini kazancı 5 ile çarpılır (`KURAL.hedefCarpan`), dizin denetimi önce İngilizce sayfalara bakar ve raporun başında İngilizce sayfalar ile ABD + Avrupa / Türkiye gösterimleri ayrı yazılır.
+
 Toplam gösterim 28 günde 300'ün altındaysa ince ayar önerilmez; rapor bunu açıkça söyler ve en güçlü sinyali yalnız bilgi olarak verir.
 
 ## Kurulum (yapıldı 2026-11-25)
