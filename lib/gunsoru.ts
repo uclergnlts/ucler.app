@@ -45,7 +45,8 @@ export function gununSorusu(havuz: string[], gun: string): string | undefined {
 export type GunSonuc = { dogru: boolean; ms: number; puan: number; kayitli: boolean; seri?: number; ist?: { kisi: number; dogru: number; gectigin: number } | null };
 /** Bu cihazdaki kayıt. basla: süre başladığı an (cihaz saati, sunucudan geldiyse ona göre düzeltilmiş). */
 /** misafir: hesapsız başlandı; sonradan giriş yapılsa da sunucuya taşınmaz. */
-export type GunKayit = { g: string; soru: string; basla: number; misafir?: boolean; sonuc?: GunSonuc };
+/** cevap: öğrencinin verdiği cevap; uygulama kapanıp açılınca sonuç ekranında yine gösterilsin diye saklanır. */
+export type GunKayit = { g: string; soru: string; basla: number; misafir?: boolean; sonuc?: GunSonuc; cevap?: unknown };
 
 const BOS = null as GunKayit | null;
 const oku = () => {
