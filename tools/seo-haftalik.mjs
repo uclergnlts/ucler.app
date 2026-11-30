@@ -42,7 +42,16 @@ export const KURAL = {
   yamyam: { minGosterim: 50, minPay: 0.2 }, // aynı sorguda iki sayfa, her biri ≥%20 pay
   dusen: { minOncekiTik: 10, dususOrani: 0.4 }, // tıklama ≥%40 düştü
   bosluk: { minGosterim: 30, minSira: 20 }, // gösterim var ama ilk 2 sayfada değiliz
+  // Hedef kitle (Üçler 2026-11-30): ABD/Avrupa'dan 10 kullanıcı Türkiye'den 50 kullanıcıdan değerli.
+  // İngilizce sayfadaki adayın tahmini kazancı bu katsayıyla çarpılır; tek öneri önce oradan seçilir.
+  hedefCarpan: 5,
 };
+
+// İngilizce sayfalar: /en/ kopyası ve İngilizce tanıtım sayfaları.
+export const ingilizceSayfa = (u) => /^https:\/\/ucler\.app\/(en\/.*|drawings\/|updates\/)?$/.test(u || "");
+// ABD ve Avrupa (Search Console ülke kodları, ISO 3166-1 alfa-3 küçük harf).
+export const HEDEF_ULKELER = new Set(("usa can gbr irl aus nzl deu fra ita esp prt nld bel lux aut che dnk swe nor fin isl " +
+  "pol cze svk hun svn hrv rou bgr grc cyp mlt est lva ltu").split(" "));
 
 // Sıraya göre kabaca beklenen tıklama oranı (genel sektör eğrisi, kesin değil).
 export function beklenenCtr(sira) {
@@ -130,6 +139,7 @@ async function satirlar(jeton, [bas, son], boyutlar) {
       hepsi.push({
         sayfa: boyutlar.includes("page") ? x.keys[boyutlar.indexOf("page")] : undefined,
         sorgu: boyutlar.includes("query") ? x.keys[boyutlar.indexOf("query")] : undefined,
+        ulke: boyutlar.includes("country") ? x.keys[boyutlar.indexOf("country")] : undefined,
         tik: x.clicks,
         gosterim: x.impressions,
         sira: x.position,
@@ -163,15 +173,18 @@ export async function veriCek() {
   if (!sa) throw new Error("GSC_SERVIS_HESABI tanımlı değil. Kurulum: docs/SEO-HAFTALIK.md");
   const jeton = await googleJeton(sa);
   const d = donemler();
-  const [ciftSimdi, ciftOnceki, sayfaSimdi, sayfaOnceki, haritalar] = await Promise.all([
+  const [ciftSimdi, ciftOnceki, sayfaSimdi, sayfaOnceki, haritalar, ulkeSimdi] = await Promise.all([
     satirlar(jeton, d.simdi, ["page", "query"]),
     satirlar(jeton, d.onceki, ["page", "query"]),
     satirlar(jeton, d.simdi, ["page"]),
     satirlar(jeton, d.onceki, ["page"]),
     gsc(jeton, `/webmasters/v3/sites/${encodeURIComponent(MULK)}/sitemaps`),
+    satirlar(jeton, d.simdi, ["country"]),
   ]);
   // Önemli sayfaların dizin durumu (URL Denetimi API, günde 2000 hak; 25 tane yeter).
-  const adresler = (await siteHaritasiAdresleri()).slice(0, 25);
+  // İngilizce sayfalar önce denetlenir (hedef kitle ABD/Avrupa).
+  const hepsi = await siteHaritasiAdresleri();
+  const adresler = [...hepsi.filter(ingilizceSayfa), ...hepsi.filter((u) => !ingilizceSayfa(u))].slice(0, 25);
   // Her denetim ~6 sn sürüyor; 5'erli gruplar halinde paralel.
   const denetle = async (u) => {
     try {
@@ -191,6 +204,7 @@ export async function veriCek() {
     ciftOnceki,
     sayfaSimdi,
     sayfaOnceki,
+    ulkeSimdi,
     siteHaritalari: haritalar.sitemap || [],
     haritadakiSayfaSayisi: adresler.length,
     dizin,
@@ -224,6 +238,17 @@ export function analiz(veri, deneyler = [], bugun = new Date()) {
   const toplamGosterim = [...sayfa.values()].reduce((s, a) => s + a.gosterim, 0);
   const toplamTik = [...sayfa.values()].reduce((s, a) => s + a.tik, 0);
   sonuc.ozet = { toplamGosterim, toplamTik, sayfaSayisi: sayfa.size };
+  // Hedef kitle özeti: İngilizce sayfalar ve ABD/Avrupa aramaları.
+  const en = [...sayfa.values()].filter((a) => ingilizceSayfa(a.sayfa));
+  const hu = (veri.ulkeSimdi || []).filter((r) => HEDEF_ULKELER.has(r.ulke));
+  const tr = (veri.ulkeSimdi || []).filter((r) => r.ulke === "tur");
+  const say = (l, k) => l.reduce((t, r) => t + r[k], 0);
+  sonuc.hedef = {
+    enGosterim: say(en, "gosterim"), enTik: say(en, "tik"),
+    huGosterim: say(hu, "gosterim"), huTik: say(hu, "tik"),
+    trGosterim: say(tr, "gosterim"), trTik: say(tr, "tik"),
+    ulkeVar: Array.isArray(veri.ulkeSimdi),
+  };
 
   // 0) Teknik sağlık: önce bunlar.
   if (!veri.siteHaritalari?.length)
@@ -358,6 +383,7 @@ export function analiz(veri, deneyler = [], bugun = new Date()) {
       });
   }
 
+  for (const a of sonuc.adaylar) if (ingilizceSayfa(a.sayfa)) a.kazanc *= KURAL.hedefCarpan;
   sonuc.adaylar.sort((x, y) => y.kazanc - x.kazanc);
   sonuc.azVeri = toplamGosterim < KURAL.azVeriGosterim;
 
@@ -422,6 +448,9 @@ export function rapor(veri, s) {
     const bt = veri.bing.reduce((t, r) => t + r.tik, 0);
     satir.push(`Bing: ${bg} gösterim, ${bt} tıklama.`);
   } else satir.push(`Bing: bağlı değil.`);
+  const h = s.hedef;
+  satir.push(`Hedef kitle: İngilizce sayfalar ${h.enGosterim} gösterim, ${h.enTik} tıklama.` +
+    (h.ulkeVar ? ` ABD + Avrupa ${h.huGosterim} gösterim, ${h.huTik} tıklama; Türkiye ${h.trGosterim} gösterim, ${h.trTik} tıklama.` : ""));
   const dz = (veri.dizin || []).filter((d) => d.karar);
   if (dz.length) satir.push(`Dizin: haritadaki ilk ${dz.length} sayfadan ${dz.filter((d) => d.karar === "PASS").length} tanesi Google dizininde.`);
   satir.push("", "## Bu haftanın tek önerisi", "", `**${o.baslik}**`, "", `Kanıt: ${o.kanit}`, "", `Önerilen değişiklik: ${o.degisiklik}`);
