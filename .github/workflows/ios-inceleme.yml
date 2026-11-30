@@ -1,0 +1,23 @@
+name: iOS incelemeye gönder
+# App Store Connect'e yüklenmiş bir build'i yeni sürüm olarak açar ve Apple incelemesine gönderir (tools/asc_gonder.py).
+# Actions > iOS incelemeye gönder > Run workflow. Onaydan sonra sürüm kendiliğinden yayınlanır.
+on:
+  workflow_dispatch:
+    inputs:
+      surum:
+        description: "Sürüm adı (content/surumler.json'da notu olmalı)"
+        default: "1.2.1"
+      build:
+        description: "Build numarası (iOS TestFlight çalıştırma numarası)"
+        required: true
+jobs:
+  gonder:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyjwt cryptography requests
+      - run: python3 tools/asc_gonder.py "${{ inputs.surum }}" "${{ inputs.build }}"
+        env:
+          ASC_ANAHTAR: ${{ secrets.ASC_ANAHTAR }}
+          ASC_ANAHTAR_ID: ${{ secrets.ASC_ANAHTAR_ID }}
+          ASC_YAYINCI_ID: ${{ secrets.ASC_YAYINCI_ID }}
