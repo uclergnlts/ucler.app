@@ -2,8 +2,26 @@
   "_not": "Uygulamanın sürüm notları. Sayfa: /updates/ (İngilizce) ve /tr/guncellemeler/ (Türkçe), components/SurumNotlari.tsx. Yeni sürüm: listenin EN ÜSTÜNE bir öğe ekle. Yalnızca tek platforma çıkan sürümde 'yayin' içine yalnızca o platformu yaz. Mağazada yayına girdiği gün 'yayin' içine o platformun tarihini yaz (YYYY-AA-GG). Tarihi boş olan platform sayfada 'mağaza onayında' görünür. İki platformun da tarihi boşsa sürüm 'yakında' etiketiyle görünür. Maddeler tam cümleyle yazılır (docs/DOGAL-TURKCE.md).",
   "surumler": [
     {
+      "surum": "1.2.1",
+      "yayin": { "ios": "", "android": "" },
+      "tr": {
+        "baslik": "Günün sorusunda cevabın kaybolmuyor",
+        "maddeler": [
+          "Günün sorusunu çözdükten sonra uygulamayı kapatıp açınca cevabın yine görünüyor. Önceden sonuç ekranında ne cevabın ne de doğru cevap görünüyordu.",
+          "Bize gelen bir hata bildirimi sayesinde bu sorunu bulduk. Teşekkürler!"
+        ]
+      },
+      "en": {
+        "baslik": "Your question of the day answer stays",
+        "maddeler": [
+          "After you answer the question of the day, your answer is still there when you open the app again. Before, the result screen showed neither your answer nor the correct one.",
+          "We found this thanks to a bug report from a learner. Thank you!"
+        ]
+      }
+    },
+    {
       "surum": "1.2",
-      "yayin": { "ios": "" },
+      "yayin": { "ios": "2026-11-29" },
       "tr": {
         "baslik": "App Store'da İngilizce görünüyor",
         "maddeler": [
