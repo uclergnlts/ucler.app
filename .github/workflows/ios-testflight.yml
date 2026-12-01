@@ -37,6 +37,14 @@ jobs:
             <key>signingStyle</key><string>automatic</string>
           </dict></plist>
           PLIST
+      - name: Eski geliştirme sertifikalarını sil (Apple sınırı dolmasın)
+        run: |
+          pip3 install --quiet pyjwt cryptography requests || pip3 install --quiet --break-system-packages pyjwt cryptography requests
+          python3 tools/asc_sertifika_temizle.py
+        env:
+          ASC_ANAHTAR: ${{ secrets.ASC_ANAHTAR }}
+          ASC_ANAHTAR_ID: ${{ secrets.ASC_ANAHTAR_ID }}
+          ASC_YAYINCI_ID: ${{ secrets.ASC_YAYINCI_ID }}
       - name: Derle (archive)
         run: |
           xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release \
