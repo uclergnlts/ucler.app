@@ -28,6 +28,15 @@ import { S30, S30_FRAMES } from './shorts/s30/Video';
 import { S31, S31_FRAMES } from './shorts/s31/Video';
 import { S37, S37_FRAMES } from './shorts/s37/Video';
 import { S38, S38_FRAMES } from './shorts/s38/Video';
+import { S39, S39_FRAMES } from './shorts/s39/Video';
+import { S40, S40_FRAMES } from './shorts/s40/Video';
+import { S41, S41_FRAMES } from './shorts/s41/Video';
+import { S42, S42_FRAMES } from './shorts/s42/Video';
+import { S43, S43_FRAMES } from './shorts/s43/Video';
+import { S44, S44_FRAMES } from './shorts/s44/Video';
+import { S45, S45_FRAMES } from './shorts/s45/Video';
+import { S46, S46_FRAMES } from './shorts/s46/Video';
+import { S47, S47_FRAMES } from './shorts/s47/Video';
 import { S20, S20_FRAMES } from './shorts/s20/Video';
 import { S21, S21_FRAMES } from './shorts/s21/Video';
 
@@ -75,6 +84,15 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="S31" component={S31} durationInFrames={S31_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="S37" component={S37} durationInFrames={S37_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="S38" component={S38} durationInFrames={S38_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="S39" component={S39} durationInFrames={S39_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="S40" component={S40} durationInFrames={S40_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="S41" component={S41} durationInFrames={S41_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="S42" component={S42} durationInFrames={S42_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="S43" component={S43} durationInFrames={S43_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="S44" component={S44} durationInFrames={S44_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="S45" component={S45} durationInFrames={S45_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="S46" component={S46} durationInFrames={S46_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="S47" component={S47} durationInFrames={S47_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="S20" component={S20} durationInFrames={S20_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="S21" component={S21} durationInFrames={S21_FRAMES} fps={30} width={1080} height={1920} />
   </>
