@@ -357,6 +357,7 @@ const S12: React.FC = () => {
 
 const short = makeShort({
   kod: 's37',
+  logoYok: true,
   words: WORDS,
   voiceLen: 23.25,
   tail: 0.55,

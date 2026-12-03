@@ -351,6 +351,8 @@ export const makeShort = (o: {
   tema?: 'gece';
   /** Gece temasında çekim başına "ŞEKİL n · ..." notu (plan sırasıyla). */
   sekil?: string[];
+  /** true: sağ üst logo çizilmez (hızlandırma sonrası ffmpeg ile sabit katman olarak eklenir). */
+  logoYok?: boolean;
 }) => {
   const esle = o.esle ?? {};
   const tail = o.tail ?? 0.7;
@@ -411,9 +413,9 @@ export const makeShort = (o: {
           <div>{o.baslik[0]}</div>
           <div style={{ color: o.vurgu ?? '#FFD54A' }}>{o.baslik[1]}</div>
         </div>
-        <div style={{ position: 'absolute', right: 44, top: 96, fontFamily, fontWeight: 800, fontSize: 30, color: 'rgba(255,255,255,0.85)', textShadow: '0 2px 6px rgba(0,0,0,0.6)' }}>
+        {!o.logoYok && <div style={{ position: 'absolute', right: 44, top: 96, fontFamily, fontWeight: 800, fontSize: 30, color: 'rgba(255,255,255,0.85)', textShadow: '0 2px 6px rgba(0,0,0,0.6)' }}>
           ucler<span style={{ color: '#F2C21A' }}>.</span>
-        </div>
+        </div>}
           </>
         )}
         <Sequence from={fr(OFF)} durationInFrames={fr(o.voiceLen + 0.1)}>
