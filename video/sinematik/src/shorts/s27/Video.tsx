@@ -270,6 +270,7 @@ const S8: React.FC = () => {
 
 const short = makeShort({
   kod: 's27',
+  logoYok: true,
   words: WORDS,
   voiceLen: 23.55,
   tail: 0.55,

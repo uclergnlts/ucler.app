@@ -250,6 +250,7 @@ const S9: React.FC = () => {
 
 const short = makeShort({
   kod: 's24',
+  logoYok: true,
   words: WORDS,
   voiceLen: 17.65,
   tail: 0.55,

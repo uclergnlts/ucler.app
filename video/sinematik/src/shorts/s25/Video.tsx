@@ -283,6 +283,7 @@ const S10: React.FC = () => {
 
 const short = makeShort({
   kod: 's25',
+  logoYok: true,
   words: WORDS,
   voiceLen: 19.41,
   tail: 0.55,
