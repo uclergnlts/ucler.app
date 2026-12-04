@@ -21,6 +21,7 @@ import { S23, S23_FRAMES } from './shorts/s23/Video';
 import { S24, S24_FRAMES } from './shorts/s24/Video';
 import { S25, S25_FRAMES } from './shorts/s25/Video';
 import { S26, S26_FRAMES } from './shorts/s26/Video';
+import { S32, S32_FRAMES } from './shorts/s32/Video';
 import { S27, S27_FRAMES } from './shorts/s27/Video';
 import { S28, S28_FRAMES } from './shorts/s28/Video';
 import { S29, S29_FRAMES } from './shorts/s29/Video';
@@ -77,6 +78,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="S24" component={S24} durationInFrames={S24_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="S25" component={S25} durationInFrames={S25_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="S26" component={S26} durationInFrames={S26_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="S32" component={S32} durationInFrames={S32_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="S27" component={S27} durationInFrames={S27_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="S28" component={S28} durationInFrames={S28_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="S29" component={S29} durationInFrames={S29_FRAMES} fps={30} width={1080} height={1920} />
