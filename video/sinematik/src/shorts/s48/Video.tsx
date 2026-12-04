@@ -1,5 +1,5 @@
 /**
- * S-48 (sessiz) v2: havuza düşen telefon. Pirinç suyu çekmez, silika jel çeker. Konuşma YOK.
+ * S-48 (sessiz) v3: havuza düşen telefon. Pirinç suyu çekmez, silika jel çeker. Konuşma YOK. Tek sahne + tek kamera.
  * Kaynak: Apple destek sayfası (Şubat 2024): ıslak iPhone'u pirince koymayın, küçük pirinç parçaları telefona zarar verebilir;
  * konnektör aşağı bakacak şekilde avuca hafifçe vurun, kuru ve hava alan bir yerde bırakın.
  * Arka planlar: mevcut Nano Banana çizimleri b16 banyo, b07 mutfak, b08 masa, b09 yatak odası penceresi.
@@ -9,9 +9,9 @@ import React from 'react';
 import { AbsoluteFill, Easing, interpolate, Sequence, useCurrentFrame } from 'remotion';
 import { fontDuz } from '../../fonts';
 import { clamp, INK } from '../../kit';
-import { Cizgi, CizgiProps, FPS, HEAD, HOOD, pop } from '../ortak';
+import { Cizgi, CizgiProps, FPS, HEAD, pop, SDefs } from '../ortak';
 import { Carpi, Kronometre, Onay, rnd } from '../parca';
-import { Arka, Duz, Panel, Sahne } from '../yb/ortak-yb';
+import { Arka } from '../yb/ortak-yb';
 
 export const S48_SURE = 28.0;
 export const S48_FRAMES = Math.round(S48_SURE * FPS);
@@ -119,52 +119,6 @@ const Sicrama: React.FC<{ x: number; y: number; t: number; ts: number; n?: numbe
 };
 
 /** Pirinç kâsesi. gom: telefonun gömülme oranı 0..1 (telefon dışarıda çizilir, burada ön pirinç tabakası). */
-const PIRINC = Array.from({ length: 90 }, (_, i) => ({ x: (rnd(i + 0.3) - 0.5) * 2, y: rnd(i + 7.1), r: rnd(i + 2.2) * 180 }));
-const KaseArka: React.FC<{ x: number; y: number; s?: number }> = ({ x, y, s = 1 }) => (
-  <g transform={`translate(${x} ${y}) scale(${s})`}>
-    <ellipse cx={0} cy={0} rx={250} ry={62} fill="#E9DCC0" stroke={INK} strokeWidth={10} />
-    <ellipse cx={0} cy={-10} rx={200} ry={70} fill="#F6EBCF" />
-  </g>
-);
-const KaseOn: React.FC<{ x: number; y: number; s?: number }> = ({ x, y, s = 1 }) => (
-  <g transform={`translate(${x} ${y}) scale(${s})`}>
-    {/* ön tepe: telefonun alt kısmını örter */}
-    <path d="M-235 0 Q-120 -60 0 -40 Q120 -60 235 0 Z" fill="#F6EBCF" />
-    {PIRINC.map((p, i) => (
-      <ellipse key={i} cx={p.x * 215} cy={-38 + p.y * 40 + Math.abs(p.x) * 10} rx={10} ry={5} fill="#FFF7E2" stroke="#C9B48A" strokeWidth={2.5} transform={`rotate(${p.r} ${p.x * 215} ${-38 + p.y * 40 + Math.abs(p.x) * 10})`} />
-    ))}
-    <path d="M-250 0 Q-240 200 0 210 Q240 200 250 0 Z" fill="#3E6FD6" stroke={INK} strokeWidth={10} strokeLinejoin="round" />
-    <path d="M-200 60 Q0 100 200 60" stroke="#fff" strokeWidth={10} fill="none" opacity={0.35} strokeLinecap="round" />
-    <ellipse cx={-150} cy={90} rx={18} ry={44} fill="#fff" opacity={0.22} />
-  </g>
-);
-
-/** Pirinç kavanozu. */
-const Kavanoz: React.FC<{ x: number; y: number; s?: number; r?: number }> = ({ x, y, s = 1, r = 0 }) => (
-  <g transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`}>
-    <rect x={-70} y={-150} width={140} height={34} rx={10} fill="#C1272D" stroke={INK} strokeWidth={8} />
-    <rect x={-80} y={-118} width={160} height={200} rx={34} fill="#DDEBFF" fillOpacity={0.55} stroke={INK} strokeWidth={8} />
-    <rect x={-68} y={-70} width={136} height={140} rx={26} fill="#F6EBCF" />
-    {Array.from({ length: 22 }, (_, i) => (
-      <ellipse key={i} cx={-55 + rnd(i + 1) * 110} cy={-60 + rnd(i + 5) * 120} rx={7} ry={3.5} fill="#FFF7E2" stroke="#C9B48A" strokeWidth={2} />
-    ))}
-    <rect x={-50} y={-20} width={100} height={44} rx={8} fill="#fff" stroke={INK} strokeWidth={5} />
-    <text y={12} textAnchor="middle" fontFamily={fontDuz} fontWeight={800} fontSize={30} fill={INK}>RICE</text>
-  </g>
-);
-
-/** Rüzgâr/hava akışı çizgileri. */
-const Hava: React.FC<{ t: number; x0: number; y0: number; x1: number; y1: number; o?: number }> = ({ t, x0, y0, x1, y1, o = 1 }) => (
-  <g opacity={o}>
-    {Array.from({ length: 6 }, (_, i) => {
-      const u = (t * 0.7 + i / 6) % 1;
-      const cx = x0 + (x1 - x0) * u;
-      const cy = y0 + (y1 - y0) * u + Math.sin(u * 6 + i) * 30 + (i - 2.5) * 40;
-      return <path key={i} d={`M${cx - 120} ${cy} q60 -26 120 0 q40 18 70 0`} stroke="#E8F4FF" strokeWidth={8} fill="none" strokeLinecap="round" opacity={Math.sin(u * Math.PI) * 0.8} />;
-    })}
-  </g>
-);
-
 /** Hız çizgileri (koşu). */
 const HizCizgi: React.FC<{ x: number; y: number; t: number; o?: number }> = ({ x, y, t, o = 1 }) => (
   <g opacity={o}>
@@ -178,24 +132,243 @@ const HizCizgi: React.FC<{ x: number; y: number; t: number; o?: number }> = ({ x
 /** Yürüme/koşu bacak ve gövde salınımı. */
 const adim = (t: number, hz: number, a: number) => ({ bacak: Math.sin(t * hz * Math.PI * 2) * a, zipla: -Math.abs(Math.sin(t * hz * Math.PI * 2)) * a * 0.6 });
 
-/** Çizgi'nin üstten inen kolu (yakın çekim): omuz ekranın dışında. */
-const Kol: React.FC<{ x: number; y: number; elde?: React.ReactNode }> = ({ x, y, elde }) => (
-  <g>
-    <path d={`M${x + 260} -120 Q${x + 160} ${y - 300} ${x} ${y}`} stroke={INK} strokeWidth={108} fill="none" strokeLinecap="round" />
-    <path d={`M${x + 260} -120 Q${x + 160} ${y - 300} ${x} ${y}`} stroke={HOOD} strokeWidth={90} fill="none" strokeLinecap="round" />
-    {elde}
-    <circle cx={x} cy={y} r={42} fill={HEAD} stroke={INK} strokeWidth={6} />
-  </g>
-);
+/* =====================================================================
+ * v3: tek sahne + tek kamera. Telefon her yerde aynı boyda (130 birim).
+ * Pirinç ve silika yakın planları ayrı panel değil: kamera aynı sahnede bardağa/kavanoza yaklaşır.
+ * ===================================================================== */
 
-/* ---------------- havuz başı (geniş plan) ---------------- */
-
-// Yerleşim (arka plan buna göre çizilir / uyarlanır)
-const L = { zemin: 1430, kenar: 600, su: 1510, dip: 1900, masaY: 1172, masaX0: 285, masaX1: 600, bardakX: 345, kutuX: 455 };
+/** Döngüde kesintisiz olsun diye sürekli hareketler 28 sn'nin tam katı periyotla döner. */
+const W = (2 * Math.PI) / 28;
+const L = { zemin: 1430, kenar: 600, su: 1446, masaY: 1172, masaX0: 255, masaX1: 622, pirincX: 430, silikaX: 315 };
 const BG_HAVUZ: string | null = null; // Nano Banana gelince '37' gibi
+const CZ_S = 0.95;
+const TEL_BOY = 130; // telefonun uzun kenarı (sahne birimi)
+const TEL_S = TEL_BOY / 420; // Tel bileşeni için ölçek
+const YAN_S = TEL_BOY / 140; // TelYan için ölçek
+const KAP = { w: 96, h: 150 }; // bardak/kavanoz
+const KAP_UST = L.masaY - KAP.h;
+const KAP_TEL_Y = L.masaY - 8 - TEL_BOY / 2; // kaptaki telefonun merkezi
+const KENAR_X = 562; // telefonun bırakıldığı masa ucu
 
-/** Geçici kodla çizilmiş havuz başı (Nano Banana gelene kadar). */
-const HavuzArkaKod: React.FC = () => (
+/* ---------------- kamera ---------------- */
+
+type Kam = { z: number; F: [number, number]; S: [number, number] };
+const GENIS: Kam = { z: 1.6, F: [480, 1290], S: [480, 1290] };
+const yakin = (x: number, z = 6.6): Kam => ({ z, F: [x, KAP_TEL_Y], S: [540, 1080] });
+const karis = (a: Kam, b: Kam, u: number): Kam => {
+  // yakınlaşmayı logaritmik karıştır: hız sabit hissedilir
+  const z = Math.exp(Math.log(a.z) + (Math.log(b.z) - Math.log(a.z)) * u);
+  const w = (z - a.z) / (b.z - a.z || 1);
+  const m = (p: [number, number], q: [number, number]): [number, number] => [p[0] + (q[0] - p[0]) * w, p[1] + (q[1] - p[1]) * w];
+  return { z, F: m(a.F, b.F), S: m(a.S, b.S) };
+};
+const kamera = (t: number): Kam => {
+  const P = yakin(L.pirincX);
+  const P2 = yakin(L.pirincX, 7.4);
+  const Si = yakin(L.silikaX);
+  const Si2 = yakin(L.silikaX, 7.4);
+  if (t >= 6.0 && t < 7.0) return karis(GENIS, P, io(lin(t, 6.0, 7.0)));
+  if (t >= 7.0 && t < 10.8) return karis(P, P2, io(lin(t, 7.0, 10.8)));
+  if (t >= 10.8 && t < 11.6) return karis(P2, GENIS, io(lin(t, 10.8, 11.6)));
+  if (t >= 13.9 && t < 14.7) return karis(GENIS, Si, io(lin(t, 13.9, 14.7)));
+  if (t >= 14.7 && t < 19.4) return karis(Si, Si2, io(lin(t, 14.7, 19.4)));
+  if (t >= 19.4 && t < 20.2) return karis(Si2, GENIS, io(lin(t, 19.4, 20.2)));
+  return GENIS;
+};
+
+/* ---------------- Çizgi pozu + el konumu ---------------- */
+
+type Poz = CizgiProps & { tut?: boolean };
+/** Cizgi bileşenindeki kol hesabının aynısı: sağ elin dünya konumu. */
+const elKonum = (p: Poz): [number, number] => {
+  const k = p.kolSag ?? [12, 10];
+  const r = (d: number) => (d * Math.PI) / 180;
+  const hipY = -250;
+  const shY = hipY - 210;
+  const ex = 58 + Math.sin(r(k[0])) * 112;
+  const ey = shY + 14 + Math.cos(r(k[0])) * 112;
+  const hx = ex + Math.sin(r(k[0] + k[1])) * 104;
+  const hy = ey + Math.cos(r(k[0] + k[1])) * 104;
+  const e = r(p.egim ?? 0);
+  const dx = hx;
+  const dy = hy - hipY;
+  const rx = dx * Math.cos(e) - dy * Math.sin(e);
+  const ry = dx * Math.sin(e) + dy * Math.cos(e) + hipY;
+  const s = p.s ?? 1;
+  return [p.x + rx * s, p.y + ry * s];
+};
+
+const yurur = (t: number, a: number, b: number, x0: number, x1: number, hz = 1.8, amp = 22) => {
+  const k = io(lin(t, a, b));
+  const ic = t > a && t < b;
+  const w = adim(t - a, hz, amp);
+  return { x: x0 + (x1 - x0) * k, y: L.zemin + (ic ? w.zipla : 0), bacak: ic ? w.bacak : 0, kolSol: (ic ? [20 - w.bacak * 1.2, 20] : [12, 10]) as [number, number] };
+};
+
+const poz = (t0: number): Poz => {
+  const t = t0 >= 26.0 ? t0 - 28 : t0; // döngü
+  const base = { s: CZ_S, golge: true } as const;
+  // -2..0.55: telefonu masaya bırakmış, sola yürüyüp çıkar; sonra sesle döner
+  if (t < 0.55) {
+    if (t < -1.0) {
+      const w = yurur(t, -2.0, -1.0, 460, 30, 1.8);
+      return { ...base, ...w, goz: 'mutlu', agiz: 'gulus', bakis: [-1, 0], kolSag: [12 + w.bacak, 10] };
+    }
+    return { ...base, x: 30, y: L.zemin, goz: t > 0.3 ? 'sok' : 'acik', agiz: t > 0.3 ? 'o' : 'gulus', kas: t > 0.3 ? 'kalkik' : 'duz', bakis: [1, 0] };
+  }
+  if (t < 1.35) {
+    const w = yurur(t, 0.55, 1.35, 30, 470, 2.8, 30);
+    return { ...base, ...w, goz: 'sok', agiz: 'acik', kas: 'kalkik', egim: 12, kolSol: [50 - w.bacak, 70], kolSag: [50 + w.bacak, 70], bakis: [1, 0.3] };
+  }
+  if (t < 2.5) {
+    // eğilir, suya uzanır (1.35-1.8), tutar (1.9), doğrulur (2.0-2.5)
+    const k = io(lin(t, 1.35, 1.8)) * (1 - io(lin(t, 2.0, 2.5)));
+    const kalk = io(lin(t, 2.0, 2.5));
+    return { ...base, x: 470, y: L.zemin, goz: t < 2.0 ? 'sikis' : 'sok', agiz: t < 2.0 ? 'duz' : 'o', kas: 'catik', egim: 90 * k, bacak: -8 * k, kolSag: [12 + 78 * k + 110 * kalk, 30 * kalk], kolSol: [30 + 30 * k, 30], bakis: [1, 1] };
+  }
+  if (t < 3.6) {
+    const sall = t > 3.0 ? Math.sin((t - 3.0) * 16) * 7 : 0;
+    return { ...base, x: 470, y: L.zemin, goz: 'sok', agiz: 'eksi', kas: 'uzgun', kolSag: [122, 30], kolSol: [20, 30], bas: sall, bakis: [0.8, -0.8] };
+  }
+  if (t < 4.3) {
+    const w = yurur(t, 3.6, 4.3, 470, 300, 2.2);
+    return { ...base, ...w, goz: 'acik', agiz: 'duz', kas: 'kalkik', kolSag: [110, 40], bakis: [1, 0.2] };
+  }
+  if (t < 5.4) {
+    // telefonu bardağın üstüne getirir (4.3-4.9), bırakır, eli çeker
+    const ust = io(lin(t, 4.3, 4.8)) * (1 - io(lin(t, 5.0, 5.4)));
+    return { ...base, x: 300, y: L.zemin, goz: 'acik', agiz: 'duz', kolSag: [110 - 10 * ust - 60 * io(lin(t, 5.0, 5.4)), 40 + 10 * ust - 20 * io(lin(t, 5.0, 5.4))], bakis: [1, 0.6] };
+  }
+  if (t < 5.9) {
+    const w = yurur(t, 5.4, 5.9, 300, 150, 1.8);
+    return { ...base, ...w, goz: 'mutlu', agiz: 'sirit', kolSag: [12 - w.bacak, 10], bakis: [1, 0.4] };
+  }
+  if (t < 11.35) {
+    const sil = io(lin(t, 5.9, 6.2)) * (1 - io(lin(t, 6.5, 6.8)));
+    return { ...base, x: 150, y: L.zemin, goz: 'mutlu', agiz: 'sirit', kolSol: [12 + 140 * sil, 10 + 30 * sil], kolSag: [20, 10], bakis: [1, 0.4], bas: Math.sin(t * 1.5) * 3 };
+  }
+  if (t < 11.8) {
+    const w = yurur(t, 11.35, 11.8, 150, 300, 2.2);
+    return { ...base, ...w, goz: 'acik', agiz: 'duz', kolSag: [12 + 88 * io(lin(t, 11.6, 11.8)), 10 + 30 * io(lin(t, 11.6, 11.8))], bakis: [1, 0.6] };
+  }
+  if (t < 13.0) {
+    const kalk = io(lin(t, 12.0, 12.35));
+    return { ...base, x: 300, y: L.zemin, goz: t > 12.3 ? 'sok' : 'acik', agiz: t > 12.3 ? 'eksi' : 'duz', kas: t > 12.3 ? 'uzgun' : 'duz', kolSag: [100 + 22 * kalk, 40 - 10 * kalk], bakis: [0.8, t > 12.3 ? -0.8 : 0.6], bas: t > 12.5 ? Math.sin((t - 12.5) * 16) * 6 : 0 };
+  }
+  if (t < 13.4) {
+    const w = yurur(t, 13.0, 13.4, 300, 190, 2.4);
+    return { ...base, ...w, goz: 'acik', agiz: 'duz', kas: 'kalkik', kolSag: [122, 30], bakis: [1, 0.2] };
+  }
+  if (t < 14.05) {
+    const ust = io(lin(t, 13.4, 13.6)) * (1 - io(lin(t, 13.75, 14.0)));
+    return { ...base, x: 190, y: L.zemin, goz: 'acik', agiz: 'duz', kas: 'kalkik', kolSag: [122 - 30 * ust - 90 * io(lin(t, 13.75, 14.0)), 30], bakis: [1, 0.6] };
+  }
+  if (t < 14.5) {
+    const w = yurur(t, 14.05, 14.5, 190, 70, 1.8);
+    return { ...base, ...w, goz: 'acik', agiz: 'duz', kolSag: [12 - w.bacak, 10], bakis: [1, 0.4] };
+  }
+  if (t < 19.8) return { ...base, x: 70, y: L.zemin, goz: 'acik', agiz: 'duz', kas: 'kalkik', kolSag: [20, 10], bakis: [1, 0.4] };
+  if (t < 20.2) {
+    const w = yurur(t, 19.8, 20.2, 70, 190, 2.2);
+    return { ...base, ...w, goz: 'sok', agiz: 'o', kas: 'kalkik', kolSag: [12 - w.bacak, 10], bakis: [1, 0.6] };
+  }
+  if (t < 22.0) {
+    const z = t > 20.4 && t < 21.8 ? -Math.abs(Math.sin((t - 20.4) * Math.PI * 2)) * 70 : 0;
+    const sev = t > 20.4;
+    return { ...base, x: 190, y: L.zemin + z, goz: sev ? 'mutlu' : 'sok', agiz: sev ? 'kocaman' : 'o', kas: 'kalkik', kolSol: [sev ? 160 : 20, 10], kolSag: [sev ? 160 : 20, 10], bakis: [1, 0.6], bacak: z < -20 ? 12 : 0 };
+  }
+  if (t < 24.0) {
+    const uz = io(lin(t, 22.0, 22.25)) * (1 - io(lin(t, 22.4, 22.7)));
+    const kaldir = io(lin(t, 22.4, 22.7));
+    return { ...base, x: 190, y: L.zemin, goz: 'mutlu', agiz: 'gulus', kolSag: [20 + 70 * uz + 50 * kaldir, 20 + 50 * kaldir + Math.sin(t * 9) * 3 * kaldir], bakis: [0.6, 0.3], bas: 8 * kaldir };
+  }
+  if (t < 25.0) {
+    const w = yurur(t, 24.0, 25.0, 190, 420, 1.6);
+    return { ...base, ...w, goz: 'mutlu', agiz: 'gulus', kolSag: [120, 50], bakis: [0.6, 0.3], bas: 8 };
+  }
+  // 25-26: telefonu masa ucuna koyar
+  const k = io(lin(t, 25.0, 25.6)) * (1 - io(lin(t, 25.75, 26.0)));
+  return { ...base, x: 420, y: L.zemin, goz: 'acik', agiz: 'gulus', kolSag: [120 - 40 * k + -80 * io(lin(t, 25.75, 26.0)), 50 - 35 * k], bakis: [1, 0.5] };
+};
+
+/* ---------------- telefonun durumu ---------------- */
+
+type TD = { x: number; y: number; r: number; yan: number; ekran: Ekran; yer: 'el' | 'masa' | 'dus' | 'su' | 'pirinc' | 'silika' };
+const tel = (t0: number, p: Poz): TD => {
+  const t = t0 >= 26.0 ? t0 - 28 : t0;
+  const [hx, hy] = elKonum(p);
+  const el = (ekran: Ekran, r = -8, yan = 0): TD => ({ x: hx, y: hy - TEL_BOY * 0.32, r, yan, ekran, yer: 'el' });
+  if (t < -2.25) return el('acik'); // (25.75 öncesi, aşağıda)
+  if (t < 0) {
+    // masada, ucuna doğru kayar ve sallanır
+    const k = lin(t, -2.0, 0);
+    const sal = Math.sin(t * 9) * 1.5 * k;
+    const yan = 1 - io(lin(t, -2.25, -2.05)); // ön görünüşten yan görünüşe geçiş
+    return { x: KENAR_X + 36 * k * k, y: L.masaY - 10, r: 4 * k * k * k + sal, yan: 1 - yan, ekran: 'acik', yer: 'masa' };
+  }
+  if (t < 0.62) {
+    const k = t / 0.62;
+    return { x: KENAR_X + 36 + 64 * k, y: L.masaY - 10 + (L.su - L.masaY + 10) * k * k, r: 4 + 260 * k, yan: 1, ekran: 'acik', yer: 'dus' };
+  }
+  if (t < 1.9) {
+    const k = io(lin(t, 0.62, 1.7));
+    const yuz = Math.sin(t * 5) * 3;
+    return { x: 664 - 8 * k, y: L.su + 14 + 6 * k + yuz, r: 264 + 96 * k + Math.sin(t * 4) * 4, yan: 1, ekran: 'kara', yer: 'su' };
+  }
+  if (t < 2.25) {
+    const yan = io(lin(t, 1.9, 2.25));
+    return { ...el('bozuk', -8 + 98 * (1 - yan)), yan: 1 - yan };
+  }
+  if (t < 4.85) return el('bozuk');
+  if (t < 11.8) {
+    const k = io(lin(t, 4.85, 5.3));
+    const [ax, ay] = elKonum(poz(4.85));
+    const [sx, sy] = [ax, ay - TEL_BOY * 0.32];
+    return { x: sx + (L.pirincX - sx) * k, y: sy + (KAP_TEL_Y - sy) * k, r: -8 * (1 - k), yan: 0, ekran: 'kara', yer: 'pirinc' };
+  }
+  if (t < 13.65) {
+    if (t < 12.0) {
+      const k = io(lin(t, 11.8, 12.0));
+      return { x: L.pirincX, y: KAP_TEL_Y - 30 * k, r: 0, yan: 0, ekran: 'kara', yer: 'pirinc' };
+    }
+    return el('bozuk');
+  }
+  if (t < 22.2) {
+    const k = io(lin(t, 13.65, 14.05));
+    const [ax, ay] = elKonum(poz(13.65));
+    const [sx, sy] = [ax, ay - TEL_BOY * 0.32];
+    const acik = t > 18.6;
+    return { x: sx + (L.silikaX - sx) * k, y: sy + (KAP_TEL_Y - sy) * k, r: -8 * (1 - k), yan: 0, ekran: acik ? 'onay' : 'kara', yer: 'silika' };
+  }
+  if (t < 25.75) return el('acik');
+  // 25.75-26: masaya yatırır
+  const k = io(lin(t, 25.75, 26.0));
+  const [sx, sy] = [hx, hy - TEL_BOY * 0.32];
+  return { x: sx + (KENAR_X - sx) * k, y: sy + (L.masaY - 10 - sy) * k, r: -8 + 98 * k, yan: k, ekran: 'acik', yer: 'masa' };
+};
+
+/** Telefon: ön görünüşten (yan=0) yan levhaya (yan=1) yumuşak geçiş. */
+const Telefon: React.FC<{ d: TD; t: number; xr?: number }> = ({ d, t }) => {
+  if (d.yan >= 0.98) {
+    return (
+      <g transform={`translate(${d.x} ${d.y}) rotate(${d.r})`}>
+        <rect x={-TEL_BOY / 2} y={-10} width={TEL_BOY} height={20} rx={8} fill="#2A3150" stroke={INK} strokeWidth={4} />
+        <rect x={-TEL_BOY / 2 + 8} y={-10} width={TEL_BOY - 16} height={4} rx={2} fill={d.ekran === 'acik' ? '#9FB0FF' : '#05060C'} />
+      </g>
+    );
+  }
+  return (
+    <g transform={`translate(${d.x} ${d.y}) rotate(${d.r})`}>
+      <g transform={`scale(1 ${1 - d.yan * 0.7})`}>
+        <Tel s={TEL_S} ekran={d.ekran} t={t} islak={d.ekran === 'bozuk'} />
+      </g>
+    </g>
+  );
+};
+
+/* ---------------- dekor ---------------- */
+
+const HavuzArkaKod: React.FC<{ t: number }> = ({ t }) => (
   <g>
     <defs>
       <linearGradient id="hv-gok" x1="0" y1="0" x2="0" y2="1">
@@ -204,356 +377,302 @@ const HavuzArkaKod: React.FC = () => (
         <stop offset="1" stopColor="#FF7A4A" />
       </linearGradient>
       <linearGradient id="hv-su" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#3FC6E8" />
-        <stop offset="1" stopColor="#0E3A7A" />
+        <stop offset="0" stopColor="#47CFEA" />
+        <stop offset="1" stopColor="#123E86" />
       </linearGradient>
     </defs>
-    <rect x={-100} y={-100} width={1300} height={L.zemin + 100} fill="url(#hv-gok)" />
-    <circle cx={800} cy={1080} r={120} fill="#FFC46B" opacity={0.85} />
-    <rect x={-100} y={1180} width={1300} height={260} fill="#2E1F4F" />
-    {[0, 1, 2, 3, 4, 5, 6].map((i) => (
-      <path key={i} d={`M${-40 + i * 180} 1190 q30 -260 -60 -420 M${-40 + i * 180} 1190 q-40 -200 40 -330`} stroke="#1B3A2E" strokeWidth={14} fill="none" opacity={0.7} />
+    <rect x={-400} y={-100} width={2000} height={L.zemin + 100} fill="url(#hv-gok)" />
+    <circle cx={820} cy={1080} r={130} fill="#FFC46B" opacity={0.9} />
+    <circle cx={820} cy={1080} r={190} fill="#FFC46B" opacity={0.15} />
+    {/* uzak çalılar ve palmiyeler */}
+    <path d="M-400 1210 q120 -70 240 -10 q120 -80 260 -10 q140 -70 280 0 q140 -60 300 -10 q140 -60 320 0 V1300 H-400 Z" fill="#2B1C48" />
+    {[60, 760].map((x, i) => (
+      <g key={i} transform={`translate(${x} 1240) rotate(${Math.sin(W * 4 * t + i) * 1.5})`}>
+        <path d="M0 0 q-20 -200 10 -420" stroke="#3A2A2A" strokeWidth={16} fill="none" strokeLinecap="round" />
+        {[-150, -100, -40, 20, 80, 140].map((a, j) => (
+          <path key={j} transform={`translate(10 -420) rotate(${a + Math.sin(W * 6 * t + j) * 3})`} d="M0 0 q60 -30 130 10 q-70 -10 -130 -10" fill="#1E3B32" />
+        ))}
+      </g>
     ))}
-    <rect x={-100} y={L.zemin} width={L.kenar + 100} height={600} fill="#E9C9A6" />
-    {[0, 1, 2, 3, 4, 5].map((i) => (
-      <path key={i} d={`M${i * 110} ${L.zemin} v600`} stroke="#C9A684" strokeWidth={4} />
+    {/* çit/duvar */}
+    <rect x={-400} y={1270} width={2000} height={L.zemin - 1270} fill="#3A2752" />
+    {Array.from({ length: 22 }, (_, i) => (
+      <rect key={i} x={-400 + i * 90} y={1270} width={6} height={L.zemin - 1270} fill="#2C1D40" />
     ))}
-    <rect x={L.kenar - 30} y={L.zemin - 14} width={540} height={30} rx={10} fill="#F6EBCF" />
-    <rect x={L.kenar} y={L.su} width={600} height={500} fill="url(#hv-su)" />
-    <rect x={L.kenar} y={L.zemin + 16} width={600} height={L.su - L.zemin - 16} fill="#BFE3F0" opacity={0.5} />
-    <rect x={L.kenar - 10} y={L.zemin} width={20} height={600} fill="#9FB8C8" />
+    {/* ışık dizisi */}
+    <path d="M-400 1150 Q300 1230 1200 1150" stroke="#2C1D40" strokeWidth={3} fill="none" />
+    {Array.from({ length: 16 }, (_, i) => {
+      const x = -400 + i * 105;
+      const y = 1150 + Math.sin((i / 15) * Math.PI) * 58;
+      return <circle key={i} cx={x} cy={y + 8} r={7} fill="#FFE2A8" opacity={0.6 + 0.4 * Math.sin(W * 13 * t + i)} />;
+    })}
+    {/* zemin */}
+    <rect x={-400} y={L.zemin} width={L.kenar + 400} height={700} fill="#E9C9A6" />
+    {Array.from({ length: 12 }, (_, i) => (
+      <path key={i} d={`M${-400 + i * 90} ${L.zemin} v700`} stroke="#C9A684" strokeWidth={3} />
+    ))}
+    {/* havuz */}
+    <rect x={L.kenar} y={L.su} width={1000} height={700} fill="url(#hv-su)" />
+    <rect x={L.kenar} y={L.zemin} width={1000} height={L.su - L.zemin} fill="#8FB7C8" />
+    <rect x={L.kenar - 14} y={L.zemin - 10} width={1000} height={18} rx={6} fill="#F6EBCF" />
+    <rect x={L.kenar - 8} y={L.zemin + 8} width={16} height={700} fill="#9FB8C8" />
+    {/* merdiven */}
+    <path d={`M900 ${L.zemin - 90} q0 -40 40 -40 q40 0 40 40 V${L.su + 260} M960 ${L.zemin - 90} q0 -40 40 -40 q40 0 40 40 V${L.su + 260}`} stroke="#DDE6EE" strokeWidth={10} fill="none" />
+    {[60, 140, 220].map((d) => (
+      <path key={d} d={`M980 ${L.su + d} h60`} stroke="#DDE6EE" strokeWidth={8} />
+    ))}
   </g>
 );
 
-const HavuzArka: React.FC<{ t: number }> = ({ t }) => (
+/** Su: kostik ışıklar + yüzey dalgası (sürekli hareket). */
+const Su: React.FC<{ t: number }> = ({ t }) => (
   <g>
-    {BG_HAVUZ ? <Arka b={BG_HAVUZ} /> : <HavuzArkaKod />}
-    {/* su yüzeyi dalgası */}
-    <path d={`M${L.kenar} ${L.su} ${Array.from({ length: 13 }, (_, i) => `L${L.kenar + i * 40} ${L.su + Math.sin(t * 3 + i * 0.9) * 5}`).join(' ')} L1200 ${L.su}`} stroke="#E8FBFF" strokeWidth={6} fill="none" opacity={0.8} />
+    {Array.from({ length: 9 }, (_, i) => {
+      const x = L.kenar + 30 + ((i * 97 + t * 20) % 560);
+      const y = L.su + 60 + (i % 3) * 110;
+      return <path key={i} d={`M${x} ${y} q20 -${10 + (i % 2) * 6} 40 0 q20 ${10} 40 0`} stroke="#BFF2FF" strokeWidth={4} fill="none" opacity={0.25 + 0.2 * Math.sin(W * 9 * t + i)} />;
+    })}
+    <path d={`M${L.kenar} ${L.su} ${Array.from({ length: 30 }, (_, i) => `L${L.kenar + i * 20} ${L.su + Math.sin(W * 13 * t + i * 0.7) * 2.5}`).join(' ')}`} stroke="#E8FBFF" strokeWidth={4} fill="none" opacity={0.85} />
   </g>
 );
 
-/** Masa (yan görünüş). */
-const Masa: React.FC = () => (
+/** Suya düşüşte genişleyen halkalar. */
+const Halka: React.FC<{ x: number; t: number; ts: number }> = ({ x, t, ts }) => (
   <g>
-    <rect x={L.masaX0 + 30} y={L.masaY + 20} width={18} height={L.zemin - L.masaY - 20} fill="#5A3A2A" />
-    <rect x={L.masaX1 - 50} y={L.masaY + 20} width={18} height={L.zemin - L.masaY - 20} fill="#5A3A2A" />
-    <rect x={L.masaX0} y={L.masaY} width={L.masaX1 - L.masaX0} height={26} rx={8} fill="#8A5A3A" stroke={INK} strokeWidth={6} />
-  </g>
-);
-
-/** Yatan telefon (yandan ince levha). */
-const TelYan: React.FC<{ x: number; y: number; r?: number; s?: number; isik?: boolean }> = ({ x, y, r = 0, s = 1, isik = true }) => (
-  <g transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`}>
-    <rect x={-70} y={-11} width={140} height={22} rx={9} fill="#2A3150" stroke={INK} strokeWidth={5} />
-    <rect x={-60} y={-11} width={120} height={5} rx={2} fill={isik ? '#7A8CFF' : '#05060C'} />
-  </g>
-);
-
-/** Pirinç dolu bardak (yan). doluluk görüntüsü + içine gömülen telefon için ön katman. */
-const BARDAK = { w: 110, h: 170 };
-const BardakArka: React.FC = () => (
-  <g transform={`translate(${L.bardakX} ${L.masaY})`}>
-    <rect x={-BARDAK.w / 2} y={-BARDAK.h} width={BARDAK.w} height={BARDAK.h} rx={14} fill="#DDEBFF" fillOpacity={0.35} stroke={INK} strokeWidth={6} />
-  </g>
-);
-const BardakOn: React.FC = () => (
-  <g transform={`translate(${L.bardakX} ${L.masaY})`}>
-    <rect x={-BARDAK.w / 2 + 8} y={-BARDAK.h + 30} width={BARDAK.w - 16} height={BARDAK.h - 38} rx={8} fill="#F6EBCF" />
-    {Array.from({ length: 26 }, (_, i) => (
-      <ellipse key={i} cx={-40 + rnd(i + 1) * 80} cy={-BARDAK.h + 40 + rnd(i + 4) * 120} rx={7} ry={3.5} fill="#FFF7E2" stroke="#C9B48A" strokeWidth={2} />
-    ))}
-    <rect x={-BARDAK.w / 2} y={-BARDAK.h} width={BARDAK.w} height={BARDAK.h} rx={14} fill="none" stroke={INK} strokeWidth={6} />
-    <rect x={-BARDAK.w / 2 + 12} y={-BARDAK.h + 14} width={12} height={BARDAK.h - 30} rx={6} fill="#fff" opacity={0.35} />
-  </g>
-);
-
-/** Silika jel kutusu (yan). */
-const KUTU = { w: 112, h: 80 };
-const KutuArka: React.FC = () => (
-  <g transform={`translate(${L.kutuX} ${L.masaY})`}>
-    <rect x={-KUTU.w / 2} y={-KUTU.h} width={KUTU.w} height={KUTU.h} rx={10} fill="#BFE6FF" fillOpacity={0.3} stroke={INK} strokeWidth={6} />
-  </g>
-);
-const KutuOn: React.FC = () => (
-  <g transform={`translate(${L.kutuX} ${L.masaY})`}>
-    {[-36, -12, 12, 36].map((x, i) => (
-      <rect key={i} x={x - 12} y={-KUTU.h + 22 + (i % 2) * 8} width={24} height={44} rx={5} fill="#F7F7F2" stroke={INK} strokeWidth={3} transform={`rotate(${(i - 1.5) * 12} ${x} ${-KUTU.h + 44})`} />
-    ))}
-    <rect x={-KUTU.w / 2} y={-KUTU.h} width={KUTU.w} height={KUTU.h} rx={10} fill="none" stroke={INK} strokeWidth={6} />
-    <text x={0} y={-KUTU.h - 14} textAnchor="middle" fontFamily={fontDuz} fontWeight={800} fontSize={24} fill="#FFF4DC" stroke={INK} strokeWidth={5} paintOrder="stroke">SILICA GEL</text>
-  </g>
-);
-
-/** Kabarcıklar (su altı). */
-const Kabarcik: React.FC<{ x: number; y: number; t: number; o?: number }> = ({ x, y, t, o = 1 }) => (
-  <g opacity={o}>
-    {Array.from({ length: 8 }, (_, i) => {
-      const u = (t * 1.3 + i / 8) % 1;
-      return <circle key={i} cx={x + Math.sin(i * 2.1 + t * 4) * 18} cy={y - u * (y - L.su)} r={5 + (i % 3) * 3} fill="none" stroke="#E8FBFF" strokeWidth={3} opacity={1 - u} />;
+    {[0, 0.25, 0.5].map((g, i) => {
+      const d = t - ts - g;
+      if (d < 0 || d > 1.6) return null;
+      return <ellipse key={i} cx={x} cy={L.su} rx={10 + d * 110} ry={2 + d * 10} fill="none" stroke="#E8FBFF" strokeWidth={4} opacity={1 - d / 1.6} />;
     })}
   </g>
 );
 
-/* Zaman çizelgesi: 28 sn döngü. Geniş plan: 0-6.5, 11.5-14.5, 20-28. Yakın: 6.5-11.5 pirinç, 14.5-20 silika. */
-const KENAR_X = L.masaX1 - 34; // telefonun bırakıldığı yer (masa ucu)
+const Masa: React.FC = () => (
+  <g>
+    <path d={`M${L.masaX0 + 40} ${L.masaY + 16} l-14 ${L.zemin - L.masaY - 16} M${L.masaX1 - 50} ${L.masaY + 16} l14 ${L.zemin - L.masaY - 16}`} stroke="#5A3A2A" strokeWidth={14} strokeLinecap="round" />
+    <path d={`M${L.masaX0 + 34} ${L.masaY + 110} H${L.masaX1 - 44}`} stroke="#5A3A2A" strokeWidth={8} />
+    <rect x={L.masaX0} y={L.masaY} width={L.masaX1 - L.masaX0} height={20} rx={6} fill="#8A5A3A" stroke={INK} strokeWidth={5} />
+    <ellipse cx={(L.masaX0 + L.masaX1) / 2} cy={L.zemin + 4} rx={(L.masaX1 - L.masaX0) / 2} ry={10} fill="#000" opacity={0.18} />
+  </g>
+);
 
-/** Telefonun geniş plandaki durumu. */
-type TelDurum = { yer: 'masa' | 'dus' | 'su' | 'el' | 'bardak' | 'kutu'; x?: number; y?: number; r?: number };
-const telDurum = (t0: number): TelDurum => {
-  const t = t0 >= 26.0 ? t0 - 28 : t0; // döngü: -2..0 kayma
-  if (t < 0) {
-    // masa ucunda yavaşça kayar
-    const k = lin(t, -2.0, 0);
-    return { yer: "masa", x: KENAR_X + 30 * k * k, y: L.masaY - 15, r: 6 * k * k * k };
-  }
-  if (t < 0.62) {
-    // devrilip düşer
-    const k = t / 0.62;
-    const x = KENAR_X + 30 + 60 * k;
-    const y = L.masaY - 11 + (L.su - L.masaY + 11) * k * k;
-    return { yer: 'dus', x, y, r: 6 + 300 * k };
-  }
-  if (t < 1.9) {
-    const k = io(lin(t, 0.62, 1.6));
-    return { yer: 'su', x: 660 + 20 * k, y: L.su + 18 + 22 * k, r: 306 + 54 * k };
-  }
-  if (t < 4.9) return { yer: 'el' };
-  if (t < 12.0) {
-    const k = io(lin(t, 4.9, 5.4));
-    return { yer: 'bardak', x: L.bardakX, y: L.masaY - BARDAK.h - 70 + 150 * k };
-  }
-  if (t < 13.6) return { yer: 'el' };
-  if (t < 22.4) {
-    const k = io(lin(t, 13.6, 14.1));
-    return { yer: 'kutu', x: L.kutuX, y: L.masaY - KUTU.h - 50 + 70 * k };
-  }
-  return { yer: 'el' };
+/* ---------------- kaplar (bardak ve kavanoz) ---------------- */
+
+const TANE = Array.from({ length: 120 }, (_, i) => ({ x: rnd(i + 1.3), y: rnd(i + 4.7), r: rnd(i + 9.1) * 180 }));
+/** Telefonun içindeki damlalar (telefona göre). */
+const DAMLA = [[-14, -34], [12, -12], [-10, 10], [14, 30], [-2, 48]] as const;
+
+const KapArka: React.FC<{ x: number }> = ({ x }) => (
+  <rect x={x - KAP.w / 2} y={KAP_UST} width={KAP.w} height={KAP.h} rx={12} fill="#DDEBFF" fillOpacity={0.22} stroke={INK} strokeWidth={4} />
+);
+const KapCam: React.FC<{ x: number }> = ({ x }) => (
+  <g>
+    <rect x={x - KAP.w / 2} y={KAP_UST} width={KAP.w} height={KAP.h} rx={12} fill="none" stroke={INK} strokeWidth={4} />
+    <rect x={x - KAP.w / 2 + 7} y={KAP_UST + 10} width={7} height={KAP.h - 22} rx={3.5} fill="#fff" opacity={0.35} />
+    <ellipse cx={x} cy={L.masaY + 2} rx={KAP.w / 2} ry={5} fill="#000" opacity={0.2} />
+  </g>
+);
+
+/** Pirinç: xr (0..1) yakın planda röntgen görünümü (pirinç saydamlaşır). */
+const PirincOn: React.FC<{ xr: number; t: number }> = ({ xr }) => {
+  const x0 = L.pirincX - KAP.w / 2 + 5;
+  const w = KAP.w - 10;
+  const y0 = KAP_UST + 18;
+  const h = KAP.h - 24;
+  return (
+    <g>
+      <rect x={x0} y={y0} width={w} height={h} rx={8} fill="#F6EBCF" opacity={1 - xr * 0.72} />
+      {TANE.map((g, i) => {
+        const gx = x0 + 4 + g.x * (w - 8);
+        const gy = y0 + 4 + g.y * (h - 8);
+        const kenar = Math.abs(gx - L.pirincX) < TEL_S * 112 + 2;
+        return <ellipse key={i} cx={gx} cy={gy} rx={4.2} ry={2} fill="#FFF7E2" stroke="#BFA77A" strokeWidth={0.9} opacity={kenar ? 1 - xr * 0.88 : 1 - xr * 0.2} transform={`rotate(${g.r} ${gx} ${gy})`} />;
+      })}
+    </g>
+  );
 };
 
-const CZ_S = 0.95;
-/** Çizgi'nin geniş plandaki pozu. */
-const cizgiPoz = (t0: number): Partial<CizgiProps> & { x: number; y: number; elTel?: Ekran; islak?: boolean } => {
-  const t = t0 >= 27.0 ? t0 - 28 : t0;
-  const yurur = (a: number, b: number, x0: number, x1: number, hz = 1.8) => {
-    const k = io(lin(t, a, b));
-    const w = adim(t, hz, 22);
-    return { x: x0 + (x1 - x0) * k, y: L.zemin + (t > a && t < b ? w.zipla : 0), bacak: t > a && t < b ? w.bacak : 0 };
-  };
-  if (t < 0.55) {
-    // -1..0.55: solda durur, telefon kayarken habersiz
-    return { x: 30, y: L.zemin, goz: t > 0.25 ? 'sok' : 'acik', agiz: t > 0.25 ? 'o' : 'gulus', kas: t > 0.25 ? 'kalkik' : 'duz', bakis: [1, 0], kolSol: [12, 10], kolSag: [12, 10] };
-  }
-  if (t < 1.4) {
-    const w = yurur(0.55, 1.4, 30, 490, 2.8);
-    return { ...w, goz: 'sok', agiz: 'acik', kas: 'kalkik', egim: 14, kolSol: [50 - w.bacak, 60], kolSag: [50 + w.bacak, 60], bakis: [1, 0.3] };
-  }
-  if (t < 2.4) {
-    // eğilip suya uzanır
-    const k = io(lin(t, 1.4, 1.8)) * (1 - io(lin(t, 2.05, 2.4)));
-    const otur = t > 1.45 && t < 2.3;
-    return { x: 490, y: L.zemin, oturan: otur, goz: 'sikis', agiz: 'duz', kas: 'catik', egim: 60 * k, kolSag: [20 + 42 * k, 0], kolSol: [30, 30], bakis: [1, 1], elTel: t > 2.0 ? 'bozuk' : undefined, islak: true };
-  }
-  if (t < 3.6) {
-    return { x: 490, y: L.zemin, goz: 'sok', agiz: 'eksi', kas: 'uzgun', kolSag: [kf(t, [[2.4, 40], [2.8, 135]]), 40], kolSol: [20, 30], bakis: [0.8, -0.6], elTel: 'bozuk', islak: true };
-  }
-  if (t < 4.6) {
-    const w = yurur(3.6, 4.6, 490, 255, 1.8);
-    return { ...w, goz: 'acik', agiz: 'duz', kolSag: [60, 60], kolSol: [20 + w.bacak, 10], bakis: [1, 0], elTel: 'bozuk', islak: true };
-  }
-  if (t < 6.5) {
-    const k = io(lin(t, 4.6, 4.9)) * (1 - io(lin(t, 5.4, 5.8)));
-    return { x: 255, y: L.zemin, goz: t > 5.6 ? 'mutlu' : 'acik', agiz: t > 5.6 ? 'sirit' : 'duz', kolSag: [60 + 40 * k, 60 - 40 * k], kolSol: [20, 10], bakis: [1, 0.6], elTel: t < 4.9 ? 'bozuk' : undefined, islak: true };
-  }
-  if (t < 14.5) {
-    // 11.5-14.5: bardaktan çıkarır, bakar, kutuya koyar
-    if (t < 12.0) return { x: 255, y: L.zemin, goz: 'acik', agiz: 'duz', kolSag: [kf(t, [[11.5, 60], [11.8, 100], [12.0, 120]]), 20], kolSol: [20, 10], bakis: [1, 0.6] };
-    if (t < 13.0) return { x: 255, y: L.zemin, goz: 'sok', agiz: 'eksi', kas: 'uzgun', kolSag: [170, 40], kolSol: [20, 10], bas: Math.sin(t * 14) * 8, bakis: [0.8, -0.6], elTel: 'bozuk', islak: true };
-    const w = yurur(13.0, 13.4, 255, 350, 2);
-    const k = io(lin(t, 13.4, 13.7));
-    return { ...w, goz: 'acik', agiz: 'duz', kas: 'kalkik', kolSag: [170 - 60 * k, 40 + 20 * k], kolSol: [20, 10], bakis: [1, 0.6], elTel: t < 13.6 ? 'bozuk' : undefined, islak: true };
-  }
-  // 20-27: sevinç, telefonu alır, masa ucuna koyar, sola yürür
-  if (t < 22.2) {
-    const z = t > 20.4 && t < 21.8 ? -Math.abs(Math.sin((t - 20.4) * Math.PI * 2)) * 80 : 0;
-    return { x: 350, y: L.zemin + z, goz: 'mutlu', agiz: 'kocaman', kolSol: [t > 20.4 ? 160 : 20, 10], kolSag: [t > 20.4 ? 160 : 20, 10], bakis: [1, 0.6] };
-  }
-  if (t < 24.0) {
-    const k = io(lin(t, 22.2, 22.5));
-    return { x: 350, y: L.zemin, goz: 'mutlu', agiz: 'gulus', kolSag: [kf(t, [[22.2, 60], [22.5, 70], [22.9, 60]]), 70], kolSol: [12, 10], bakis: [0.6, 0.4], bas: 8, elTel: t > 22.4 ? 'acik' : undefined, egim: 10 * k * (1 - lin(t, 22.5, 22.9)) };
-  }
-  if (t < 25.0) {
-    const w = yurur(24.0, 25.0, 350, 460, 1.6);
-    return { ...w, goz: 'mutlu', agiz: 'gulus', kolSag: [60, 75], kolSol: [12, 10], bakis: [0.6, 0.4], bas: 8, elTel: 'acik' };
-  }
-  if (t < 26.0) {
-    const k = io(lin(t, 25.2, 25.8));
-    return { x: 460, y: L.zemin, goz: 'acik', agiz: 'gulus', kolSag: [60 + 40 * k, 75 - 55 * k], kolSol: [12, 10], bakis: [1, 0.5], elTel: t < 25.85 ? 'acik' : undefined };
-  }
-  // 26-27 (ve -1..0 aralığı yukarıda): sola yürür
-  const w = yurur(26.0, 27.0, 460, 30, 1.8);
-  return { ...w, goz: 'mutlu', agiz: 'gulus', kolSag: [12 + w.bacak, 10], kolSol: [12 - w.bacak, 10], bakis: [-1, 0] };
+/** Silika paketleri + boncuklar (renk değişir: turuncu = kuru, yeşil = suyu çekti). */
+const PAKET = [[-34, -42, -8], [34, -40, 9], [-35, 2, 5], [35, 4, -6], [-33, 44, 7], [33, 46, -9]] as const;
+const SilikaOn: React.FC<{ dol: number; yak: number }> = ({ dol, yak }) => (
+  <g>
+    {PAKET.map(([dx, dy, r], i) => {
+      const x = L.silikaX + dx;
+      const y = KAP_TEL_Y + dy;
+      const sis = 1 + Math.min(1, dol * 1.2) * 0.1 * yak;
+      return (
+        <g key={i} transform={`translate(${x} ${y}) rotate(${r}) scale(${sis})`}>
+          <rect x={-13} y={-20} width={26} height={40} rx={3} fill="#F7F7F2" stroke={INK} strokeWidth={1.6} />
+          <path d="M-13 -15 h26 M-13 15 h26" stroke="#C9C9C0" strokeWidth={1} strokeDasharray="2 2" />
+          <text y={-6} textAnchor="middle" fontFamily={fontDuz} fontWeight={800} fontSize={5.2} fill={INK}>SILICA</text>
+          <text y={0} textAnchor="middle" fontFamily={fontDuz} fontWeight={800} fontSize={5.2} fill={INK}>GEL</text>
+          {Array.from({ length: 6 }, (_, j) => {
+            const esik = (i * 6 + j) / 36;
+            const c = dol > esik ? '#3FCB6B' : '#FF9A3A';
+            return <circle key={j} cx={-7 + (j % 3) * 7} cy={6 + Math.floor(j / 3) * 6} r={2.4} fill={c} stroke={INK} strokeWidth={0.6} opacity={yak} />;
+          })}
+        </g>
+      );
+    })}
+  </g>
+);
+
+/** Telefonun röntgen içi: devre kartı + damlalar. buyuk: damla boyu (0..1). */
+const TelIci: React.FC<{ x: number; y: number; o: number; buyuk: number; t: number }> = ({ x, y, o, buyuk, t }) => {
+  if (o <= 0.01) return null;
+  const w = 224 * TEL_S;
+  const h = 420 * TEL_S;
+  return (
+    <g opacity={o}>
+      <rect x={x - w / 2 + 3} y={y - h / 2 + 3} width={w - 6} height={h - 6} rx={9} fill="#0E1430" opacity={0.88} />
+      <rect x={x - w / 2 + 8} y={y - h / 2 + 14} width={w - 16} height={h * 0.42} rx={4} fill="#1F7A4A" />
+      {[0, 1, 2, 3].map((i) => (
+        <path key={i} d={`M${x - 22 + i * 14} ${y - h / 2 + 16} v18 h7 v14`} stroke="#E9C46A" strokeWidth={1.4} fill="none" opacity={0.85} />
+      ))}
+      <rect x={x - 10} y={y - h / 2 + 30} width={20} height={14} rx={2} fill="#11131C" />
+      <rect x={x - w / 2 + 10} y={y + 4} width={w - 20} height={h * 0.3} rx={4} fill="#3B3F5C" />
+      <rect x={x - 10} y={y + h / 2 - 8} width={20} height={6} rx={2} fill="#C9D2E3" />
+      {buyuk > 0.02 &&
+        DAMLA.map(([dx, dy], i) => (
+          <Dr key={i} x={x + dx + Math.sin(t * 2.3 + i) * 0.8} y={y + dy + Math.cos(t * 2 + i) * 0.8} s={0.42 * buyuk * (0.85 + 0.3 * rnd(i))} />
+        ))}
+    </g>
+  );
 };
 
-const Genis: React.FC<{ t: number }> = ({ t }) => {
-  const d = telDurum(t);
-  const p = cizgiPoz(t);
+/** Nem parçacıkları: damladan hedefe akar. geri: pirinçte olduğu gibi yarı yoldan döner. */
+const NemAkis: React.FC<{ x: number; y: number; t: number; o: number; hedef: readonly (readonly [number, number])[]; geri?: boolean; n?: number }> = ({ x, y, t, o, hedef, geri = false, n = 3 }) => {
+  if (o <= 0.01) return null;
+  return (
+    <g opacity={o}>
+      {DAMLA.flatMap(([dx, dy], i) =>
+        Array.from({ length: n }, (_, j) => {
+          const k = (((t * (geri ? 0.55 : 0.9) + j / n + i * 0.17) % 1) + 1) % 1;
+          const [hx, hy] = hedef[(i + j) % hedef.length];
+          const u = geri ? Math.sin(k * Math.PI) * 0.4 : io(k);
+          const sx = x + dx;
+          const sy = y + dy;
+          const ex = x + hx;
+          const ey = y + hy;
+          const cx = (sx + ex) / 2 + (j % 2 ? 8 : -8);
+          const cy = (sy + ey) / 2 - 10;
+          const px = (1 - u) * (1 - u) * sx + 2 * (1 - u) * u * cx + u * u * ex;
+          const py = (1 - u) * (1 - u) * sy + 2 * (1 - u) * u * cy + u * u * ey;
+          const r = geri ? 2.0 : 1.9 * (1 - 0.4 * k);
+          return <circle key={`${i}-${j}`} cx={px} cy={py} r={r} fill="#8FD3FF" stroke="#2A6FB0" strokeWidth={0.4} opacity={geri ? 0.9 : Math.sin(k * Math.PI)} />;
+        }),
+      )}
+    </g>
+  );
+};
+
+/* ---------------- sahne ---------------- */
+
+const Sahne3: React.FC<{ t: number }> = ({ t }) => {
+  const k = kamera(t);
+  const p = poz(t);
+  const d = tel(t, p);
   const tt = t >= 26 ? t - 28 : t;
-  const ekranAcik = t > 20.0 && t < 22.4;
+  const yakinlik = lin(k.z, 2.2, 5.5); // 0 geniş .. 1 yakın
+  const pirincX = lin(k.z, 3, 6) * (t < 12 ? 1 : 0);
+  const silikaX = lin(k.z, 3, 6) * (t > 13 && t < 21 ? 1 : 0);
+  // pirinç: damlalar neredeyse hiç küçülmez; silika: 15.0-18.4 arası kaybolur
+  const pirincDamla = 1 - lin(t, 7.2, 10.0) * 0.12;
+  const silikaDol = lin(t, 15.0, 18.4);
+  const silikaDamla = t < 14 ? 1 : 1 - silikaDol;
+  const islakDamla = d.ekran === 'bozuk' && (d.yer === 'el');
   return (
-    <Sahne zoom={[1.6, 1.6]} origin={[480, 1290]} vignette={0.55}>
+    <svg viewBox="0 0 1080 1920" width="100%" height="100%" style={{ display: 'block', background: '#0B0D16' }}>
+      <SDefs />
       <TelDefs />
-      <HavuzArka t={t} />
-      <Cizgi
-        {...(p as CizgiProps)}
-        s={CZ_S}
-        elSag={p.elTel ? <Tel x={0} y={-50} s={0.5} r={-10} ekran={p.elTel} t={t} islak={p.islak} /> : undefined}
-      />
-      {p.elTel && p.islak && <Damlama x={p.x + 90} y={L.zemin - 380} t={t} n={3} boy={220} s={0.7} />}
-      <Masa />
-      <BardakArka />
-      <KutuArka />
-      {d.yer === 'bardak' && <g clipPath="url(#bardak-ici)"><Tel x={d.x} y={d.y} s={0.3} ekran="kara" /></g>}
-      {d.yer === 'kutu' && <Tel x={d.x} y={d.y} s={0.26} r={90} ekran={ekranAcik ? 'onay' : 'kara'} />}
-      <defs>
-        <clipPath id="bardak-ici">
-          <rect x={L.bardakX - 200} y={0} width={400} height={L.masaY - BARDAK.h + 30} />
-        </clipPath>
-      </defs>
-      <BardakOn />
-      <KutuOn />
-      {ekranAcik && <circle cx={L.kutuX} cy={L.masaY - 60} r={90} fill="#7CFFA8" opacity={0.3 * pop(t, 20.0)} />}
-      {(d.yer === 'masa' || d.yer === 'dus') && <TelYan x={d.x!} y={d.y!} r={d.r} s={0.85} />}
-      {d.yer === 'su' && (
-        <g>
-          <TelYan x={d.x!} y={d.y!} r={d.r} s={0.85} isik={false} />
-          <Kabarcik x={d.x!} y={d.y!} t={t} />
+      <g transform={`translate(${k.S[0]} ${k.S[1]}) scale(${k.z}) translate(${-k.F[0]} ${-k.F[1]})`}>
+        {BG_HAVUZ ? <Arka b={BG_HAVUZ} /> : <HavuzArkaKod t={t} />}
+        <Su t={t} />
+        {/* yakın planda arka plan kararır, odak kaba geçer */}
+        <Cizgi {...p} />
+        <rect x={-500} y={-200} width={2200} height={2400} fill="#05060C" opacity={yakinlik * 0.6} />
+        <Masa />
+        <KapArka x={L.silikaX} />
+        <KapArka x={L.pirincX} />
+        {/* telefon (her durumda aynı boy) */}
+        {d.yer === 'su' ? (
+          <g>
+            <Telefon d={d} t={t} />
+            <rect x={L.kenar} y={L.su} width={1000} height={400} fill="#2A8FD0" opacity={0.35} />
+          </g>
+        ) : (
+          <Telefon d={d} t={t} />
+        )}
+        {/* kaptaki telefonun röntgen içi */}
+        {d.yer === 'pirinc' && <TelIci x={d.x} y={d.y} o={pirincX} buyuk={pirincDamla} t={t} />}
+        {d.yer === 'silika' && <TelIci x={d.x} y={d.y} o={silikaX} buyuk={silikaDamla} t={t} />}
+        <PirincOn xr={pirincX} t={t} />
+        <SilikaOn dol={silikaDol} yak={silikaX} />
+        {d.yer === 'pirinc' && (
+          <NemAkis x={d.x} y={d.y} t={t} o={pirincX * (t < 10.0 ? 1 : 1 - lin(t, 10.0, 10.4))} geri hedef={[[-42, -20], [42, 0], [-42, 30], [42, 40]]} n={2} />
+        )}
+        {d.yer === 'silika' && (
+          <NemAkis x={d.x} y={d.y} t={t} o={silikaX * lin(t, 14.9, 15.2) * (1 - lin(t, 18.2, 18.6))} hedef={PAKET.map(([dx, dy]) => [dx, dy] as const)} n={4} />
+        )}
+        <KapCam x={L.silikaX} />
+        <KapCam x={L.pirincX} />
+        {/* etiketler (geniş planda okunur) */}
+        <g opacity={1 - yakinlik}>
+          <text x={L.pirincX} y={KAP_UST - 10} textAnchor="middle" fontFamily={fontDuz} fontWeight={800} fontSize={17} fill="#FFF4DC" stroke={INK} strokeWidth={3.5} paintOrder="stroke">RICE</text>
+          <text x={L.silikaX} y={KAP_UST - 10} textAnchor="middle" fontFamily={fontDuz} fontWeight={800} fontSize={17} fill="#FFF4DC" stroke={INK} strokeWidth={3.5} paintOrder="stroke">SILICA GEL</text>
+        </g>
+        {/* el tutuyor: başparmak telefonun üstünde */}
+        {d.yer === 'el' && <circle cx={elKonum(p)[0]} cy={elKonum(p)[1]} r={17 * CZ_S} fill={HEAD} />}
+        {islakDamla && <Damlama x={d.x} y={d.y + TEL_BOY / 2} t={t} n={3} boy={200} s={0.45} />}
+        {/* ekran açılınca parıltı */}
+        {d.yer === 'silika' && t > 18.6 && <circle cx={d.x} cy={d.y} r={60} fill="#7CFFA8" opacity={0.25 * pop(t, 18.6) * (1 - lin(t, 21.5, 22.2))} />}
+        <Sicrama x={662} y={L.su} t={tt} ts={0.62} n={26} s={0.75} />
+        <Halka x={662} t={tt} ts={0.62} />
+        {d.yer === 'su' && t > 1.0 && <Kabarcik x={d.x} y={d.y} t={t} />}
+      </g>
+      <rect width={1080} height={1920} fill="url(#s-vig)" opacity={0.55} />
+      {/* ekran katmanı: saat, ✗, ✓ */}
+      <g opacity={lin(t, 7.2, 7.4) * (1 - lin(t, 9.9, 10.1))}>
+        <Kronometre x={860} y={660} s={0.3} v={`${Math.round(lin(t, 7.2, 9.9) * 24)}h`} a={lin(t, 7.2, 9.9) * 720} />
+      </g>
+      {t > 10.0 && t < 11.2 && (
+        <g transform={`translate(860 680) scale(${pop(t, 10.0) * 0.6 * (1 - lin(t, 10.9, 11.2))})`}>
+          <Carpi x={0} y={0} />
         </g>
       )}
-      <Sicrama x={660} y={L.su} t={tt} ts={0.62} n={22} />
-      {t > 20.0 && t < 21.6 && (
-        <Duz>
-          <g transform={`translate(${L.kutuX} ${L.masaY - 260}) scale(${pop(t, 20.1) * 0.6})`}>
-            <Onay x={0} y={0} />
-          </g>
-        </Duz>
+      <g opacity={lin(t, 15.0, 15.2) * (1 - lin(t, 18.3, 18.5))}>
+        <Kronometre x={860} y={660} s={0.3} v={`${Math.round(lin(t, 15.0, 18.4) * 24)}h`} a={lin(t, 15.0, 18.4) * 720} />
+      </g>
+      {t > 18.8 && t < 19.6 && (
+        <g transform={`translate(860 680) scale(${pop(t, 18.8) * 0.6 * (1 - lin(t, 19.4, 19.6))})`}>
+          <Onay x={0} y={0} />
+        </g>
       )}
-    </Sahne>
+    </svg>
   );
 };
 
-/* ---------------- yakın planlar (kamera yaklaşır) ---------------- */
-
-const Nem: React.FC<{ u: number; x0: number; y0: number; x1: number; y1: number; o: number; i: number; geri?: boolean }> = ({ u, x0, y0, x1, y1, o, i, geri }) => {
-  const k = (u * 0.9 + i * 0.27) % 1;
-  const kk = geri ? Math.sin(k * Math.PI) * 0.45 : k;
-  const x = x0 + (x1 - x0) * kk;
-  const y = y0 + (y1 - y0) * kk;
-  return <path d={`M${x - 26} ${y} q13 -16 26 0 q13 16 26 0`} stroke="#8FD3FF" strokeWidth={7} fill="none" strokeLinecap="round" opacity={o * Math.sin(k * Math.PI)} />;
-};
-
-const YakinPirinc: React.FC<{ u: number }> = ({ u }) => {
-  const saat = lin(u, 0.4, 3.6);
-  const yaklas = io(lin(u, 0, 0.5));
-  return (
-    <Sahne zoom={[1, 1.04]} vignette={0.7}>
-      <TelDefs />
-      {BG_HAVUZ ? <Arka b={BG_HAVUZ} karart={0.45} bulanik /> : <g filter="url(#s-blur)"><HavuzArkaKod /></g>}
-      <rect x={-200} y={-200} width={1480} height={2320} fill="#05060C" opacity={0.35} />
-      <Duz>
-        <g transform={`translate(540 1120) scale(${0.85 + 0.15 * yaklas})`}>
-          {/* büyük bardak */}
-          <rect x={-300} y={-560} width={600} height={900} rx={50} fill="#DDEBFF" fillOpacity={0.25} stroke={INK} strokeWidth={14} />
-          <Tel x={0} y={-140} s={1.05} r={-4} ekran="kara" islak />
-          {/* telefonun içindeki damlalar (büyüteç) */}
-          {[[-50, -260], [40, -120], [-30, 10], [60, 120]].map(([x, y], i) => (
-            <Dr key={i} x={x} y={y + Math.sin(u * 3 + i) * 3} s={2.2 - saat * 0.25} />
-          ))}
-          {/* pirinç: telefonun alt yarısını örter */}
-          <rect x={-282} y={-60} width={564} height={384} rx={36} fill="#F6EBCF" />
-          {Array.from({ length: 70 }, (_, i) => (
-            <ellipse key={i} cx={-260 + rnd(i + 1) * 520} cy={-40 + rnd(i + 3) * 350} rx={22} ry={10} fill="#FFF7E2" stroke="#C9B48A" strokeWidth={4} transform={`rotate(${rnd(i + 8) * 180} ${-260 + rnd(i + 1) * 520} ${-40 + rnd(i + 3) * 350})`} />
-          ))}
-          {/* nem pirince gidemez: kısa gidip geri döner */}
-          {[0, 1, 2, 3].map((i) => (
-            <Nem key={i} u={u} i={i} x0={-60 + i * 40} y0={-200 + i * 50} x1={-200 + i * 120} y1={60} o={0.9} geri />
-          ))}
-          <rect x={-300} y={-560} width={600} height={900} rx={50} fill="none" stroke={INK} strokeWidth={14} />
-          <rect x={-260} y={-520} width={26} height={820} rx={13} fill="#fff" opacity={0.25} />
-        </g>
-        <g opacity={lin(u, 0.4, 0.6) * (1 - lin(u, 3.8, 4.0))}>
-          <Kronometre x={830} y={700} s={0.36} v={`${Math.round(saat * 24)}h`} a={saat * 720} />
-        </g>
-        {u > 3.9 && (
-          <g transform={`translate(830 760) scale(${pop(u, 3.9) * 0.7})`}>
-            <Carpi x={0} y={0} />
-          </g>
-        )}
-      </Duz>
-    </Sahne>
-  );
-};
-
-const YakinSilika: React.FC<{ u: number }> = ({ u }) => {
-  const kuru = lin(u, 0.6, 4.2);
-  const yaklas = io(lin(u, 0, 0.5));
-  return (
-    <Sahne zoom={[1, 1.04]} vignette={0.7}>
-      <TelDefs />
-      {BG_HAVUZ ? <Arka b={BG_HAVUZ} karart={0.45} bulanik /> : <g filter="url(#s-blur)"><HavuzArkaKod /></g>}
-      <rect x={-200} y={-200} width={1480} height={2320} fill="#05060C" opacity={0.35} />
-      <Duz>
-        <g transform={`translate(540 1120) scale(${0.85 + 0.15 * yaklas})`}>
-          {/* kutu (üstten) */}
-          <rect x={-420} y={-420} width={840} height={760} rx={60} fill="#BFE6FF" fillOpacity={0.22} stroke={INK} strokeWidth={14} />
-          {/* paketler */}
-          {[[-310, -270, -12], [310, -270, 10], [-320, 0, 6], [320, 0, -8], [-310, 240, 14], [310, 240, -10], [0, -340, 90], [0, 300, 90]].map(([x, y, r], i) => {
-            const sis = 1 + kuru * 0.12;
-            return (
-              <g key={i} transform={`translate(${x} ${y}) rotate(${r}) scale(${sis})`}>
-                <rect x={-70} y={-90} width={140} height={180} rx={14} fill="#F7F7F2" stroke={INK} strokeWidth={6} />
-                <text y={-40} textAnchor="middle" fontFamily={fontDuz} fontWeight={800} fontSize={24} fill={INK}>SILICA</text>
-                <text y={-12} textAnchor="middle" fontFamily={fontDuz} fontWeight={800} fontSize={24} fill={INK}>GEL</text>
-                {Array.from({ length: 9 }, (_, j) => (
-                  <circle key={j} cx={-40 + (j % 3) * 40} cy={20 + Math.floor(j / 3) * 22} r={9} fill={kuru > (j + 1) / 10 ? '#3FCB6B' : '#FF9A3A'} stroke={INK} strokeWidth={2} />
-                ))}
-              </g>
-            );
-          })}
-          <Tel x={0} y={-20} s={0.95} ekran={u > 4.4 ? 'onay' : 'kara'} />
-          {[[-50, -150], [40, -30], [-30, 90], [60, 200]].map(([x, y], i) => (
-            <Dr key={i} x={x} y={y - 20} s={2.2 * (1 - kuru)} o={1 - kuru} />
-          ))}
-          {/* nem paketlere akar */}
-          {Array.from({ length: 8 }, (_, i) => {
-            const hedef = [[-310, -270], [310, -270], [-320, 0], [320, 0], [-310, 240], [310, 240], [0, -340], [0, 300]][i];
-            return <Nem key={i} u={u} i={i} x0={0} y0={-20} x1={hedef[0] * 0.85} y1={hedef[1] * 0.85} o={1 - lin(u, 4.0, 4.4)} />;
-          })}
-        </g>
-        <g opacity={lin(u, 0.4, 0.6) * (1 - lin(u, 4.2, 4.4))}>
-          <Kronometre x={860} y={560} s={0.32} v={`${Math.round(lin(u, 0.6, 4.2) * 24)}h`} a={lin(u, 0.6, 4.2) * 720} />
-        </g>
-        {u > 4.4 && (
-          <g transform={`translate(540 520) scale(${pop(u, 4.4) * 0.7})`}>
-            <Onay x={0} y={0} />
-          </g>
-        )}
-      </Duz>
-    </Sahne>
-  );
-};
+/** Kabarcıklar (su altı). */
+const Kabarcik: React.FC<{ x: number; y: number; t: number }> = ({ x, y, t }) => (
+  <g>
+    {Array.from({ length: 6 }, (_, i) => {
+      const u = (t * 1.4 + i / 6) % 1;
+      return <circle key={i} cx={x + Math.sin(i * 2.1 + t * 4) * 8} cy={y - u * Math.max(0, y - L.su)} r={2 + (i % 3)} fill="none" stroke="#E8FBFF" strokeWidth={1.5} opacity={1 - u} />;
+    })}
+  </g>
+);
 
 /* ---------------- yazılar (küçük, okunur) ---------------- */
 
 const YAZILAR: [number, number, string][] = [
-  [-0.6, 2.2, 'Dropped your phone in water?'],
-  [3.6, 6.5, "Everyone's first move: rice."],
-  [6.5, 9.0, '24 hours in rice...'],
-  [9.0, 11.5, 'Rice barely pulls water out.'],
-  [11.5, 14.5, 'Try silica gel packets.'],
-  [14.5, 17.6, 'Silica gel pulls the water out.'],
-  [17.6, 20.0, 'Way better than rice.'],
-  [20.0, 22.6, 'Phone saved!'],
+  [-0.6, 2.4, 'Dropped your phone in water?'],
+  [3.4, 6.0, "Everyone's first move: rice."],
+  [7.0, 8.9, '24 hours in rice...'],
+  [8.9, 11.0, 'Rice barely pulls the water out.'],
+  [11.6, 13.9, 'Try silica gel packets.'],
+  [14.7, 17.0, 'Silica gel pulls the water in.'],
+  [17.0, 19.4, 'Way more than rice.'],
+  [20.2, 22.4, 'Phone saved!'],
 ];
 
 const Yazi: React.FC<{ t: number }> = ({ t }) => {
@@ -577,31 +696,11 @@ const Yazi: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 
-/* ---------------- kurgu ---------------- */
-
-const CEKIM: { a: number; b: number; C: React.FC<{ t: number }> }[] = [
-  { a: 0, b: 6.5, C: ({ t }) => <Genis t={t} /> },
-  { a: 6.5, b: 11.5, C: ({ t }) => <YakinPirinc u={t - 6.5} /> },
-  { a: 11.5, b: 14.5, C: ({ t }) => <Genis t={t} /> },
-  { a: 14.5, b: 20.0, C: ({ t }) => <YakinSilika u={t - 14.5} /> },
-  { a: 20.0, b: S48_SURE, C: ({ t }) => <Genis t={t} /> },
-];
-
-const Cekim: React.FC<{ a: number; C: React.FC<{ t: number }> }> = ({ a, C }) => {
-  const f = useCurrentFrame();
-  return <C t={a + f / FPS} />;
-};
-
 export const S48: React.FC = () => {
-  const f = useCurrentFrame();
-  const t = f / FPS;
+  const t = useCurrentFrame() / FPS;
   return (
     <AbsoluteFill style={{ background: '#0B0D16' }}>
-      {CEKIM.map((c, i) => (
-        <Sequence key={i} from={Math.round(c.a * FPS)} durationInFrames={Math.round((c.b - c.a) * FPS)} name={`çekim ${i + 1}`}>
-          <Cekim a={c.a} C={c.C} />
-        </Sequence>
-      ))}
+      <Sahne3 t={t} />
       <Yazi t={t} />
     </AbsoluteFill>
   );
