@@ -217,21 +217,24 @@ const poz = (t0: number): Poz => {
     return { ...base, x: 30, y: L.zemin, goz: t > 0.3 ? 'sok' : 'acik', agiz: t > 0.3 ? 'o' : 'gulus', kas: t > 0.3 ? 'kalkik' : 'duz', bakis: [1, 0] };
   }
   if (t < 1.35) {
-    const w = yurur(t, 0.55, 1.35, 30, 470, 2.8, 30);
+    const w = yurur(t, 0.55, 1.35, 30, 520, 2.8, 30);
     return { ...base, ...w, goz: 'sok', agiz: 'acik', kas: 'kalkik', egim: 12, kolSol: [50 - w.bacak, 70], kolSag: [50 + w.bacak, 70], bakis: [1, 0.3] };
   }
-  if (t < 2.5) {
-    // eğilir, suya uzanır (1.35-1.8), tutar (1.9), doğrulur (2.0-2.5)
-    const k = io(lin(t, 1.35, 1.8)) * (1 - io(lin(t, 2.0, 2.5)));
-    const kalk = io(lin(t, 2.0, 2.5));
-    return { ...base, x: 470, y: L.zemin, goz: t < 2.0 ? 'sikis' : 'sok', agiz: t < 2.0 ? 'duz' : 'o', kas: 'catik', egim: 90 * k, bacak: -8 * k, kolSag: [12 + 78 * k + 110 * kalk, 30 * kalk], kolSol: [30 + 30 * k, 30], bakis: [1, 1] };
+  if (t < 2.55) {
+    // havuz kenarına oturur (1.35-1.6), bacakları suya sarkar, öne eğilip uzanır (1.6-1.9), tutar, doğrulur (1.9-2.25), kalkar (2.25-2.55)
+    const otur = t > 1.47 && t < 2.4;
+    const in_ = io(lin(t, 1.35, 1.55)) * (1 - io(lin(t, 2.3, 2.5)));
+    const egil = io(lin(t, 1.55, 1.85)) * (1 - io(lin(t, 1.95, 2.25)));
+    const kaldir = io(lin(t, 1.95, 2.3));
+    const y = L.zemin + (otur ? 142 * CZ_S : 30 * in_);
+    return { ...base, x: 520, y, oturan: otur, golge: !otur, goz: t < 1.95 ? 'sikis' : 'sok', agiz: t < 1.95 ? 'duz' : 'o', kas: 'catik', egim: 42 * egil, kolSag: [20 + 22 * egil + 100 * kaldir, 20 * kaldir], kolSol: [30 + 40 * egil, 30], bakis: [1, 1] };
   }
   if (t < 3.6) {
     const sall = t > 3.0 ? Math.sin((t - 3.0) * 16) * 7 : 0;
-    return { ...base, x: 470, y: L.zemin, goz: 'sok', agiz: 'eksi', kas: 'uzgun', kolSag: [122, 30], kolSol: [20, 30], bas: sall, bakis: [0.8, -0.8] };
+    return { ...base, x: 520, y: L.zemin, goz: 'sok', agiz: 'eksi', kas: 'uzgun', kolSag: [122, 30], kolSol: [20, 30], bas: sall, bakis: [0.8, -0.8] };
   }
   if (t < 4.3) {
-    const w = yurur(t, 3.6, 4.3, 470, 300, 2.2);
+    const w = yurur(t, 3.6, 4.3, 520, 300, 2.2);
     return { ...base, ...w, goz: 'acik', agiz: 'duz', kas: 'kalkik', kolSag: [110, 40], bakis: [1, 0.2] };
   }
   if (t < 5.4) {
@@ -291,6 +294,36 @@ const poz = (t0: number): Poz => {
   return { ...base, x: 420, y: L.zemin, goz: 'acik', agiz: 'gulus', kolSag: [120 - 40 * k + -80 * io(lin(t, 25.75, 26.0)), 50 - 35 * k], bakis: [1, 0.5] };
 };
 
+/** Pozlar arası geçişler: sayısal alanları zamanda yumuşatır (anahtar kare sıçramalarını ve kollardaki ani dönüşleri yok eder). */
+const GENIS_P = [-0.15, -0.1, -0.05, 0, 0.05, 0.1, 0.15].map((o) => [o, Math.exp(-(o * o) / 0.006)] as const);
+const DAR_P = [-0.034, 0, 0.034].map((o) => [o, Math.exp(-(o * o) / 0.0006)] as const);
+const ort = (t: number, f: (q: Poz) => number, P: readonly (readonly [number, number])[]) => {
+  let a = 0;
+  let w = 0;
+  for (const [o, g] of P) {
+    a += f(poz(t + o)) * g;
+    w += g;
+  }
+  return a / w;
+};
+const pozY = (t: number): Poz => {
+  const p = poz(t);
+  const k = (q: Poz, side: 'kolSag' | 'kolSol', i: 0 | 1) => (q[side] ?? [12, 10])[i];
+  const yuru = Math.abs(p.bacak ?? 0) > 0.5;
+  const bacak = ort(t, (q) => q.bacak ?? 0, DAR_P);
+  return {
+    ...p,
+    x: ort(t, (q) => q.x, DAR_P),
+    y: ort(t, (q) => q.y, DAR_P),
+    bacak,
+    egim: ort(t, (q) => q.egim ?? 0, GENIS_P),
+    bas: ort(t, (q) => q.bas ?? 0, GENIS_P) + (yuru ? Math.sin(t * 22) * 2.5 : 0),
+    kolSag: [ort(t, (q) => k(q, 'kolSag', 0), GENIS_P), ort(t, (q) => k(q, 'kolSag', 1), GENIS_P)],
+    kolSol: [ort(t, (q) => k(q, 'kolSol', 0), GENIS_P), ort(t, (q) => k(q, 'kolSol', 1), GENIS_P)],
+    bakis: [ort(t, (q) => (q.bakis ?? [0, 0])[0], GENIS_P), ort(t, (q) => (q.bakis ?? [0, 0])[1], GENIS_P)],
+  };
+};
+
 /** Ezilme/uzama (squash & stretch): hazırlık çömelmesi, koşu, sevinç zıplamalarının inişi. */
 const ez = (t0: number): [number, number] => {
   const t = t0 >= 26.0 ? t0 - 28 : t0;
@@ -312,6 +345,15 @@ const ez = (t0: number): [number, number] => {
 /* ---------------- telefonun durumu ---------------- */
 
 type TD = { x: number; y: number; r: number; yan: number; ekran: Ekran; yer: 'el' | 'masa' | 'dus' | 'su' | 'pirinc' | 'silika' };
+let _hs: [number, number] | null = null;
+/** Çizgi'nin 1.9 sn'deki eli: telefon suda oraya sürüklenir (yakalama anı birebir). */
+const HEDEF_SU = (): [number, number] => {
+  if (!_hs) {
+    const [x, y] = elKonum(pozY(1.9));
+    _hs = [x, Math.max(L.su + 10, y)];
+  }
+  return _hs;
+};
 const tel = (t0: number, p: Poz): TD => {
   const t = t0 >= 26.0 ? t0 - 28 : t0;
   const [hx, hy] = elKonum(p);
@@ -330,17 +372,21 @@ const tel = (t0: number, p: Poz): TD => {
   }
   if (t < 1.9) {
     const k = io(lin(t, 0.62, 1.7));
-    const yuz = Math.sin(t * 5) * 3;
-    return { x: 664 - 8 * k, y: L.su + 14 + 6 * k + yuz, r: 264 + 96 * k + Math.sin(t * 4) * 4, yan: 1, ekran: 'kara', yer: 'su' };
+    const yuz = Math.sin(t * 5) * 3 * (1 - lin(t, 1.6, 1.9));
+    const [gx, gy] = HEDEF_SU();
+    return { x: 662 + (gx - 662) * k, y: L.su + 14 + (gy - L.su - 14) * k + yuz, r: 264 + 96 * k + Math.sin(t * 4) * 4, yan: 1, ekran: 'kara', yer: 'su' };
   }
   if (t < 2.25) {
     const yan = io(lin(t, 1.9, 2.25));
-    return { ...el('bozuk', -8 + 98 * (1 - yan)), yan: 1 - yan };
+    const b = io(lin(t, 1.9, 2.1));
+    const e = el('bozuk', -8 + 98 * (1 - yan));
+    const [gx, gy] = HEDEF_SU();
+    return { ...e, x: gx + (e.x - gx) * b, y: gy + (e.y - gy) * b, yan: 1 - yan };
   }
   if (t < 4.85) return el('bozuk');
   if (t < 11.8) {
     const k = io(lin(t, 4.85, 5.3));
-    const [ax, ay] = elKonum(poz(4.85));
+    const [ax, ay] = elKonum(pozY(4.85));
     const [sx, sy] = [ax, ay - TEL_BOY * 0.32];
     return { x: sx + (L.pirincX - sx) * k, y: sy + (KAP_TEL_Y - sy) * k, r: -8 * (1 - k), yan: 0, ekran: 'kara', yer: 'pirinc' };
   }
@@ -349,16 +395,22 @@ const tel = (t0: number, p: Poz): TD => {
       const k = io(lin(t, 11.8, 12.0));
       return { x: L.pirincX, y: KAP_TEL_Y - 30 * k, r: 0, yan: 0, ekran: 'kara', yer: 'pirinc' };
     }
-    return el('bozuk');
+    const b = io(lin(t, 12.0, 12.22));
+    const e = el('bozuk');
+    return { ...e, x: L.pirincX + (e.x - L.pirincX) * b, y: KAP_TEL_Y - 30 + (e.y - KAP_TEL_Y + 30) * b, r: e.r * b };
   }
   if (t < 22.2) {
     const k = io(lin(t, 13.65, 14.05));
-    const [ax, ay] = elKonum(poz(13.65));
+    const [ax, ay] = elKonum(pozY(13.65));
     const [sx, sy] = [ax, ay - TEL_BOY * 0.32];
     const acik = t > 18.6;
     return { x: sx + (L.silikaX - sx) * k, y: sy + (KAP_TEL_Y - sy) * k, r: -8 * (1 - k), yan: 0, ekran: acik ? 'onay' : 'kara', yer: 'silika' };
   }
-  if (t < 25.75) return el('acik');
+  if (t < 25.75) {
+    const b = io(lin(t, 22.2, 22.45));
+    const e = el('acik');
+    return { ...e, x: L.silikaX + (e.x - L.silikaX) * b, y: KAP_TEL_Y + (e.y - KAP_TEL_Y) * b, r: e.r * b };
+  }
   // 25.75-26: masaya yatırır
   const k = io(lin(t, 25.75, 26.0));
   const [sx, sy] = [hx, hy - TEL_BOY * 0.32];
@@ -658,7 +710,7 @@ const NemAkis: React.FC<{ x: number; y: number; t: number; o: number; hedef: rea
 
 const Sahne3: React.FC<{ t: number }> = ({ t }) => {
   const k = kamera(t);
-  const p = poz(t);
+  const p = pozY(t);
   const d = tel(t, p);
   const tt = t >= 26 ? t - 28 : t;
   const yakinlik = lin(k.z, 2.2, 5.5); // 0 geniş .. 1 yakın
@@ -694,7 +746,7 @@ const Sahne3: React.FC<{ t: number }> = ({ t }) => {
           <g>
             {d.yer === 'dus' &&
               [0.09, 0.06, 0.03].map((g, i) => {
-                const pp = poz(t - g);
+                const pp = pozY(t - g);
                 return (
                   <g key={i} opacity={0.12 + i * 0.08}>
                     <Telefon d={tel(t - g, pp)} t={t} />
@@ -735,6 +787,8 @@ const Sahne3: React.FC<{ t: number }> = ({ t }) => {
           return <ellipse key={i} cx={d.x} cy={L.su} rx={12 + u * 60} ry={2 + u * 5} fill="none" stroke="#E8FBFF" strokeWidth={2.5} opacity={(1 - u) * 0.8} />;
         })}
         <Sicrama x={662} y={L.su} t={tt} ts={1.85} n={10} s={0.35} />
+        <Sicrama x={650} y={L.su} t={tt} ts={1.5} n={14} s={0.45} />
+        <Halka x={650} t={tt} ts={1.5} />
       </g>
       <rect width={1080} height={1920} fill="url(#s-vig)" opacity={0.55} />
       {/* ekran katmanı: saat, ✗, ✓ */}
