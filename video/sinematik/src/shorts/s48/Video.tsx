@@ -13,7 +13,7 @@ import { Cizgi, CizgiProps, FPS, HEAD, pop, SDefs } from '../ortak';
 import { Carpi, Kronometre, Onay, rnd } from '../parca';
 import { Arka } from '../yb/ortak-yb';
 
-export const S48_SURE = 28.0;
+export const S48_SURE = 26.4;
 export const S48_FRAMES = Math.round(S48_SURE * FPS);
 
 const io = Easing.inOut(Easing.cubic);
@@ -138,7 +138,7 @@ const adim = (t: number, hz: number, a: number) => ({ bacak: Math.sin(t * hz * M
  * ===================================================================== */
 
 /** Döngüde kesintisiz olsun diye sürekli hareketler 28 sn'nin tam katı periyotla döner. */
-const W = (2 * Math.PI) / 28;
+const W = (2 * Math.PI) / S48_SURE;
 const L = { zemin: 1430, kenar: 600, su: 1446, masaY: 1172, masaX0: 255, masaX1: 622, pirincX: 430, silikaX: 315 };
 const BG_HAVUZ: string | null = null; // Nano Banana gelince '37' gibi
 const CZ_S = 0.95;
@@ -206,18 +206,17 @@ const yurur = (t: number, a: number, b: number, x0: number, x1: number, hz = 1.8
 };
 
 const poz = (t0: number): Poz => {
-  const t = t0 >= 26.0 ? t0 - 28 : t0; // döngü
+  const t = t0 >= 26.0 ? t0 - S48_SURE : t0; // döngü
   const base = { s: CZ_S, golge: true } as const;
   // -2..0.55: telefonu masaya bırakmış, sola yürüyüp çıkar; sonra sesle döner
   if (t < 0.55) {
-    if (t < -1.0) {
-      const w = yurur(t, -2.0, -1.0, 460, 30, 1.8);
-      return { ...base, ...w, goz: 'mutlu', agiz: 'gulus', bakis: [-1, 0], kolSag: [12 + w.bacak, 10] };
-    }
-    return { ...base, x: 30, y: L.zemin, goz: t > 0.3 ? 'sok' : 'acik', agiz: t > 0.3 ? 'o' : 'gulus', kas: t > 0.3 ? 'kalkik' : 'duz', bakis: [1, 0] };
+    // telefonu bırakır bırakmaz kayıp düşer: Çizgi yerinde kalır, eli iner, şaşırır
+    const in_ = io(lin(t, -0.4, 0.1));
+    const sok = t > 0.12;
+    return { ...base, x: 420, y: L.zemin, goz: sok ? 'sok' : 'acik', agiz: sok ? 'o' : 'gulus', kas: sok ? 'kalkik' : 'duz', kolSag: [40 - 28 * in_ + (sok ? 60 * io(lin(t, 0.12, 0.3)) : 0), 50 - 40 * in_], kolSol: [12 + (sok ? 70 * io(lin(t, 0.12, 0.3)) : 0), 10], bakis: [1, 0.4] };
   }
   if (t < 1.35) {
-    const w = yurur(t, 0.55, 1.35, 30, 520, 2.8, 30);
+    const w = yurur(t, 0.55, 1.35, 420, 520, 2.2, 22);
     return { ...base, ...w, goz: 'sok', agiz: 'acik', kas: 'kalkik', egim: 12, kolSol: [50 - w.bacak, 70], kolSag: [50 + w.bacak, 70], bakis: [1, 0.3] };
   }
   if (t < 2.55) {
@@ -326,7 +325,7 @@ const pozY = (t: number): Poz => {
 
 /** Ezilme/uzama (squash & stretch): hazırlık çömelmesi, koşu, sevinç zıplamalarının inişi. */
 const ez = (t0: number): [number, number] => {
-  const t = t0 >= 26.0 ? t0 - 28 : t0;
+  const t = t0 >= 26.0 ? t0 - S48_SURE : t0;
   let a = 0;
   const vur = (c: number, g = 1) => {
     const d = t - c;
@@ -355,13 +354,13 @@ const HEDEF_SU = (): [number, number] => {
   return _hs;
 };
 const tel = (t0: number, p: Poz): TD => {
-  const t = t0 >= 26.0 ? t0 - 28 : t0;
+  const t = t0 >= 26.0 ? t0 - S48_SURE : t0;
   const [hx, hy] = elKonum(p);
   const el = (ekran: Ekran, r = -8, yan = 0): TD => ({ x: hx, y: hy - TEL_BOY * 0.32, r, yan, ekran, yer: 'el' });
   if (t < -2.25) return el('acik'); // (25.75 öncesi, aşağıda)
   if (t < 0) {
     // masada, ucuna doğru kayar ve sallanır
-    const k = lin(t, -2.0, 0);
+    const k = lin(t, -0.4, 0);
     const sal = Math.sin(t * 9) * 1.5 * k;
     const yan = 1 - io(lin(t, -2.25, -2.05)); // ön görünüşten yan görünüşe geçiş
     return { x: KENAR_X + 36 * k * k, y: L.masaY - 10, r: 4 * k * k * k + sal, yan: 1 - yan, ekran: 'acik', yer: 'masa' };
@@ -483,7 +482,7 @@ const HavuzArkaKod: React.FC<{ t: number }> = ({ t }) => (
     ))}
     {/* süzülen bulutlar (28 sn'de tam tur) */}
     {[0, 1, 2].map((i) => {
-      const x = -300 + ((i * 520 + t * (1400 / 28)) % 1400);
+      const x = -300 + ((i * 520 + t * (1400 / S48_SURE)) % 1400);
       const y = 820 + i * 70;
       return (
         <g key={i} opacity={0.55} transform={`translate(${x} ${y})`}>
@@ -568,7 +567,7 @@ const HavuzArkaKod: React.FC<{ t: number }> = ({ t }) => (
 const Su: React.FC<{ t: number }> = ({ t }) => (
   <g>
     {Array.from({ length: 9 }, (_, i) => {
-      const x = L.kenar + 30 + ((i * 97 + t * 20) % 560);
+      const x = L.kenar + 30 + ((i * 97 + t * (560 / S48_SURE)) % 560);
       const y = L.su + 60 + (i % 3) * 110;
       return <path key={i} d={`M${x} ${y} q20 -${10 + (i % 2) * 6} 40 0 q20 ${10} 40 0`} stroke="#BFF2FF" strokeWidth={4} fill="none" opacity={0.25 + 0.2 * Math.sin(W * 9 * t + i)} />;
     })}
@@ -712,7 +711,7 @@ const Sahne3: React.FC<{ t: number }> = ({ t }) => {
   const k = kamera(t);
   const p = pozY(t);
   const d = tel(t, p);
-  const tt = t >= 26 ? t - 28 : t;
+  const tt = t >= 26 ? t - S48_SURE : t;
   const yakinlik = lin(k.z, 2.2, 5.5); // 0 geniş .. 1 yakın
   const pirincX = lin(k.z, 3, 6) * (t < 12 ? 1 : 0);
   const silikaX = lin(k.z, 3, 6) * (t > 13 && t < 21 ? 1 : 0);
