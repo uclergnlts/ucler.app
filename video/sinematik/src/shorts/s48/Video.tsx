@@ -291,6 +291,24 @@ const poz = (t0: number): Poz => {
   return { ...base, x: 420, y: L.zemin, goz: 'acik', agiz: 'gulus', kolSag: [120 - 40 * k + -80 * io(lin(t, 25.75, 26.0)), 50 - 35 * k], bakis: [1, 0.5] };
 };
 
+/** Ezilme/uzama (squash & stretch): hazırlık çömelmesi, koşu, sevinç zıplamalarının inişi. */
+const ez = (t0: number): [number, number] => {
+  const t = t0 >= 26.0 ? t0 - 28 : t0;
+  let a = 0;
+  const vur = (c: number, g = 1) => {
+    const d = t - c;
+    if (d > -0.08 && d < 0.25) a = Math.max(a, g * Math.exp(-((d - 0.02) ** 2) / 0.006));
+  };
+  vur(0.5, 1); // koşmadan önce çömelir
+  vur(20.9, 0.9);
+  vur(21.4, 0.9);
+  vur(21.85, 0.7);
+  vur(2.5, 0.5); // doğrulunca
+  const sy = 1 - 0.1 * a;
+  const sx = 1 + 0.07 * a;
+  return [sx, sy];
+};
+
 /* ---------------- telefonun durumu ---------------- */
 
 type TD = { x: number; y: number; r: number; yan: number; ekran: Ekran; yer: 'el' | 'masa' | 'dus' | 'su' | 'pirinc' | 'silika' };
@@ -372,50 +390,120 @@ const HavuzArkaKod: React.FC<{ t: number }> = ({ t }) => (
   <g>
     <defs>
       <linearGradient id="hv-gok" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#22184A" />
-        <stop offset="0.6" stopColor="#7A3A7A" />
-        <stop offset="1" stopColor="#FF7A4A" />
+        <stop offset="0" stopColor="#1A1440" />
+        <stop offset="0.45" stopColor="#4A2A6A" />
+        <stop offset="0.75" stopColor="#B4507A" />
+        <stop offset="1" stopColor="#FF9A5A" />
       </linearGradient>
       <linearGradient id="hv-su" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#47CFEA" />
-        <stop offset="1" stopColor="#123E86" />
+        <stop offset="0" stopColor="#5AD8EE" />
+        <stop offset="0.35" stopColor="#2A9AD0" />
+        <stop offset="1" stopColor="#0F3478" />
       </linearGradient>
+      <linearGradient id="hv-zemin" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#F2D3AE" />
+        <stop offset="1" stopColor="#C99E78" />
+      </linearGradient>
+      <linearGradient id="hv-cit" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#4A3164" />
+        <stop offset="1" stopColor="#2E1E44" />
+      </linearGradient>
+      <radialGradient id="hv-gunes" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stopColor="#FFE3A0" />
+        <stop offset="0.5" stopColor="#FFB86B" stopOpacity={0.5} />
+        <stop offset="1" stopColor="#FF8A5A" stopOpacity={0} />
+      </radialGradient>
+      <radialGradient id="hv-lamba" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stopColor="#FFE9B8" stopOpacity={0.9} />
+        <stop offset="1" stopColor="#FFE9B8" stopOpacity={0} />
+      </radialGradient>
     </defs>
     <rect x={-400} y={-100} width={2000} height={L.zemin + 100} fill="url(#hv-gok)" />
-    <circle cx={820} cy={1080} r={130} fill="#FFC46B" opacity={0.9} />
-    <circle cx={820} cy={1080} r={190} fill="#FFC46B" opacity={0.15} />
-    {/* uzak çalılar ve palmiyeler */}
-    <path d="M-400 1210 q120 -70 240 -10 q120 -80 260 -10 q140 -70 280 0 q140 -60 300 -10 q140 -60 320 0 V1300 H-400 Z" fill="#2B1C48" />
-    {[60, 760].map((x, i) => (
-      <g key={i} transform={`translate(${x} 1240) rotate(${Math.sin(W * 4 * t + i) * 1.5})`}>
-        <path d="M0 0 q-20 -200 10 -420" stroke="#3A2A2A" strokeWidth={16} fill="none" strokeLinecap="round" />
-        {[-150, -100, -40, 20, 80, 140].map((a, j) => (
-          <path key={j} transform={`translate(10 -420) rotate(${a + Math.sin(W * 6 * t + j) * 3})`} d="M0 0 q60 -30 130 10 q-70 -10 -130 -10" fill="#1E3B32" />
+    {/* yıldızlar */}
+    {Array.from({ length: 28 }, (_, i) => (
+      <circle key={i} cx={-200 + rnd(i + 1) * 1400} cy={560 + rnd(i + 2) * 380} r={1.5 + rnd(i + 3) * 2} fill="#FFF4DC" opacity={0.35 + 0.35 * Math.sin(W * (3 + (i % 4)) * t + i)} />
+    ))}
+    {/* güneş + hale */}
+    <circle cx={800} cy={1150} r={320} fill="url(#hv-gunes)" />
+    <circle cx={800} cy={1150} r={120} fill="#FFD08A" />
+    {[0, 1, 2].map((i) => (
+      <rect key={i} x={660} y={1160 + i * 26} width={280} height={8 + i * 3} fill="#B4507A" opacity={0.55} />
+    ))}
+    {/* süzülen bulutlar (28 sn'de tam tur) */}
+    {[0, 1, 2].map((i) => {
+      const x = -300 + ((i * 520 + t * (1400 / 28)) % 1400);
+      const y = 820 + i * 70;
+      return (
+        <g key={i} opacity={0.55} transform={`translate(${x} ${y})`}>
+          <ellipse cx={0} cy={0} rx={110} ry={22} fill="#F7A6B8" />
+          <ellipse cx={40} cy={-14} rx={60} ry={20} fill="#F7A6B8" />
+          <ellipse cx={-50} cy={-8} rx={50} ry={16} fill="#E88AA4" />
+        </g>
+      );
+    })}
+    {/* uzak tepeler (sis katmanları) */}
+    <path d="M-400 1200 q160 -90 320 -20 q170 -100 340 -10 q170 -80 340 0 q170 -70 360 -10 q150 -60 340 10 V1300 H-400 Z" fill="#6A3A6E" opacity={0.85} />
+    <path d="M-400 1235 q130 -60 260 -10 q140 -70 300 0 q150 -50 320 0 q150 -60 330 0 q150 -50 330 5 V1300 H-400 Z" fill="#45285A" />
+    {/* palmiyeler */}
+    {[[40, 1.0], [770, 1.15], [960, 0.9]].map(([x, sc], i) => (
+      <g key={i} transform={`translate(${x} 1275) scale(${sc}) rotate(${Math.sin(W * 4 * t + i) * 1.5})`}>
+        <path d="M0 0 q-24 -220 14 -440" stroke="#2A1E2E" strokeWidth={18} fill="none" strokeLinecap="round" />
+        {Array.from({ length: 8 }, (_, j) => (
+          <path key={j} d={`M${-6 + j * 2} ${-44 * j - 20} l14 -6`} stroke="#3E2C40" strokeWidth={4} />
+        ))}
+        {[-160, -120, -70, -20, 30, 80, 130, 170].map((a, j) => (
+          <path key={j} transform={`translate(14 -440) rotate(${a + Math.sin(W * 6 * t + j) * 3})`} d="M0 0 q70 -36 150 14 q-20 -4 -40 4 q-20 -14 -40 -2 q-20 -12 -40 0 q-16 -10 -30 -16 z" fill={j % 2 ? '#1E3B34' : '#25483E'} />
         ))}
       </g>
     ))}
-    {/* çit/duvar */}
-    <rect x={-400} y={1270} width={2000} height={L.zemin - 1270} fill="#3A2752" />
-    {Array.from({ length: 22 }, (_, i) => (
-      <rect key={i} x={-400 + i * 90} y={1270} width={6} height={L.zemin - 1270} fill="#2C1D40" />
+    {/* çit */}
+    <rect x={-400} y={1268} width={2000} height={L.zemin - 1268} fill="url(#hv-cit)" />
+    {Array.from({ length: 24 }, (_, i) => (
+      <g key={i}>
+        <rect x={-400 + i * 70} y={1262} width={64} height={L.zemin - 1262} rx={4} fill="url(#hv-cit)" stroke="#24173A" strokeWidth={3} />
+        <path d={`M${-400 + i * 70 + 8} 1272 v${L.zemin - 1290}`} stroke="#5A3C78" strokeWidth={3} opacity={0.5} />
+      </g>
     ))}
-    {/* ışık dizisi */}
-    <path d="M-400 1150 Q300 1230 1200 1150" stroke="#2C1D40" strokeWidth={3} fill="none" />
+    {/* ışık dizisi: parlayan ampuller */}
+    <path d="M-400 1140 Q240 1230 1200 1140" stroke="#24173A" strokeWidth={3} fill="none" />
     {Array.from({ length: 16 }, (_, i) => {
       const x = -400 + i * 105;
-      const y = 1150 + Math.sin((i / 15) * Math.PI) * 58;
-      return <circle key={i} cx={x} cy={y + 8} r={7} fill="#FFE2A8" opacity={0.6 + 0.4 * Math.sin(W * 13 * t + i)} />;
+      const u = (x + 400) / 1600;
+      const y = 1140 + 4 * u * (1 - u) * 90 - (x > 900 ? 0 : 0);
+      const p = 0.65 + 0.35 * Math.sin(W * 13 * t + i * 1.7);
+      return (
+        <g key={i}>
+          <circle cx={x} cy={y + 10} r={30} fill="url(#hv-lamba)" opacity={0.5 * p} />
+          <circle cx={x} cy={y + 10} r={6.5} fill="#FFF1C8" opacity={p} />
+          <rect x={x - 2.5} y={y - 1} width={5} height={6} fill="#24173A" />
+        </g>
+      );
     })}
-    {/* zemin */}
-    <rect x={-400} y={L.zemin} width={L.kenar + 400} height={700} fill="#E9C9A6" />
-    {Array.from({ length: 12 }, (_, i) => (
-      <path key={i} d={`M${-400 + i * 90} ${L.zemin} v700`} stroke="#C9A684" strokeWidth={3} />
+    {/* saksıda bitki */}
+    <g transform="translate(205 1430)">
+      <path d="M-34 0 l-8 -70 h84 l-8 70 z" fill="#C9603A" stroke={INK} strokeWidth={4} />
+      <rect x={-46} y={-80} width={92} height={14} rx={4} fill="#E07A4E" stroke={INK} strokeWidth={4} />
+      {[-60, -30, 0, 30, 60].map((a, j) => (
+        <path key={j} transform={`translate(0 -80) rotate(${a + Math.sin(W * 5 * t + j) * 2})`} d="M0 0 q-28 -60 0 -120 q28 60 0 120 z" fill={j % 2 ? '#2F6B4A' : '#3A8558'} stroke="#1E3B34" strokeWidth={2} />
+      ))}
+    </g>
+    {/* zemin: ahşap deck */}
+    <rect x={-400} y={L.zemin} width={L.kenar + 400} height={700} fill="url(#hv-zemin)" />
+    {Array.from({ length: 14 }, (_, i) => (
+      <path key={i} d={`M-400 ${L.zemin + 14 + i * 34} H${L.kenar}`} stroke="#B98E68" strokeWidth={2.5} opacity={0.6} />
     ))}
-    {/* havuz */}
+    <rect x={-400} y={L.zemin} width={L.kenar + 400} height={8} fill="#FFE6C4" opacity={0.6} />
+    {/* havuz: kenar taşı, fayans bandı, su */}
     <rect x={L.kenar} y={L.su} width={1000} height={700} fill="url(#hv-su)" />
-    <rect x={L.kenar} y={L.zemin} width={1000} height={L.su - L.zemin} fill="#8FB7C8" />
-    <rect x={L.kenar - 14} y={L.zemin - 10} width={1000} height={18} rx={6} fill="#F6EBCF" />
-    <rect x={L.kenar - 8} y={L.zemin + 8} width={16} height={700} fill="#9FB8C8" />
+    <rect x={L.kenar} y={L.zemin} width={1000} height={L.su - L.zemin + 4} fill="#2B6E9A" />
+    {Array.from({ length: 30 }, (_, i) => (
+      <rect key={i} x={L.kenar + i * 20} y={L.zemin + 2} width={18} height={L.su - L.zemin - 2} fill={i % 2 ? '#3A88B8' : '#2F7AAA'} />
+    ))}
+    <rect x={L.kenar - 16} y={L.zemin - 12} width={1000} height={20} rx={7} fill="#F6EBCF" stroke="#C9B48A" strokeWidth={2} />
+    {/* suya düşen gün batımı yansıması */}
+    {Array.from({ length: 7 }, (_, i) => (
+      <rect key={i} x={760 + Math.sin(W * 7 * t + i) * 14 - (60 - i * 6)} y={L.su + 30 + i * 34} width={(60 - i * 6) * 2} height={6} rx={3} fill="#FFD08A" opacity={0.55 - i * 0.06} />
+    ))}
     {/* merdiven */}
     <path d={`M900 ${L.zemin - 90} q0 -40 40 -40 q40 0 40 40 V${L.su + 260} M960 ${L.zemin - 90} q0 -40 40 -40 q40 0 40 40 V${L.su + 260}`} stroke="#DDE6EE" strokeWidth={10} fill="none" />
     {[60, 140, 220].map((d) => (
@@ -589,7 +677,9 @@ const Sahne3: React.FC<{ t: number }> = ({ t }) => {
         {BG_HAVUZ ? <Arka b={BG_HAVUZ} /> : <HavuzArkaKod t={t} />}
         <Su t={t} />
         {/* yakın planda arka plan kararır, odak kaba geçer */}
-        <Cizgi {...p} />
+        <g transform={`translate(${p.x} ${p.y}) scale(${ez(t)[0]} ${ez(t)[1]}) translate(${-p.x} ${-p.y})`}>
+          <Cizgi {...p} />
+        </g>
         <rect x={-500} y={-200} width={2200} height={2400} fill="#05060C" opacity={yakinlik * 0.6} />
         <Masa />
         <KapArka x={L.silikaX} />
@@ -601,7 +691,18 @@ const Sahne3: React.FC<{ t: number }> = ({ t }) => {
             <rect x={L.kenar} y={L.su} width={1000} height={400} fill="#2A8FD0" opacity={0.35} />
           </g>
         ) : (
-          <Telefon d={d} t={t} />
+          <g>
+            {d.yer === 'dus' &&
+              [0.09, 0.06, 0.03].map((g, i) => {
+                const pp = poz(t - g);
+                return (
+                  <g key={i} opacity={0.12 + i * 0.08}>
+                    <Telefon d={tel(t - g, pp)} t={t} />
+                  </g>
+                );
+              })}
+            <Telefon d={d} t={t} />
+          </g>
         )}
         {/* kaptaki telefonun röntgen içi */}
         {d.yer === 'pirinc' && <TelIci x={d.x} y={d.y} o={pirincX} buyuk={pirincDamla} t={t} />}
@@ -629,9 +730,15 @@ const Sahne3: React.FC<{ t: number }> = ({ t }) => {
         <Sicrama x={662} y={L.su} t={tt} ts={0.62} n={26} s={0.75} />
         <Halka x={662} t={tt} ts={0.62} />
         {d.yer === 'su' && t > 1.0 && <Kabarcik x={d.x} y={d.y} t={t} />}
+        {d.yer === 'su' && t > 1.0 && [0, 0.5].map((g, i) => {
+          const u = ((t - 1.0) * 0.9 + g) % 1;
+          return <ellipse key={i} cx={d.x} cy={L.su} rx={12 + u * 60} ry={2 + u * 5} fill="none" stroke="#E8FBFF" strokeWidth={2.5} opacity={(1 - u) * 0.8} />;
+        })}
+        <Sicrama x={662} y={L.su} t={tt} ts={1.85} n={10} s={0.35} />
       </g>
       <rect width={1080} height={1920} fill="url(#s-vig)" opacity={0.55} />
       {/* ekran katmanı: saat, ✗, ✓ */}
+      <Olcer t={t} />
       <g opacity={lin(t, 7.2, 7.4) * (1 - lin(t, 9.9, 10.1))}>
         <Kronometre x={860} y={660} s={0.3} v={`${Math.round(lin(t, 7.2, 9.9) * 24)}h`} a={lin(t, 7.2, 9.9) * 720} />
       </g>
@@ -661,6 +768,33 @@ const Kabarcik: React.FC<{ x: number; y: number; t: number }> = ({ x, y, t }) =>
     })}
   </g>
 );
+
+/** Yakın planda "telefondaki su" göstergesi: pirinçte neredeyse hiç inmez, silikada sıfıra iner. */
+const Olcer: React.FC<{ t: number }> = ({ t }) => {
+  let o = 0;
+  let v = 1;
+  if (t > 6.6 && t < 11.0) {
+    o = lin(t, 6.8, 7.1) * (1 - lin(t, 10.7, 11.0));
+    v = 1 - lin(t, 7.2, 9.9) * 0.1;
+  } else if (t > 14.3 && t < 19.7) {
+    o = lin(t, 14.5, 14.8) * (1 - lin(t, 19.3, 19.6));
+    v = 1 - lin(t, 15.0, 18.4);
+  }
+  if (o <= 0) return null;
+  const w = 560;
+  const renk = v < 0.3 ? '#3FCB6B' : '#4AA8FF';
+  return (
+    <g opacity={o} transform="translate(540 1690)">
+      <rect x={-w / 2 - 24} y={-62} width={w + 48} height={124} rx={28} fill="#0E1022" opacity={0.85} stroke="#F1E9D8" strokeOpacity={0.25} strokeWidth={3} />
+      <text x={-w / 2} y={-18} fontFamily={fontDuz} fontWeight={800} fontSize={30} fill="#F1E9D8">WATER INSIDE THE PHONE</text>
+      <rect x={-w / 2} y={4} width={w} height={34} rx={17} fill="#22284A" />
+      <rect x={-w / 2} y={4} width={Math.max(0.001, w * v)} height={34} rx={17} fill={renk} />
+      {Array.from({ length: 6 }, (_, i) => (
+        <circle key={i} cx={-w / 2 + ((i * 97 + t * 60) % Math.max(1, w * v))} cy={21} r={4} fill="#fff" opacity={0.35} />
+      ))}
+    </g>
+  );
+};
 
 /* ---------------- yazılar (küçük, okunur) ---------------- */
 
