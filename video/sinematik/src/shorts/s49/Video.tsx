@@ -186,6 +186,14 @@ const Kutu: React.FC<{ d: KD; xr: number; t: number; kab: boolean; calk?: number
           <path d={`M${-w} ${-3} q${w / 2} -6 ${w} 0 t${w} 0 V${10} q${-w / 2} 6 ${-w} 0 t${-w} 0 Z`} fill="#fff" opacity={0.9} />
           <text x={0} y={7} textAnchor="middle" fontFamily={fontDuz} fontWeight={800} fontSize={9.5} fill="#E8413A">FIZZ</text>
           <rect x={-w + 4} y={-h + 6} width={3} height={KH - 12} rx={1.5} fill="#fff" opacity={0.35} />
+          {/* soğuk kutu: buğu damlacıkları + süzülen damla */}
+          {Array.from({ length: 16 }, (_, i) => (
+            <circle key={`bg${i}`} cx={-w + 2 + rnd(i + 21.4) * (KW - 4)} cy={-h + 5 + rnd(i + 33.1) * (KH - 10)} r={0.45 + rnd(i + 5.5) * 0.6} fill="#FFFFFF" opacity={0.55} />
+          ))}
+          {[0, 1].map((i) => {
+            const u = ((W * (3 + i * 2) * t) / (2 * Math.PI) + i * 0.4) % 1;
+            return <path key={`sz${i}`} d={`M${-w + 7 + i * 13} ${-h + 6 + u * (KH - 12)} q0.8 1.6 0 2.4 q-0.8 -0.8 0 -2.4`} fill="#fff" opacity={0.75 * Math.sin(u * Math.PI)} />;
+          })}
         </g>
       )}
       {xr > 0.01 && (
@@ -410,6 +418,11 @@ const Sahne: React.FC<{ t: number }> = ({ t }) => {
         </g>
         <YuzKopuk p={p} o={kopukYuz} t={t} />
         <rect x={-500} y={-200} width={2200} height={2400} fill="#05060C" opacity={yakinlik * 0.55} />
+        {/* yüzden yere damlayan köpük birikintisi */}
+        {(() => {
+          const y = Math.max(tepe2(tt, 1.9, 2.4, 3.6, 4.2), tepe2(tt, 11.6, 12.0, 13.4, 14.0) * 0.6);
+          return y > 0 ? <ellipse cx={X0 + 70} cy={M.zemin + 3} rx={34 * y} ry={5 * y} fill="#C98A5A" stroke={INK} strokeWidth={1.4} opacity={0.85} /> : null;
+        })()}
         {birikinti > 0 && <ellipse cx={SPOT[0] - 10} cy={M.tezgahY + 1} rx={40 * birikinti} ry={4 * birikinti} fill="#F3DDB8" stroke={INK} strokeWidth={1.5} opacity={0.9} />}
         {d.yer === 'tezgah' && <ellipse cx={SPOT[0]} cy={M.tezgahY + 1} rx={KW / 2 + 2} ry={2.5} fill="#000" opacity={0.25} />}
         {(d.yer === 'el' || d.yer === 'tezgah') && <Kutu d={d} xr={d.yer === 'tezgah' ? xr : calkU(tt) > 0 ? xr : 0} t={t} kab={tt > 6.0} calk={calkU(tt) > 0 ? lin(tt, -0.9, 1.1) : 0} />}

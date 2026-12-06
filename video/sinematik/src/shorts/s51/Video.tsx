@@ -197,8 +197,22 @@ const Patlama: React.FC<{ x: number; y: number; t: number; ts: number; yavas?: n
 
 const Mum: React.FC<{ t: number }> = ({ t }) => (
   <g>
+    <defs>
+      <radialGradient id="mum-isik" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stopColor="#FFC56B" stopOpacity={0.4} />
+        <stop offset="1" stopColor="#FFC56B" stopOpacity={0} />
+      </radialGradient>
+    </defs>
+    {/* mumun titrek ışığı duvarda */}
+    <circle cx={MUM_X} cy={ALEV_Y - 20} r={170 + Math.sin(W * 41 * t) * 8 + Math.sin(W * 67 * t) * 5} fill="url(#mum-isik)" opacity={0.85 + Math.sin(W * 53 * t) * 0.12} />
     <rect x={MUM_X - 13} y={ALEV_Y} width={26} height={MUM_H} rx={4} fill="#F4EEDD" stroke={INK} strokeWidth={2.5} />
     <path d={`M${MUM_X - 13} ${ALEV_Y + 6} q6 6 8 18 q2 -10 6 -14`} fill="#FFFDF4" stroke={INK} strokeWidth={1.2} />
+    {/* süzülen mum damlası (yavaş, döngülü) */}
+    {(() => {
+      const u = ((W * 2 * t) / (2 * Math.PI)) % 1;
+      return <path d={`M${MUM_X + 9} ${ALEV_Y + 1} v${4 + u * 34} a3 3 0 0 1 -5 0 v${-(u * 34)}`} fill="#FFFDF4" stroke={INK} strokeWidth={1.1} opacity={Math.min(1, Math.sin(u * Math.PI) * 3)} />;
+    })()}
+    <ellipse cx={MUM_X} cy={ALEV_Y + 1} rx={9} ry={2} fill="#FFE9A8" opacity={0.8} />
     <rect x={MUM_X - 22} y={M.tezgahY - 8} width={44} height={8} rx={3} fill="#B9A26A" stroke={INK} strokeWidth={2} />
     <path d={`M${MUM_X} ${ALEV_Y} v-8`} stroke={INK} strokeWidth={2} />
     <Alev x={MUM_X} y={ALEV_Y - 6} t={t} W={W} s={0.5} />

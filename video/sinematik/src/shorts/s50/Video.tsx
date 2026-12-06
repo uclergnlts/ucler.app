@@ -159,7 +159,7 @@ for (const [a, b, s0, s1] of [[1.6, 3.6, 0, 1], [10.4, 12.2, 7.8, 1]] as const) 
 }
 
 /** Kupa: merkez (0,0); yan kesit + sıvı. aciD: yüzey eğimi (derece), sev: doluluk, yon: kulp tarafı. */
-const Kupa: React.FC<{ x: number; y: number; r: number; aciD: number; sev: number; yon: number; ok: number; t: number; hayal?: number[]; itme?: number }> = ({ x, y, r, aciD, sev, yon, ok, t, hayal = [], itme = 0 }) => {
+const Kupa: React.FC<{ x: number; y: number; r: number; aciD: number; sev: number; yon: number; ok: number; t: number; hayal?: number[]; itme?: number; leke?: number }> = ({ x, y, r, aciD, sev, yon, ok, t, hayal = [], itme = 0, leke = 0 }) => {
   const w = KW / 2;
   const h = KH / 2;
   const tan = Math.tan((Math.max(-40, Math.min(40, aciD)) * Math.PI) / 180);
@@ -203,6 +203,12 @@ const Kupa: React.FC<{ x: number; y: number; r: number; aciD: number; sev: numbe
       </g>
       <rect x={-w} y={-h} width={KW} height={KH} rx={5} fill="none" stroke={INK} strokeWidth={2} />
       <rect x={-w + 3} y={-h + 4} width={2.5} height={KH - 10} rx={1.2} fill="#fff" opacity={0.6} />
+      {/* taşan kahvenin kupa dışında bıraktığı iz */}
+      {leke > 0.01 &&
+        [-w + 5, 2, w - 4].map((lx, i) => {
+          const L = Math.min(1, leke * (1.4 - i * 0.2)) * (KH - 6 - i * 6);
+          return <path key={`lk${i}`} d={`M${lx} ${-h} v${L} q-1 2.2 0 3 q1 -0.8 0 -3`} stroke="#7A4220" strokeWidth={1.8 - i * 0.3} fill="#7A4220" strokeLinecap="round" opacity={0.85} />;
+        })}
       {ok > 0.01 && (
         <g opacity={ok}>
           <path d={`M${-w - 6} ${-h - 7} H${w + 6}`} stroke="#FFF4DC" strokeWidth={0.9} strokeDasharray="1.5 1.5" />
@@ -384,8 +390,12 @@ const Sahne: React.FC<{ t: number }> = ({ t }) => {
           <Cizgi {...p} />
         </g>
         <rect x={-800} y={-200} width={3400} height={2400} fill="#05060C" opacity={yakinlik * 0.45} />
-        <Kupa x={mug[0]} y={mug[1]} r={-ys * 70 * yudum} aciD={A} sev={seviye(tt)} yon={ys >= 0 ? 1 : -1} ok={lin(k.z, 3.5, 6)} t={t} hayal={[aci(tt - 0.06), aci(tt - 0.12), aci(tt - 0.18)]} itme={itmeV(tt)} />
+        <Kupa x={mug[0]} y={mug[1]} r={-ys * 70 * yudum} aciD={A} sev={seviye(tt)} yon={ys >= 0 ? 1 : -1} ok={lin(k.z, 3.5, 6)} t={t} hayal={[aci(tt - 0.06), aci(tt - 0.12), aci(tt - 0.18)]} itme={itmeV(tt)} leke={tt < 6.65 ? lin(tt, 1.7, 3.8) : tt < 7.6 ? 1 - lin(tt, 6.7, 7.2) : tt < 15.0 ? lin(tt, 10.5, 12.4) : 1 - lin(tt, 15.0, 15.5)} />
         <circle cx={hx} cy={hy} r={15 * S} fill={HEAD} />
+        {(() => {
+          const l = tt < 7.6 ? lin(tt, 2.0, 3.0) * (1 - lin(tt, 6.7, 7.2)) : tt < 15.5 ? lin(tt, 10.8, 11.8) * (1 - lin(tt, 15.0, 15.5)) : 0;
+          return l > 0 ? [[-6, -8, 3], [5, -10, 2.4], [8, 2, 2]].map(([dx, dy, r], i) => <circle key={`el${i}`} cx={hx + dx * ys} cy={hy + dy} r={r * l} fill="#7A4220" opacity={0.9} />) : null;
+        })()}
         {/* taşan damlalar */}
         {DAMLALAR.map((d, i) => {
           const ya = tt - d.e;

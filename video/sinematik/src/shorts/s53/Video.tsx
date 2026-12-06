@@ -236,6 +236,7 @@ const Ocak: React.FC<{ t: number }> = ({ t }) => (
     {/* tel ayak */}
     <path d={`M${OCAK_X - 28} ${MASA_Y - 26} L${OCAK_X - 22} ${AYAK_Y} H${OCAK_X + 22} L${OCAK_X + 28} ${MASA_Y - 26}`} stroke="#9AA3B8" strokeWidth={2.5} fill="none" />
     <path d={`M${OCAK_X - 22} ${AYAK_Y} H${OCAK_X + 22}`} stroke="#C9CED8" strokeWidth={3} />
+    <ellipse cx={OCAK_X} cy={MASA_Y - 2} rx={70} ry={10} fill="#6FA8FF" opacity={0.18 + Math.sin(W * 47 * t) * 0.05} />
     {/* mavi gaz alevi */}
     {[-8, 0, 8].map((dx, i) => (
       <g key={i} transform={`translate(${OCAK_X + dx} ${MASA_Y - 34}) scale(${0.32} ${0.32 * (1 + Math.sin(W * 41 * t + i) * 0.1)})`}>
@@ -329,6 +330,24 @@ const Sahne: React.FC<{ t: number }> = ({ t }) => {
           </g>
         )}
         <BardakAlev t={t} g={yangin} />
+        {/* uçuşan köz parçaları (yanarken) */}
+        {tt > 0.7 && tt < 2.6 &&
+          Array.from({ length: 14 }, (_, i) => {
+            const ts = 0.7 + rnd(i + 3.7) * 1.3;
+            const u = (tt - ts) / 1.1;
+            if (u < 0 || u > 1) return null;
+            const x = BARDAK[0] + (rnd(i + 1.2) - 0.5) * 30 + Math.sin(u * 9 + i) * 10;
+            const y = BARDAK[1] - 10 - u * 160;
+            return <rect key={`kz${i}`} x={x} y={y} width={3} height={2} rx={0.6} fill={i % 3 ? '#FFB347' : '#3A2A22'} transform={`rotate(${u * 400 + i * 40} ${x} ${y})`} opacity={1 - u} />;
+          })}
+        {/* söndükten sonra duman */}
+        {tt > 1.95 && tt < 4.6 &&
+          Array.from({ length: 9 }, (_, i) => {
+            const ts = 1.95 + i * 0.22;
+            const u = (tt - ts) / 1.8;
+            if (u < 0 || u > 1) return null;
+            return <circle key={`dm${i}`} cx={BARDAK[0] + Math.sin(u * 5 + i) * 14 + u * 20} cy={BARDAK[1] - 20 - u * 190} r={10 + u * 30} fill="#8A8FA0" opacity={(1 - u) * 0.45} />;
+          })}
         {(d.yer === 'el' || siseElde) && <circle cx={hx} cy={hy} r={15 * S} fill={HEAD} />}
         <Sise d={sise} />
         {dok > 0.3 && (

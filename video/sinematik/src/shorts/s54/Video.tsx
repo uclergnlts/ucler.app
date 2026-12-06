@@ -9,7 +9,7 @@ import { fontDuz } from '../../fonts';
 import { INK } from '../../kit';
 import { Cizgi, FPS, HEAD, pop, SDefs } from '../ortak';
 import { Carpi, Onay, rnd } from '../parca';
-import { elKonum, ezilme, GENIS, ik, io, kamTransform, kameraYol, kf, lin, MutfakArka, Mutfak, Olcer, Poz, Tezgah, yakin, Yazilar, yumusat } from '../sessiz/kit';
+import { basKonum, elKonum, ezilme, GENIS, ik, io, kamTransform, kameraYol, kf, lin, MutfakArka, Mutfak, Olcer, Poz, Tezgah, yakin, Yazilar, yumusat } from '../sessiz/kit';
 
 export const S54_SURE = 24.0;
 export const S54_FRAMES = Math.round(S54_SURE * FPS);
@@ -307,6 +307,23 @@ const Sahne: React.FC<{ t: number }> = ({ t }) => {
         <g transform={`translate(${p.x} ${p.y}) scale(${ezx} ${ezy}) translate(${-p.x} ${-p.y})`}>
           <Cizgi {...p} />
         </g>
+        {/* ekran ışığı yüze vuruyor */}
+        {d.yer === 'el' && Math.abs(d.r - EL_R) < 30 && (() => {
+          const [bx, by] = basKonum(p);
+          const o = (1 - Math.abs(d.r - EL_R) / 30) * (0.55 + Math.sin(W * 31 * t) * 0.08);
+          return (
+            <g opacity={o}>
+              <defs>
+                <radialGradient id="ekran-isik" cx="0.5" cy="0.5" r="0.5">
+                  <stop offset="0" stopColor="#8FD3FF" stopOpacity={0.55} />
+                  <stop offset="1" stopColor="#8FD3FF" stopOpacity={0} />
+                </radialGradient>
+              </defs>
+              <circle cx={bx + 40} cy={by + 10} r={70} fill="url(#ekran-isik)" />
+              <path d={`M${d.x - 8} ${d.y - 18} L${bx + 34} ${by - 14} L${bx + 34} ${by + 30} L${d.x - 8} ${d.y + 18} Z`} fill="#8FD3FF" opacity={0.12} />
+            </g>
+          );
+        })()}
         <rect x={-500} y={-200} width={2200} height={2400} fill="#05060C" opacity={yakinlik * 0.5} />
         {(d.yer === 'tezgah' || d.yer === 'dusus') && d.y > M.tezgahY - 60 && (
           <ellipse cx={SPOT_X} cy={M.tezgahY + 1} rx={(L / 2) * lin(d.y, M.tezgahY - 60, M.tezgahY - 5)} ry={2.2} fill="#000" opacity={0.3} />

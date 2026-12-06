@@ -116,8 +116,13 @@ const Kasik: React.FC<{ x: number; y: number; r?: number; s?: number; dolu?: boo
     {dolu && <path d="M11 -1 q8 -9 16 0 z" fill="#E8893A" stroke={INK} strokeWidth={0.9} />}
   </g>
 );
-const Tabak: React.FC<{ x: number; y: number }> = ({ x, y }) => (
+const Tabak: React.FC<{ x: number; y: number; buhar?: number; t?: number }> = ({ x, y, buhar = 0, t = 0 }) => (
   <g>
+    {buhar > 0.01 &&
+      [0, 1, 2].map((i) => {
+        const u = (t * 0.8 + i / 3) % 1;
+        return <path key={`bh${i}`} d={`M${x - 12 + i * 12} ${y - 10 - u * 40} q4 -5 0 -10 q-4 -5 0 -10`} stroke="#F1E9D8" strokeWidth={1.6} fill="none" strokeLinecap="round" opacity={buhar * Math.sin(u * Math.PI) * 0.6} />;
+      })}
     <ellipse cx={x} cy={y + 4} rx={44} ry={7} fill="#F2EEF8" stroke={INK} strokeWidth={2} />
     <path d={`M${x - 30} ${y + 2} q30 -26 60 0 z`} fill="#E8913A" stroke={INK} strokeWidth={1.6} />
     <path d={`M${x - 18} ${y - 6} q6 -4 12 0 M${x + 2} ${y - 9} q6 -4 12 0`} stroke="#C46A2A" strokeWidth={1.4} fill="none" />
@@ -270,7 +275,7 @@ const Sahne: React.FC<{ t: number }> = ({ t }) => {
   const [ezx, ezy] = ezilme(tt, [[0.85, 0.8], [10.4, 0.5]]);
   const tabakIc = (
     <g>
-      {icTabak && <Tabak x={tx} y={ty} />}
+      {icTabak && <Tabak x={tx} y={ty} t={t} buhar={lin(tt, 11.0, 14.0)} />}
       {icTabak && cY === 'tabak' && <Catal x={tx + 2} y={ty - 14} />}
       {icTabak && kY === 'tabak' && <Kasik x={tx + 2} y={ty - 14} />}
       <Fizik t={t} o={xr * (calis ? 1 : 0)} sivri={tt < 8} yuk={tt < 8 ? lin(tt, 1.9, 4.2) : lin(tt, 12.1, 13.5)} x={tx} y={ty} />
@@ -296,7 +301,7 @@ const Sahne: React.FC<{ t: number }> = ({ t }) => {
         </g>
         {!icTabak && (
           <g>
-            <Tabak x={tx} y={ty} />
+            <Tabak x={tx} y={ty} t={t} buhar={tt > 17 ? 1 - lin(tt, 21.0, 22.5) : 0} />
             {cY === 'tabak' && <Catal x={tx + 2} y={ty - 14} r={-10} />}
             {kY === 'tabak' && <Kasik x={tx + 2} y={ty - 14} r={-10} />}
           </g>
