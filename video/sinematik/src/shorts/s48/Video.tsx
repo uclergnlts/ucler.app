@@ -492,6 +492,15 @@ const HavuzArkaKod: React.FC<{ t: number }> = ({ t }) => (
         </g>
       );
     })}
+    {/* uzakta süzülen küçük kuş sürüsü (tam turu döngü süresi, dikiş görünmez) */}
+    {[[0, 0, 1], [38, -16, 0.8], [70, 10, 0.7]].map(([dx, dy, sc], i) => {
+      const x = 360 + Math.sin(W * t + 0.5) * 230 + dx;
+      const y = 985 + dy + Math.sin(W * 2 * t + i) * 8;
+      const k = 5 + Math.sin(W * 40 * t + i * 1.7) * 4;
+      return (
+        <path key={i} transform={`translate(${x} ${y}) scale(${sc})`} d={`M-14 ${-k} Q-7 0 0 2 Q7 0 14 ${-k}`} stroke="#3A2448" strokeWidth={3} fill="none" strokeLinecap="round" opacity={0.55} />
+      );
+    })}
     {/* uzak tepeler (sis katmanları) */}
     <path d="M-400 1200 q160 -90 320 -20 q170 -100 340 -10 q170 -80 340 0 q170 -70 360 -10 q150 -60 340 10 V1300 H-400 Z" fill="#6A3A6E" opacity={0.85} />
     <path d="M-400 1235 q130 -60 260 -10 q140 -70 300 0 q150 -50 320 0 q150 -60 330 0 q150 -50 330 5 V1300 H-400 Z" fill="#45285A" />
