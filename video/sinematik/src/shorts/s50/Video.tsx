@@ -159,13 +159,19 @@ for (const [a, b, s0, s1] of [[1.6, 3.6, 0, 1], [10.4, 12.2, 7.8, 1]] as const) 
 }
 
 /** Kupa: merkez (0,0); yan kesit + sıvı. aciD: yüzey eğimi (derece), sev: doluluk, yon: kulp tarafı. */
-const Kupa: React.FC<{ x: number; y: number; r: number; aciD: number; sev: number; yon: number; ok: number; t: number }> = ({ x, y, r, aciD, sev, yon, ok, t }) => {
+const Kupa: React.FC<{ x: number; y: number; r: number; aciD: number; sev: number; yon: number; ok: number; t: number; hayal?: number[]; itme?: number }> = ({ x, y, r, aciD, sev, yon, ok, t, hayal = [], itme = 0 }) => {
   const w = KW / 2;
   const h = KH / 2;
   const tan = Math.tan((Math.max(-40, Math.min(40, aciD)) * Math.PI) / 180);
   const yL = h - sev * KH + tan * w; // sol kenar yüzey (y aşağı +)
   const yR = h - sev * KH - tan * w;
   const id = `kupa-${Math.round(x)}`;
+  const orta = h - sev * KH;
+  const yuz = (dx: number) => orta - tan * dx + Math.sin(dx * 0.5 + t * 14) * 0.5 * Math.min(1, Math.abs(aciD) / 10 + 0.3);
+  const dalga: [number, number][] = Array.from({ length: 11 }, (_, i) => {
+    const dx = -w + ((i + 1) * KW) / 12;
+    return [dx, yuz(dx)];
+  });
   return (
     <g transform={`translate(${x} ${y}) rotate(${r})`}>
       <defs>
@@ -177,8 +183,20 @@ const Kupa: React.FC<{ x: number; y: number; r: number; aciD: number; sev: numbe
       <path d={`M${yon * -w} ${-h + 9} q${yon * -13} 2 ${yon * -12} 10 q${yon * 1} 7 ${yon * 12} 6`} stroke={INK} strokeWidth={1.4} fill="none" />
       <rect x={-w} y={-h} width={KW} height={KH} rx={5} fill="#F2EEF8" stroke={INK} strokeWidth={2} />
       <g clipPath={`url(#${id})`}>
-        <path d={`M${-w} ${yL} L${w} ${yR} L${w} ${h + 2} L${-w} ${h + 2} Z`} fill="#5A2E14" />
-        <path d={`M${-w} ${yL} L${w} ${yR}`} stroke="#C9874B" strokeWidth={1.6} />
+        <path d={`M${-w} ${yL} ${dalga.map(([dx, dy]) => `L${dx} ${dy}`).join(' ')} L${w} ${yR} L${w} ${h + 2} L${-w} ${h + 2} Z`} fill="#5A2E14" />
+        <path d={`M${-w} ${h + 2} L${-w} ${yL} ${dalga.map(([dx, dy]) => `L${dx} ${dy}`).join(' ')} L${w} ${yR} L${w} ${h + 2}`} fill="url(#kahve-ic)" opacity={0.5} />
+        <path d={`M${-w} ${yL} ${dalga.map(([dx, dy]) => `L${dx} ${dy}`).join(' ')} L${w} ${yR}`} stroke="#C9874B" strokeWidth={1.6} fill="none" />
+        {/* köpük */}
+        {Array.from({ length: 7 }, (_, i) => {
+          const fx = -w + 3 + i * ((KW - 6) / 6);
+          return <circle key={`k${i}`} cx={fx} cy={yuz(fx) + 0.8} r={0.9 + (i % 3) * 0.3} fill="#D9A06A" opacity={0.8} />;
+        })}
+        {/* hayalet yüzeyler: önceki salınımlar (yakın planda) */}
+        {ok > 0.01 &&
+          hayal.map((a, i) => {
+            const tn = Math.tan((Math.max(-40, Math.min(40, a)) * Math.PI) / 180);
+            return <path key={`h${i}`} d={`M${-w} ${h - sev * KH + tn * w} L${w} ${h - sev * KH - tn * w}`} stroke="#FFD54A" strokeWidth={0.6} strokeDasharray="1 1" opacity={ok * (0.5 - i * 0.12)} />;
+          })}
         {[0, 1, 2].map((i) => (
           <circle key={i} cx={-6 + i * 6} cy={(yL + yR) / 2 + 5 + i * 3} r={0.8} fill="#C9874B" opacity={0.5} />
         ))}
@@ -192,9 +210,33 @@ const Kupa: React.FC<{ x: number; y: number; r: number; aciD: number; sev: numbe
           <path d={`M${aciD > 0 ? -w - 2 : w + 2} ${aciD > 0 ? yL - 5 : yR - 5} v-5 m-2 2 l2 -2 l2 2`} stroke="#FFD54A" strokeWidth={1} fill="none" opacity={Math.min(1, Math.abs(aciD) / 20)} />
         </g>
       )}
-      <ellipse cx={0} cy={-h - 2 + Math.sin(W * 30 * t) * 0.6} rx={0} ry={0} />
+      {/* buhar */}
+      {[0, 1, 2].map((i) => {
+        const u = (t * 0.7 + i / 3) % 1;
+        return <path key={`b${i}`} d={`M${-5 + i * 5} ${-h - 3 - u * 22} q2.5 -3 0 -6 q-2.5 -3 0 -6`} stroke="#F1E9D8" strokeWidth={0.9} fill="none" strokeLinecap="round" opacity={Math.sin(u * Math.PI) * 0.45} />;
+      })}
+      {/* adım itmesi (yakın plan) */}
+      {ok > 0.01 && itme > 0.02 && (
+        <g opacity={ok * itme}>
+          <path d={`M0 ${h + 16} v-9`} stroke="#FFD54A" strokeWidth={1.6} strokeLinecap="round" />
+          <path d={`M-3 ${h + 10} l3 -4 l3 4`} fill="none" stroke="#FFD54A" strokeWidth={1.3} strokeLinejoin="round" />
+          <ellipse cx={0} cy={h + 3} rx={6 + (1 - itme) * 10} ry={1.5 + (1 - itme) * 2} fill="none" stroke="#FFD54A" strokeWidth={0.7} />
+        </g>
+      )}
     </g>
   );
+};
+
+/** Adım vuruşu (0..1): her adımda kupaya gelen itme. */
+const itmeV = (t: number) => {
+  for (const s of YURU) {
+    if (t >= s.a && t < s.b) {
+      const f = s.a === 15.9 ? 1.6 : 2.0;
+      const faz = ((t - s.a) * f) % 1;
+      return Math.exp(-faz * 9);
+    }
+  }
+  return 0;
 };
 
 /* ---------------- dekor: koridor ---------------- */
@@ -298,7 +340,7 @@ const Masa: React.FC = () => (
 
 const kamera = (t: number, p: Poz, mug: [number, number]): Kam => {
   const g: Kam = { z: 1.6, F: [p.x + 40, 1290], S: [540, 1290] };
-  const y: Kam = { z: 7, F: mug, S: [540, 1060] };
+  const y: Kam = { z: 9.5, F: [mug[0], mug[1] - 4], S: [540, 1060] };
   const u = Math.max(io(lin(t, 8.2, 8.9)) * (1 - io(lin(t, 11.3, 12.0))), io(lin(t, 16.5, 17.2)) * (1 - io(lin(t, 19.6, 20.3))));
   return karis(g, y, u);
 };
@@ -319,6 +361,12 @@ const Sahne: React.FC<{ t: number }> = ({ t }) => {
   return (
     <svg viewBox="0 0 1080 1920" width="100%" height="100%" style={{ display: 'block', background: '#0B0D16' }}>
       <SDefs />
+      <defs>
+        <linearGradient id="kahve-ic" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#8A4A22" />
+          <stop offset="1" stopColor="#1E0E06" />
+        </linearGradient>
+      </defs>
       <g transform={kamTransform(k)}>
         <Koridor t={t} />
         <Makine t={t} akis={akis} />
@@ -335,7 +383,7 @@ const Sahne: React.FC<{ t: number }> = ({ t }) => {
           <Cizgi {...p} />
         </g>
         <rect x={-800} y={-200} width={3400} height={2400} fill="#05060C" opacity={yakinlik * 0.45} />
-        <Kupa x={mug[0]} y={mug[1]} r={-ys * 70 * yudum} aciD={A} sev={seviye(tt)} yon={ys >= 0 ? 1 : -1} ok={lin(k.z, 3.5, 6)} t={t} />
+        <Kupa x={mug[0]} y={mug[1]} r={-ys * 70 * yudum} aciD={A} sev={seviye(tt)} yon={ys >= 0 ? 1 : -1} ok={lin(k.z, 3.5, 6)} t={t} hayal={[aci(tt - 0.06), aci(tt - 0.12), aci(tt - 0.18)]} itme={itmeV(tt)} />
         <circle cx={hx} cy={hy} r={15 * S} fill={HEAD} />
         {/* taşan damlalar */}
         {DAMLALAR.map((d, i) => {

@@ -167,7 +167,7 @@ const CATLAK = Array.from({ length: 9 }, (_, i) => {
 });
 
 /** Telefon: merkez (0,0), yerel x uzun eksen, -y cam yüzü. */
-const Telefon: React.FC<{ d: TD; z: number }> = ({ d, z }) => {
+const Telefon: React.FC<{ d: TD; z: number; ezik?: number }> = ({ d, z, ezik = 0 }) => {
   if (d.yer === 'yok') return null;
   const w = L / 2;
   const h = TH / 2;
@@ -201,7 +201,7 @@ const Telefon: React.FC<{ d: TD; z: number }> = ({ d, z }) => {
       {k > 0 &&
         [-1, 1].map((sx) =>
           [-1, 1].map((sy) => (
-            <ellipse key={`${sx}${sy}`} cx={sx * (w + 1.2)} cy={sy * (h + 0.6)} rx={4.6} ry={4.2} fill="#FF8A3D" stroke={INK} strokeWidth={lw * 0.8} opacity={k} />
+            <ellipse key={`${sx}${sy}`} cx={sx * (w + 1.2)} cy={sy * (h + 0.6)} rx={4.6 * (sx === -1 && sy === -1 ? 1 + ezik * 0.35 : 1)} ry={4.2 * (sx === -1 && sy === -1 ? 1 - ezik * 0.45 : 1)} fill="#FF8A3D" stroke={INK} strokeWidth={lw * 0.8} opacity={k} />
           )),
         )}
     </g>
@@ -311,7 +311,7 @@ const Sahne: React.FC<{ t: number }> = ({ t }) => {
         {(d.yer === 'tezgah' || d.yer === 'dusus') && d.y > M.tezgahY - 60 && (
           <ellipse cx={SPOT_X} cy={M.tezgahY + 1} rx={(L / 2) * lin(d.y, M.tezgahY - 60, M.tezgahY - 5)} ry={2.2} fill="#000" opacity={0.3} />
         )}
-        {d.yer !== 'ucus' && <Telefon d={d} z={k.z} />}
+        {d.yer !== 'ucus' && <Telefon d={d} z={k.z} ezik={tek && tek.kilif > 0 ? Math.max(0, 1 - Math.abs(tt - tek.i) / 0.45) : 0} />}
         {d.yer === 'el' && <circle cx={elKonum(p)[0]} cy={elKonum(p)[1]} r={15 * S} fill={HEAD} />}
         {/* düz düşüş: kuvvet tüm cama yayılır */}
         {tt > 1.15 && tt < 2.0 && (
@@ -322,6 +322,20 @@ const Sahne: React.FC<{ t: number }> = ({ t }) => {
           </g>
         )}
         {tek && <Darbe x={DARBE_X - 2} y={DARBE_Y} t={tm} ti={tek.ts + DUS} yay={tek.kilif > 0} o={yakinlik} />}
+        {/* cam kırıkları (yavaş çekimde) */}
+        {tek && tek.kilif === 0 && tt > tek.i && tt < tek.i + 1.6 &&
+          Array.from({ length: 14 }, (_, i) => {
+            const u = tt - tek.i;
+            const a = (-160 + rnd(i + 2) * 140) * (Math.PI / 180);
+            const v = 14 + rnd(i + 5) * 22;
+            const x = DARBE_X - 2 + Math.cos(a) * v * u;
+            const y = DARBE_Y - 2 + Math.sin(a) * v * u + 14 * u * u;
+            const r = rnd(i + 9) * 360 + u * 300;
+            const k = 0.8 + rnd(i + 11) * 1.2;
+            return <path key={`ks${i}`} d={`M0 ${-k} L${k} ${k} L${-k} ${k * 0.6} Z`} transform={`translate(${x} ${Math.min(DARBE_Y - 0.5, y)}) rotate(${r})`} fill="#CFEFFF" stroke="#fff" strokeWidth={0.2} opacity={(1 - u / 1.6) * yakinlik} />;
+          })}
+        {/* çarpma flaşı */}
+        {tek && Math.abs(tt - tek.i) < 0.25 && <circle cx={DARBE_X - 2} cy={DARBE_Y - 2} r={6 + (tt - tek.i + 0.25) * 20} fill={tek.kilif ? '#BFFFD0' : '#FFFFFF'} opacity={(1 - Math.abs(tt - tek.i) / 0.25) * 0.55 * yakinlik} />}
       </g>
       <rect width={1080} height={1920} fill="url(#s-vig)" opacity={0.55} />
       {tek && (

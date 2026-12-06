@@ -152,6 +152,43 @@ const Fizik: React.FC<{ t: number; o: number; sivri: boolean; yuk: number; x: nu
         const xx = PENC.x0 + 6 + u * (PENC.x1 - PENC.x0 - 12);
         return <path key={i} d={`M${xx} ${PENC.y0 + 8} ${Array.from({ length: 12 }, (_, j) => `q${(j % 2 ? -1 : 1) * 5} 5 0 10`).join(' ')}`} stroke="#8FD3FF" strokeWidth={1.1} fill="none" opacity={0.6 * Math.sin(u * Math.PI)} />;
       })}
+      {/* alan çizgileri: çatalda uçlara toplanır, kaşıkta yayılır */}
+      {(sivri
+        ? Array.from({ length: 8 }, (_, i) => {
+            const [ux, uy] = uclar[i % 4];
+            const a0 = (-70 + i * 20) * (Math.PI / 180);
+            const fx = ux + Math.cos(a0) * 26;
+            const fy = uy + Math.sin(a0) * 26;
+            return `M${fx} ${fy} Q${(fx + ux) / 2 + 4} ${(fy + uy) / 2} ${ux + 0.5} ${uy}`;
+          })
+        : Array.from({ length: 10 }, (_, i) => {
+            const a0 = (i / 10) * Math.PI * 2;
+            const cx = x + 21;
+            const cy = y - 14;
+            return `M${cx + Math.cos(a0) * 11} ${cy + Math.sin(a0) * 7} L${cx + Math.cos(a0) * 22} ${cy + Math.sin(a0) * 15}`;
+          })
+      ).map((d, i) => (
+        <path key={`f${i}`} d={d} stroke={sivri ? '#FFE45A' : '#8FD3FF'} strokeWidth={0.6} strokeDasharray="1.4 1.2" strokeDashoffset={-t * 12} fill="none" opacity={0.75 * Math.min(1, yuk * 1.5)} />
+      ))}
+      {/* çatal uçlarında ark (yıldırım) */}
+      {sivri && yuk > 0.55 &&
+        [0, 1, 2].map((i) => {
+          const sd = Math.floor(t * 18) * 7 + i * 13;
+          if (rnd(sd) < 0.25) return null;
+          const [ux, uy] = uclar[(i + Math.floor(t * 6)) % 4];
+          const hx = ux + 10 + rnd(sd + 1) * 10;
+          const hy = uy - 12 + rnd(sd + 2) * 24;
+          const pts = Array.from({ length: 5 }, (_, j) => {
+            const v = j / 4;
+            return `${ux + (hx - ux) * v + (j > 0 && j < 4 ? (rnd(sd + j * 3) - 0.5) * 4 : 0)},${uy + (hy - uy) * v + (j > 0 && j < 4 ? (rnd(sd + j * 5) - 0.5) * 5 : 0)}`;
+          }).join(' ');
+          return (
+            <g key={`ark${i}`}>
+              <polyline points={pts} stroke="#BFE6FF" strokeWidth={2.2} fill="none" opacity={0.45} />
+              <polyline points={pts} stroke="#FFFFFF" strokeWidth={0.7} fill="none" />
+            </g>
+          );
+        })}
       {sivri
         ? uclar.flatMap(([ux, uy], i) =>
             Array.from({ length: 5 }, (_, j) => {

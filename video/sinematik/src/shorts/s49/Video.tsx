@@ -11,7 +11,7 @@ import { INK } from '../../kit';
 import { Cizgi, FPS, HEAD, pop, SDefs } from '../ortak';
 import { Carpi, Kronometre, Onay, rnd } from '../parca';
 import {
-  basKonum, Dr, elKonum, ezilme, GENIS, ik, io, kamTransform, kameraYol, kf, lin, MutfakArka, Mutfak, Olcer, Poz, SahneEtiket, Tezgah, yakin, Yazilar, yumusat,
+  basKonum, Dr, elKonum, karis, ezilme, GENIS, ik, io, kamTransform, kameraYol, kf, lin, MutfakArka, Mutfak, Olcer, Poz, SahneEtiket, Tezgah, yakin, Yazilar, yumusat,
 } from '../sessiz/kit';
 
 export const S49_SURE = 25.6;
@@ -173,7 +173,7 @@ const tit = (t: number) => {
 };
 
 /** Kutu: merkez (0,0), boy KH. xr: röntgen (0..1), t: zaman (kabarcıklar). */
-const Kutu: React.FC<{ d: KD; xr: number; t: number; kab: boolean }> = ({ d, xr, t, kab }) => {
+const Kutu: React.FC<{ d: KD; xr: number; t: number; kab: boolean; calk?: number }> = ({ d, xr, t, kab, calk = 0 }) => {
   if (d.yer === 'yok') return null;
   const tt = dt(t);
   const w = KW / 2;
@@ -212,6 +212,7 @@ const Kutu: React.FC<{ d: KD; xr: number; t: number; kab: boolean }> = ({ d, xr,
               if (tt > 15.0 && tt < 20.3 && tt > 19.2) o = 0;
               return <circle key={i} cx={b.x + titr} cy={y} r={r} fill="#FFE9C9" fillOpacity={0.25} stroke="#FFE9C9" strokeWidth={0.45} opacity={o} />;
             })}
+          {calk > 0 && <CalkIc t={t} c={calk} w={w} h={h} />}
         </g>
       )}
       <rect x={-w} y={-h} width={KW} height={KH} rx={4} fill="none" stroke={INK} strokeWidth={2.2} />
@@ -219,6 +220,52 @@ const Kutu: React.FC<{ d: KD; xr: number; t: number; kab: boolean }> = ({ d, xr,
       <rect x={-w + 1} y={h - 4} width={KW - 2} height={4} rx={1.5} fill="#C9CED8" stroke={INK} strokeWidth={1} />
       {d.acik && <ellipse cx={-3} cy={-h + 1} rx={4} ry={1.4} fill="#1A0E0A" />}
       <path d={d.acik ? `M1 ${-h} l7 -5` : `M-2 ${-h + 0.5} h9`} stroke="#9EA6B5" strokeWidth={1.8} strokeLinecap="round" />
+    </g>
+  );
+};
+
+
+/** Çalkalarken kutunun içi: duvarlarda hızla çoğalan kabarcıklar, üstteki gaz sıkışır. c: 0..1 ilerleme, açılınca (tt>1.25) kabarcıklar şişip yukarı koşar. */
+const CalkIc: React.FC<{ t: number; c: number; w: number; h: number }> = ({ t, c, w, h }) => {
+  const tt = dt(t);
+  const ac = lin(tt, 1.25, 1.6);
+  const gazY = -h + 9;
+  return (
+    <g>
+      {/* sıvı yüzeyi dalgalanır */}
+      <path d={`M${-w + 2} ${gazY} ${Array.from({ length: 13 }, (_, i) => `L${-w + 2 + (i * (2 * w - 4)) / 12} ${gazY + Math.sin(tt * 40 + i * 1.3) * 1.6 * c * (1 - ac)}`).join(' ')}`} stroke="#F3DDB8" strokeWidth={0.9} fill="none" />
+      {/* duvarlarda doğan kabarcıklar */}
+      {Array.from({ length: 70 }, (_, i) => {
+        const dog = rnd(i + 40.5) * 0.85;
+        if (c < dog) return null;
+        const yas = Math.min(1, (c - dog) * 6);
+        const yan = rnd(i + 12.3) > 0.5 ? 1 : -1;
+        const duvar = i % 4 !== 0;
+        let x = duvar ? yan * (w - 3.2 - rnd(i + 2.9) * 1.5) : (rnd(i + 3.3) - 0.5) * (2 * w - 8);
+        let y = gazY + 3 + rnd(i + 8.1) * (2 * h - 14);
+        let r = (0.5 + rnd(i + 6.6) * 1.1) * (0.4 + yas * 0.6);
+        x += Math.sin(tt * 47 + i) * 0.9 * (1 - ac);
+        y += Math.cos(tt * 39 + i * 2) * 0.9 * (1 - ac);
+        if (ac > 0) {
+          r *= 1 + ac * 2.4;
+          y -= ac * ac * (y - gazY + 6) * 1.2;
+        }
+        return <circle key={i} cx={x} cy={Math.max(gazY - 2, y)} r={r} fill="#FFE9C9" fillOpacity={0.3} stroke="#FFE9C9" strokeWidth={0.4} opacity={1 - lin(ac, 0.7, 1)} />;
+      })}
+      {/* üstteki gaz: sıkışan moleküller */}
+      {Array.from({ length: 6 + Math.round(c * 16) }, (_, i) => {
+        const fx = rnd(i + 70.1);
+        const ph = rnd(i + 71.7) * 6.28;
+        const x = -w + 4 + ((fx + tt * (1.2 + c * 4) * (0.5 + rnd(i + 3))) % 1) * (2 * w - 8);
+        const y = -h + 4 + (Math.sin(tt * (8 + c * 30) + ph) * 0.5 + 0.5) * 3.5;
+        return <circle key={`g${i}`} cx={x} cy={y} r={0.55} fill="#FFFFFF" opacity={0.9 * (1 - ac)} />;
+      })}
+      {/* sıkışma okları */}
+      <g opacity={lin(c, 0.45, 0.8) * (1 - ac)} stroke="#FF6A4A" strokeWidth={0.7} fill="none" strokeLinecap="round">
+        <path d={`M${-w - 5} ${-h + 5.5} h3.5 m-1.3 -1.3 l1.3 1.3 l-1.3 1.3`} />
+        <path d={`M${w + 5} ${-h + 5.5} h-3.5 m1.3 -1.3 l-1.3 1.3 l1.3 1.3`} />
+        <path d={`M0 ${-h - 5} v3 m-1.3 -1.3 l1.3 1.3 l1.3 -1.3`} />
+      </g>
     </g>
   );
 };
@@ -299,7 +346,21 @@ const KovaOn: React.FC = () => (
 
 const KAB_K = yakin(SPOT[0], SPOT[1], 10);
 const KAB_K2 = yakin(SPOT[0], SPOT[1] - 2, 11);
-const kamera = (t: number) =>
+/** Çalkalama yakın planı: kamera eli (sallanma olmadan) takip eder. */
+const CAL_A = -1.05;
+const CAL_B = 1.95;
+const calkU = (tt: number) => io(lin(tt, CAL_A, CAL_A + 0.5)) * (1 - io(lin(tt, 1.45, CAL_B)));
+const kamera = (t: number) => {
+  const tt = dt(t);
+  const u = calkU(tt);
+  if (u > 0) {
+    const hx = kf(tt, SAG.map(([a, q]) => [a, q[0]]));
+    const hy = kf(tt, SAG.map(([a, q]) => [a, q[1]]));
+    return karis(GENIS, yakin(hx, hy - 34, 10.5), u);
+  }
+  return kamera0(t);
+};
+const kamera0 = (t: number) =>
   kameraYol(t, [
     [7.6, 8.3, GENIS, KAB_K],
     [8.3, 10.2, KAB_K, KAB_K2],
@@ -315,7 +376,8 @@ const Sahne: React.FC<{ t: number }> = ({ t }) => {
   const k = kamera(t);
   const p = pozY(t);
   const tt = dt(t);
-  const d = kutu(t, p);
+  const d0 = kutu(t, p);
+  const d = d0.yer === 'el' ? { ...d0, y: d0.y - 20 * calkU(tt) } : d0;
   const yakinlik = lin(k.z, 2.2, 6);
   const xr = lin(k.z, 3.5, 8);
   const [ezx, ezy] = ezilme(tt, [[1.6, 0.8], [11.3, 0.7], [20.3, 0.5]]);
@@ -350,7 +412,7 @@ const Sahne: React.FC<{ t: number }> = ({ t }) => {
         <rect x={-500} y={-200} width={2200} height={2400} fill="#05060C" opacity={yakinlik * 0.55} />
         {birikinti > 0 && <ellipse cx={SPOT[0] - 10} cy={M.tezgahY + 1} rx={40 * birikinti} ry={4 * birikinti} fill="#F3DDB8" stroke={INK} strokeWidth={1.5} opacity={0.9} />}
         {d.yer === 'tezgah' && <ellipse cx={SPOT[0]} cy={M.tezgahY + 1} rx={KW / 2 + 2} ry={2.5} fill="#000" opacity={0.25} />}
-        {(d.yer === 'el' || d.yer === 'tezgah') && <Kutu d={d} xr={d.yer === 'tezgah' ? xr : 0} t={t} kab={tt > 6.0} />}
+        {(d.yer === 'el' || d.yer === 'tezgah') && <Kutu d={d} xr={d.yer === 'tezgah' ? xr : calkU(tt) > 0 ? xr : 0} t={t} kab={tt > 6.0} calk={calkU(tt) > 0 ? lin(tt, -0.9, 1.1) : 0} />}
         {d.yer === 'el' && <circle cx={elKonum(p)[0]} cy={elKonum(p)[1] + 6} r={15 * S} fill={HEAD} />}
         {/* vuruş halkaları (yakın plan tekrarı) */}
         {[8.6, 9.0, 9.4].map((v, i) => {
@@ -380,10 +442,10 @@ const Sahne: React.FC<{ t: number }> = ({ t }) => {
       <rect width={1080} height={1920} fill="url(#s-vig)" opacity={0.55} />
       <Olcer
         t={t}
-        o={Math.max(lin(tt, 8.1, 8.4) * (1 - lin(tt, 10.0, 10.3)), lin(tt, 15.9, 16.2) * (1 - lin(tt, 19.2, 19.5)))}
-        v={tt < 13 ? 0.92 - lin(tt, 8.4, 10) * 0.04 : 0.92 - lin(tt, 16.2, 18.9) * 0.87}
-        etiket="BUBBLES STUCK IN THE SODA"
-        renk={tt > 13 && tt > 18.0 ? '#3FCB6B' : '#FF9A3A'}
+        o={Math.max(lin(tt, 8.1, 8.4) * (1 - lin(tt, 10.0, 10.3)), lin(tt, 15.9, 16.2) * (1 - lin(tt, 19.2, 19.5)), tt < 3 ? lin(tt, -0.7, -0.4) * (1 - lin(tt, 1.3, 1.6)) : 0)}
+        v={tt < 3 ? 0.25 + 0.72 * lin(tt, -0.9, 1.1) : tt < 13 ? 0.92 - lin(tt, 8.4, 10) * 0.04 : 0.92 - lin(tt, 16.2, 18.9) * 0.87}
+        etiket={tt < 3 ? 'PRESSURE IN THE CAN' : 'BUBBLES STUCK IN THE SODA'}
+        renk={tt > 13 && tt > 18.0 ? '#3FCB6B' : tt < 3 && lin(tt, -0.9, 1.1) > 0.6 ? '#FF5A4A' : '#FF9A3A'}
       />
       <g opacity={lin(tt, 16.1, 16.3) * (1 - lin(tt, 19.1, 19.3))}>
         <Kronometre x={860} y={660} s={0.3} v={`${Math.round(lin(tt, 16.2, 18.9) * 60)}s`} a={lin(tt, 16.2, 18.9) * 360} />
@@ -404,7 +466,8 @@ const Sahne: React.FC<{ t: number }> = ({ t }) => {
 const tepe2 = (t: number, a: number, b: number, c: number, d: number) => io(lin(t, a, b)) * (1 - io(lin(t, c, d)));
 
 const YAZILAR: [number, number, string][] = [
-  [-0.6, 1.5, 'Shaken soda...'],
+  [-1.0, 0.2, 'Shaking makes new bubbles...'],
+  [0.2, 1.5, '...and squeezes the gas on top.'],
   [1.55, 3.4, '...erupts when opened.'],
   [4.8, 7.5, 'Does tapping the top help?'],
   [8.4, 10.3, 'Tapping: bubbles stay stuck.'],

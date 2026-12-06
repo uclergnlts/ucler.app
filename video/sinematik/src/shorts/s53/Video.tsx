@@ -135,6 +135,32 @@ const Bardak: React.FC<{ d: BD; xr: number; t: number; kay: number }> = ({ d, xr
       {xr > 0.02 && (
         <g opacity={xr}>
           <path d={`M${sol(h - 1) + 1} ${h - 1} H${-sol(h - 1) - 1}`} stroke="#FFB347" strokeWidth={1.4} />
+          {/* alevden kâğıda, kâğıttan suya ısı okları */}
+          {[-7, 0, 7].map((dx, i) => {
+            const u = (t * 1.5 + i / 3) % 1;
+            const y0 = h + 12 - u * (d.su > 0.01 ? 22 : 12);
+            return <path key={`o${i}`} d={`M${dx} ${y0 + 6} q1.6 -1.5 0 -3 q-1.6 -1.5 0 -3 m-1.8 1 l1.8 -1.8 l1.8 1.8`} stroke="#FF7A2A" strokeWidth={1.1} fill="none" strokeLinecap="round" opacity={Math.sin(u * Math.PI) * 0.95} />;
+          })}
+          {/* su: konveksiyon — ısınan su ortadan yükselir, kenardan iner */}
+          {d.su > 0.5 &&
+            Array.from({ length: 22 }, (_, i) => {
+              const sx = i % 2 ? 1 : -1;
+              const u = (t * 0.5 + i / 22) % 1;
+              const yA = h - 4;
+              const yU = suY + 5;
+              const xs = (BW1 / 2 - 4) * sx;
+              const xb = 2 * sx;
+              let x: number;
+              let y: number;
+              let sc: number;
+              if (u < 0.4) { const v = u / 0.4; x = xb; y = yA + (yU - yA) * v; sc = 1; }
+              else if (u < 0.5) { const v = (u - 0.4) / 0.1; x = xb + (xs - xb) * v; y = yU; sc = 1 - v * 0.5; }
+              else if (u < 0.9) { const v = (u - 0.5) / 0.4; x = xs + sx * v * 1.5; y = yU + (yA - yU) * v; sc = 0.5 - v * 0.5; }
+              else { const v = (u - 0.9) / 0.1; x = xs + (xb - xs) * v; y = yA; sc = v; }
+              return <circle key={`c${i}`} cx={x} cy={y} r={0.9} fill={sc > 0.5 ? '#FF9A3A' : '#E8FBFF'} stroke={INK} strokeWidth={0.25} />;
+            })}
+          {/* boş bardak: ısı kâğıtta kalır, kızarır */}
+          {d.su <= 0.01 && <path d={`M${sol(h - 1) + 1} ${h - 0.5} H${-sol(h - 1) - 1}`} stroke="#FFD24A" strokeWidth={2.2} opacity={0.6 + 0.4 * Math.sin(t * 20)} />}
         </g>
       )}
     </g>

@@ -126,18 +126,44 @@ const Balon: React.FC<{ d: BD; xr: number; sicak: number; t: number; is: number 
       {/* yakın plan: lastik katmanı + içerik okları */}
       {xr > 0.02 && d.boy > 0.9 && (
         <g opacity={xr}>
+          {/* alevden gelen ısı okları */}
+          {[-8, 0, 8].map((dx, i) => {
+            const u = (t * 1.6 + i / 3) % 1;
+            const y0 = cy + ry + 16 - u * 14;
+            return <path key={`o${i}`} d={`M${dx} ${y0 + 8} q2 -2 0 -4 q-2 -2 0 -4 m-2.2 1.2 l2.2 -2.2 l2.2 2.2`} stroke="#FF7A2A" strokeWidth={1.3} fill="none" strokeLinecap="round" opacity={Math.sin(u * Math.PI)} />;
+          })}
           {su
-            ? [0, 1].map((i) => {
-                const a = W * 10 * t + i * Math.PI;
-                const r1 = 16;
-                return (
-                  <g key={i}>
-                    <path d={`M${Math.cos(a) * r1} ${cy + 6 + Math.sin(a) * r1 * 1.3} A ${r1} ${r1 * 1.3} 0 0 1 ${Math.cos(a + 1.6) * r1} ${cy + 6 + Math.sin(a + 1.6) * r1 * 1.3}`} stroke="#FF9A3A" strokeWidth={1.6} fill="none" strokeLinecap="round" />
-                    <circle cx={Math.cos(a + 1.6) * r1} cy={cy + 6 + Math.sin(a + 1.6) * r1 * 1.3} r={1.6} fill="#FF9A3A" />
-                  </g>
-                );
-              })
-            : null}
+            ? Array.from({ length: 28 }, (_, i) => {
+                // ısınan su ortadan yükselir, kenarlardan iner (konveksiyon)
+                const sx = i % 2 ? 1 : -1;
+                const u = (t * 0.45 + i / 28) % 1;
+                const xb = 3 * sx;
+                const xs = rx * 0.62 * sx;
+                const yA = cy + ry * 0.72;
+                const yU = cy - ry * 0.4;
+                let x: number;
+                let y: number;
+                let sc: number;
+                if (u < 0.35) { const v = u / 0.35; x = xb; y = yA + (yU - yA) * v; sc = 1; }
+                else if (u < 0.5) { const v = (u - 0.35) / 0.15; x = xb + (xs - xb) * v; y = yU - Math.sin(v * Math.PI) * 4; sc = 1 - v * 0.5; }
+                else if (u < 0.85) { const v = (u - 0.5) / 0.35; x = xs; y = yU + (yA - yU) * v; sc = 0.5 - v * 0.5; }
+                else { const v = (u - 0.85) / 0.15; x = xs + (xb - xs) * v; y = yA + Math.sin(v * Math.PI) * 3; sc = v; }
+                const renk = sc > 0.5 ? '#FF9A3A' : '#BFE6FF';
+                return <circle key={`p${i}`} cx={x} cy={y} r={1.5} fill={renk} stroke={INK} strokeWidth={0.4} />;
+              }).concat(
+                [-1, 1].map((sx) => (
+                  <path key={`c${sx}`} d={`M${3 * sx} ${cy + ry * 0.6} V${cy - ry * 0.3} Q${3 * sx} ${cy - ry * 0.45} ${rx * 0.35 * sx} ${cy - ry * 0.42} Q${rx * 0.62 * sx} ${cy - ry * 0.4} ${rx * 0.62 * sx} ${cy - ry * 0.2} V${cy + ry * 0.55}`} stroke="#FFF4DC" strokeWidth={0.7} strokeDasharray="2 2" fill="none" opacity={0.5} />
+                )),
+              )
+            : Array.from({ length: 12 }, (_, i) => {
+                // hava: seyrek, yavaş moleküller — ısıyı taşıyamaz
+                const x = Math.sin(t * (0.9 + rnd(i) * 0.6) + i * 2.1) * rx * 0.6;
+                const y = cy + Math.cos(t * (0.7 + rnd(i + 4) * 0.5) + i * 1.3) * ry * 0.6;
+                return <circle key={`a${i}`} cx={x} cy={y} r={1.6} fill="#FFE1D6" stroke={INK} strokeWidth={0.4} opacity={0.85} />;
+              })}
+          {!su && sicak > 0.05 && (
+            <path d={`M${-rx * 0.35} ${cy + ry * 0.93} Q0 ${cy + ry + 2} ${rx * 0.35} ${cy + ry * 0.93}`} stroke="#FFD24A" strokeWidth={1.2 + sicak * 1.5} fill="none" opacity={sicak} strokeLinecap="round" />
+          )}
         </g>
       )}
     </g>

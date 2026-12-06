@@ -5,7 +5,10 @@ ses.json: {"sure": 25.6, "oda": 0.05, "olaylar": [[t, "ad", kazanc, {"sure": ..,
 - Döngü: süreyi aşan ya da negatif olan olaylar başa/sona katlanır, oda sesi dairesel filtrelendiği için ek yeri duyulmaz.
 - Efektler: public/sfx/*.mp3 (tick, knock, impact, whoosh, pop, buzz, ding, click, glass, ...) + burada sentezlenenler.
 """
+import hashlib
 import json
+import os
+import urllib.request
 import subprocess
 import sys
 import wave
@@ -158,7 +161,73 @@ SENTEZ = {
 _onbellek = {}
 
 
+EL_DIR = SFX + 'el/'
+
+
+def el_uret(metin, sec, loop=False, etki=0.55):
+    """ElevenLabs ses efekti (önbellekli): public/sfx/el/<hash>.mp3"""
+    os.makedirs(EL_DIR, exist_ok=True)
+    sec = max(0.5, min(30.0, round(sec, 2)))
+    h = hashlib.sha1(f'{metin}|{sec}|{loop}|{etki}'.encode()).hexdigest()[:14]
+    yol = EL_DIR + h + '.mp3'
+    if not os.path.exists(yol):
+        govde = {'text': metin, 'duration_seconds': sec, 'prompt_influence': etki, 'model_id': 'eleven_text_to_sound_v2'}
+        if loop:
+            govde['loop'] = True
+        istek = urllib.request.Request('https://api.elevenlabs.io/v1/sound-generation', data=json.dumps(govde).encode(),
+                                       headers={'xi-api-key': os.environ['ELEVENLABS_API_KEY'], 'Content-Type': 'application/json'})
+        for deneme in range(3):
+            try:
+                with urllib.request.urlopen(istek, timeout=120) as r:
+                    open(yol, 'wb').write(r.read())
+                break
+            except Exception as e:  # noqa
+                print('elevenlabs hata', e, metin[:40])
+                if deneme == 2:
+                    raise
+        print('  el:', h, metin[:60])
+    raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', yol, '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, dtype=np.float32).copy()
+
+
+def el_ses(p):
+    x = el_uret(p['p'], p.get('sec', 1.0), etki=p.get('etki', 0.55))
+    # baştaki sessizliği kırp (olay zamanı = sesin başladığı an)
+    esik = np.max(np.abs(x)) * 0.06
+    ilk = int(np.argmax(np.abs(x) > esik))
+    x = x[max(0, ilk - int(0.004 * SR)):]
+    # baş/son yumuşatma
+    n = len(x)
+    f = min(n // 4, int(0.012 * SR))
+    if f > 0:
+        x[:f] *= np.linspace(0, 1, f)
+    k = min(n // 3, int(p.get('kuyruk', 0.08) * SR))
+    if k > 0:
+        x[-k:] *= np.linspace(1, 0, k)
+    if 'hiz' in p:
+        idx = np.arange(0, len(x) - 1, p['hiz'])
+        x = np.interp(idx, np.arange(len(x)), x)
+    return x / (np.max(np.abs(x)) + 1e-9) * 0.9
+
+
+def el_ortam(metin, sure, seviye):
+    """Dairesel ortam sesi: sure+2 sn üretilir, fazla kısım başa çapraz geçişle katlanır."""
+    ek = 2.0
+    x = el_uret(metin, min(30.0, sure + ek), loop=True, etki=0.4)
+    n = int(round(sure * SR))
+    if len(x) < n:
+        x = np.tile(x, int(np.ceil(n / len(x))) + 1)
+    m = min(len(x) - n, int(ek * SR))
+    y = x[:n].copy()
+    if m > 0:
+        r = np.linspace(0, 1, m)
+        y[:m] = y[:m] * r + x[n:n + m] * (1 - r)
+    return y / (np.max(np.abs(y)) + 1e-9) * seviye
+
+
 def ses(ad, p):
+    if ad == 'el':
+        return el_ses(p)
     if ad in SENTEZ:
         return SENTEZ[ad](**p)
     if ad not in _onbellek:
@@ -187,7 +256,7 @@ def main(spec_yol, cikti):
     n = int(round(sure * SR))
     L = np.zeros(n)
     R = np.zeros(n)
-    taban = oda(sure, spec.get('oda', 0.04))
+    taban = el_ortam(spec['ortam'], sure, spec.get('oda', 0.1)) if 'ortam' in spec else oda(sure, spec.get('oda', 0.04))
     L += taban
     R += np.roll(taban, 3000)
     for o in spec['olaylar']:
