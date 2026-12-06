@@ -9,7 +9,7 @@ import { fontDuz } from '../../fonts';
 import { INK } from '../../kit';
 import { Cizgi, FPS, HEAD, pop, SDefs } from '../ortak';
 import { Kronometre, Onay, rnd } from '../parca';
-import { Alev, Dr, elKonum, ezilme, Fiskirma, GENIS, ik, io, IsiDalga, kamTransform, kameraYol, kf, lin, Olcer, Poz, yakin, Yazilar, yumusat } from '../sessiz/kit';
+import { Toz, Alev, Dr, elKonum, ezilme, Fiskirma, GENIS, ik, io, IsiDalga, kamTransform, kameraYol, kf, lin, Olcer, Poz, yakin, Yazilar, yumusat } from '../sessiz/kit';
 
 export const S53_SURE = 21.6;
 export const S53_FRAMES = Math.round(S53_SURE * FPS);
@@ -65,7 +65,7 @@ const poz = (t0: number): Poz => {
   if (t < 17.2) return { ...base, goz: 'mutlu', agiz: 'gulus', bakis: [-0.6, -0.4] };
   return { ...base, goz: 'goz-kirp', agiz: 'sirit', bakis: [1, 0.4] };
 };
-const pozY = yumusat(poz);
+const pozY = yumusat(poz, SURE);
 
 /* ---------------- bardak ---------------- */
 
@@ -218,6 +218,7 @@ const Kamp: React.FC<{ t: number }> = ({ t }) => (
       <path key={i} d={`M${-300 + i * 40} ${ZEMIN - 10} l-4 -14 M${-292 + i * 40} ${ZEMIN - 8} l4 -12`} stroke="#4A7A5A" strokeWidth={3} strokeLinecap="round" transform={`rotate(${Math.sin(W * 3 * t + i) * 2} ${-300 + i * 40} ${ZEMIN - 10})`} />
     ))}
     <ellipse cx={OCAK_X} cy={MASA_Y} rx={260} ry={200} fill="url(#kp-isik)" />
+    <Toz t={t} W={W} x0={-100} x1={1200} y0={900} y1={1300} n={14} ates />
   </g>
 );
 

@@ -33,16 +33,26 @@ type P2 = [number, number];
 const REST: P2 = [560, 1060];
 const TAB_EL: P2 = [708, 1114];
 const GOGUS: P2 = [610, 1012];
+const PLATE: P2 = [650, 1139]; // tezgâhta tabak
+const TAB_KOY: P2 = [PLATE[0] - 30, PLATE[1] - 8];
+const KASIK_AL: P2 = [PLATE[0] - 18, PLATE[1] - 16];
+const KEPCE: P2 = [PLATE[0] - 24, PLATE[1] - 12];
+const KALK: P2 = [600, 1060];
+const AGIZ_EL: P2 = [538, 948];
 const SAG: [number, P2][] = [
   [-2.0, [610, 1080]], [-1.3, TAB_EL], [-1.1, TAB_EL], [-0.9, KAPI_X], [-0.6, KAPI_X], [-0.35, BUTON], [-0.1, BUTON], [0.2, REST],
   [6.3, REST], [6.5, BUTON], [6.65, BUTON], [6.8, KAPI_X], [7.1, KAPI_X], [7.4, TAB_EL], [7.55, TAB_EL], [7.9, [KAP[0] + 8, KAP[1] - 30]], [8.05, [KAP[0] + 8, KAP[1] - 30]],
   [8.25, [KAP[0] + 8, KAP[1] - 34]], [8.6, TAB_EL], [8.75, TAB_EL], [8.95, KAPI_X], [9.1, KAPI_X], [9.3, BUTON], [9.45, BUTON], [9.7, REST],
-  [16.7, REST], [16.85, KAPI_X], [17.1, KAPI_X], [17.4, TAB_EL], [17.55, TAB_EL], [18.0, GOGUS], [23.6, [610, 1080]],
+  [16.7, REST], [16.85, KAPI_X], [17.1, KAPI_X], [17.4, TAB_EL], [17.55, TAB_EL], [17.95, [600, 1060]], [18.4, TAB_KOY], [18.55, TAB_KOY],
+  [18.7, KASIK_AL], [18.8, KASIK_AL], [18.95, KEPCE], [19.05, KEPCE], [19.15, KALK], [19.35, AGIZ_EL], [19.75, AGIZ_EL],
+  [20.0, KEPCE], [20.2, KEPCE], [20.3, KALK], [20.5, AGIZ_EL], [20.95, AGIZ_EL], [21.25, [KAP[0] + 8, KAP[1] - 30]], [21.35, [KAP[0] + 8, KAP[1] - 30]],
+  [21.5, [KAP[0] + 8, KAP[1] - 34]], [21.6, [KAP[0] + 8, KAP[1] - 34]], [21.9, KASIK_AL], [22.0, KASIK_AL], [22.25, TAB_KOY], [22.4, TAB_KOY], [22.9, [600, 1060]], [23.6, [610, 1080]],
 ];
-const SOL: [number, P2][] = [
-  [18.0, [440, 1100]], [18.3, [560, 1015]], [18.7, [505, 950]], [19.0, [560, 1015]], [19.4, [505, 950]], [19.7, [560, 1015]],
-  [20.0, [505, 950]], [20.35, [560, 1015]], [20.8, [KAP[0] - 6, KAP[1] - 30]], [21.2, [KAP[0] - 6, KAP[1] - 30]], [21.5, [KAP[0] - 6, KAP[1] - 34]], [21.9, [585, 1000]], [22.3, [440, 1100]],
-];
+const SOL: [number, P2][] = [[0, [440, 1100]], [1, [440, 1100]]];
+/** Kaşığın açısı: tabakta kepçeler (kâse aşağı), ağza giderken kâse yüze döner. */
+const kasikAci = (t: number) => kf(t, [[18.75, -60], [18.95, 15], [19.05, 15], [19.15, 0], [19.35, -150], [19.75, -150], [20.0, 15], [20.2, 15], [20.3, 0], [20.5, -150], [20.95, -150], [21.2, -60]]);
+const kasikDolu = (t: number) => (t > 19.0 && t < 19.5) || (t > 20.15 && t < 20.65);
+const cigne = (t: number) => (t > 19.45 && t < 20.0) || (t > 20.6 && t < 21.2);
 const kfP = (t: number, k: [number, P2][]): P2 => [kf(t, k.map(([a, p]) => [a, p[0]])), kf(t, k.map(([a, p]) => [a, p[1]]))];
 
 const kapi = (t: number) => kf(t, [[-2, 1], [-0.9, 1], [-0.6, 0], [6.8, 0], [7.1, 1], [8.75, 1], [9.05, 0], [16.85, 0], [17.1, 1], [23.6, 1]]);
@@ -51,7 +61,7 @@ const calisiyor = (t: number) => (t > -0.1 && t < 6.6) || (t > 9.4 && t < 16.6);
 const poz = (t0: number): Poz => {
   const t = dt(t0);
   const [hx, hy] = kfP(t, SAG);
-  const solAgirlik = io(lin(t, 18.0, 18.3)) * (1 - io(lin(t, 21.9, 22.3)));
+  const solAgirlik = 0;
   const [lx, ly] = kfP(t, SOL);
   const ks = ik(X0, M.zemin, S, lx, ly, -1);
   const kolSol: [number, number] = [12 + (ks[0] - 12) * solAgirlik, 10 + (ks[1] - 10) * solAgirlik];
@@ -64,11 +74,16 @@ const poz = (t0: number): Poz => {
   if (t < 10.4) return { ...base, goz: 'sikis', agiz: 'duz', kas: 'catik', egim: -5, bas: -6 };
   if (t < 16.6) return { ...base, goz: 'sok', agiz: 'o', kas: 'kalkik', bakis: [1, 0.7] };
   if (t < 18.0) return { ...base, goz: 'mutlu', agiz: 'gulus', bakis: [1, 0.7] };
-  if (t < 20.6) return { ...base, goz: 'mutlu', agiz: Math.sin((t - 18.7) * Math.PI / 0.7) > 0 ? 'o' : 'gulus', bakis: [0.6, 0.8] };
+  if (t < 21.2 && t > 18.6) {
+    const ac = (t > 19.2 && t < 19.45) || (t > 20.35 && t < 20.6);
+    if (ac) return { ...base, goz: 'acik', agiz: 'kocaman', kas: 'kalkik', bakis: [0.6, 0.9] };
+    if (cigne(t)) return { ...base, goz: 'mutlu', agiz: Math.sin(t * 22) > 0 ? 'o' : 'duz', bas: Math.sin(t * 22) * 2.5 };
+    return { ...base, goz: 'acik', agiz: 'sirit', bakis: [0.9, 0.9] };
+  }
   if (t < 22.3) return { ...base, goz: 'acik', agiz: 'duz', kas: 'kalkik', bakis: [-0.4, 0.8] };
   return { ...base, goz: 'goz-kirp', agiz: 'sirit', bakis: [1, 0.6] };
 };
-const pozY = yumusat(poz);
+const pozY = yumusat(poz, SURE);
 
 /* ---------------- tabak, çatal, kaşık ---------------- */
 
@@ -77,12 +92,13 @@ const tabakYer = (t: number, p: Poz): P2 => {
     const don = calisiyor(t) ? Math.sin((t + 0.3) * 2.2) * 4 : 0;
     return [TABAK[0] + don, TABAK[1]];
   }
+  if (t >= 18.4 && t < 22.35) return PLATE;
   const [hx, hy] = elKonum(p);
   return [hx + 30, hy + 8];
 };
 type Uy = 'tabak' | 'sag' | 'sol' | 'kap';
-const catalYer = (t: number): Uy => (t < 7.55 ? 'tabak' : t < 8.0 ? 'sag' : t < 21.2 ? 'kap' : t < 21.85 ? 'sol' : 'tabak');
-const kasikYer = (t: number): Uy => (t < 8.25 ? 'kap' : t < 8.75 ? 'sag' : t < 18.0 ? 'tabak' : t < 20.8 ? 'sol' : 'kap');
+const catalYer = (t: number): Uy => (t < 7.55 ? 'tabak' : t < 8.0 ? 'sag' : t < 21.55 ? 'kap' : t < 21.95 ? 'sag' : 'tabak');
+const kasikYer = (t: number): Uy => (t < 8.25 ? 'kap' : t < 8.75 ? 'sag' : t < 18.75 ? 'tabak' : t < 21.3 ? 'sag' : 'kap');
 
 const Catal: React.FC<{ x: number; y: number; r?: number; s?: number }> = ({ x, y, r = 0, s = 1 }) => (
   <g transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`}>
@@ -92,11 +108,12 @@ const Catal: React.FC<{ x: number; y: number; r?: number; s?: number }> = ({ x, 
     ))}
   </g>
 );
-const Kasik: React.FC<{ x: number; y: number; r?: number; s?: number }> = ({ x, y, r = 0, s = 1 }) => (
+const Kasik: React.FC<{ x: number; y: number; r?: number; s?: number; dolu?: boolean }> = ({ x, y, r = 0, s = 1, dolu = false }) => (
   <g transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`}>
     <path d="M-36 -1.6 H8 L10 0 L8 1.6 H-36 Z" fill="#D7DCE6" stroke={INK} strokeWidth={1.2} />
     <ellipse cx={19} cy={0} rx={10} ry={6} fill="#D7DCE6" stroke={INK} strokeWidth={1.2} />
     <ellipse cx={17} cy={-2} rx={4} ry={1.6} fill="#fff" opacity={0.7} />
+    {dolu && <path d="M11 -1 q8 -9 16 0 z" fill="#E8893A" stroke={INK} strokeWidth={0.9} />}
   </g>
 );
 const Tabak: React.FC<{ x: number; y: number }> = ({ x, y }) => (
@@ -281,12 +298,13 @@ const Sahne: React.FC<{ t: number }> = ({ t }) => {
           <g>
             <Tabak x={tx} y={ty} />
             {cY === 'tabak' && <Catal x={tx + 2} y={ty - 14} r={-10} />}
+            {kY === 'tabak' && <Kasik x={tx + 2} y={ty - 14} r={-10} />}
           </g>
         )}
         {cY === 'sag' && <Catal x={sx + 4} y={sy - 4} r={-60} />}
-        {kY === 'sag' && <Kasik x={sx + 4} y={sy - 4} r={-60} />}
+        {kY === 'sag' && <Kasik x={sx + 4} y={sy - 4} r={tt > 18 ? kasikAci(tt) : -60} dolu={kasikDolu(tt)} />}
         {cY === 'sol' && <Catal x={lx + 4} y={ly - 4} r={-60} />}
-        {kY === 'sol' && <Kasik x={lx + 4} y={ly - 4} r={-50} />}
+        {kY === 'sol' && <Kasik x={lx + 4} y={ly - 4} r={kasikAci(tt)} dolu={kasikDolu(tt)} />}
         <circle cx={sx} cy={sy} r={15 * S} fill={HEAD} />
         <rect x={-500} y={-200} width={2200} height={2400} fill="#05060C" opacity={yakinlik * 0.0} />
       </g>

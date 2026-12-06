@@ -110,7 +110,7 @@ const poz = (t0: number): Poz => {
   if (t < 21.7) return { ...base, goz: 'kapali', agiz: 'o', bas: -12, egim: -3 };
   return { ...base, goz: 'mutlu', agiz: 'gulus', bakis: [-0.4, 0.2] };
 };
-const pozY = yumusat(poz);
+const pozY = yumusat(poz, SURE);
 
 /* ---------------- kutu durumu ---------------- */
 

@@ -11,7 +11,7 @@ import { fontDuz } from '../../fonts';
 import { INK } from '../../kit';
 import { Cizgi, FPS, HEAD, pop, SDefs } from '../ortak';
 import { Carpi, Onay, rnd } from '../parca';
-import { adim, Dr, ik, io, Kam, karis, kamTransform, lin, Olcer, Poz, Yazilar, yumusat } from '../sessiz/kit';
+import { Toz, adim, Dr, ik, io, Kam, karis, kamTransform, lin, Olcer, Poz, Yazilar, yumusat } from '../sessiz/kit';
 
 export const S50_SURE = 25.6;
 export const S50_FRAMES = Math.round(S50_SURE * FPS);
@@ -103,7 +103,7 @@ const poz = (t0: number): Poz => {
   if (t < 22.0) return { ...base, goz: 'kapali', agiz: 'o', bas: -10 };
   return { ...base, goz: 'mutlu', agiz: 'gulus', bakis: [1, 0.3] };
 };
-const pozY = yumusat(poz);
+const pozY = yumusat(poz, SURE);
 
 /** Yöne göre aynalanmış el konumu (dünya). */
 const elDunya = (t: number, p: Poz): [number, number] => {
@@ -302,6 +302,7 @@ const Koridor: React.FC<{ t: number }> = ({ t }) => (
         <path key={i} d={`M0 ${ZEMIN - 90} q${a * 0.6} -80 ${a * 1.4} -${130 + (i % 2) * 30}`} stroke="#3E8E5A" strokeWidth={10} fill="none" strokeLinecap="round" transform={`rotate(${Math.sin(W * 2 * t + i) * 1.5} 0 ${ZEMIN - 90})`} />
       ))}
     </g>
+    <Toz t={t} W={W} x0={-200} x1={2400} y0={700} y1={1400} n={40} />
   </g>
 );
 

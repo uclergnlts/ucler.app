@@ -111,7 +111,8 @@ export const yurur = (t: number, a: number, b: number, x0: number, x1: number, z
 const GENIS_P = [-0.15, -0.1, -0.05, 0, 0.05, 0.1, 0.15].map((o) => [o, Math.exp(-(o * o) / 0.006)] as const);
 const DAR_P = [-0.034, 0, 0.034].map((o) => [o, Math.exp(-(o * o) / 0.0006)] as const);
 /** Poz fonksiyonunu zamanda yumuşatır (anahtar kare sıçramalarını yok eder). */
-export const yumusat = (poz: (t: number) => Poz) => {
+export const yumusat = (poz: (t: number) => Poz, sure = 0) => {
+  const Wd = sure > 0 ? (2 * Math.PI) / sure : 0;
   const ort = (t: number, f: (q: Poz) => number, P: readonly (readonly [number, number])[]) => {
     let a = 0;
     let w = 0;
@@ -130,8 +131,8 @@ export const yumusat = (poz: (t: number) => Poz) => {
       x: ort(t, (q) => q.x, DAR_P),
       y: ort(t, (q) => q.y, DAR_P),
       bacak: ort(t, (q) => q.bacak ?? 0, DAR_P),
-      egim: ort(t, (q) => q.egim ?? 0, GENIS_P),
-      bas: ort(t, (q) => q.bas ?? 0, GENIS_P) + (yuru ? Math.sin(t * 22) * 2.5 : 0),
+      egim: ort(t, (q) => q.egim ?? 0, GENIS_P) + (yuru ? 0 : Math.sin(Wd * 6 * t + 0.7) * 0.9),
+      bas: ort(t, (q) => q.bas ?? 0, GENIS_P) + (yuru ? Math.sin(t * 22) * 2.5 : Math.sin(Wd * 9 * t) * 1.6 + Math.sin(Wd * 23 * t + 1) * 0.7),
       kolSag: [ort(t, (q) => k(q, 'kolSag', 0), GENIS_P), ort(t, (q) => k(q, 'kolSag', 1), GENIS_P)],
       kolSol: [ort(t, (q) => k(q, 'kolSol', 0), GENIS_P), ort(t, (q) => k(q, 'kolSol', 1), GENIS_P)],
       bakis: [ort(t, (q) => (q.bakis ?? [0, 0])[0], GENIS_P), ort(t, (q) => (q.bakis ?? [0, 0])[1], GENIS_P)],
@@ -335,12 +336,28 @@ export const MutfakArka: React.FC<{ t: number; W: number; m: Mutfak; duvar?: str
       <path d="M420 640 q50 -60 100 0 z" fill="#E9B44C" stroke={INK} strokeWidth={4} />
       <ellipse cx={470} cy={642} rx={50} ry={8} fill="#FFF4C9" />
     </g>
-    <path d="M300 642 L640 642 L800 1500 L140 1500 Z" fill="url(#mf-lamba)" opacity={0.5} />
+    <path d="M300 642 L640 642 L800 1500 L140 1500 Z" fill="url(#mf-lamba)" opacity={0.5 + Math.sin(W * 37 * t) * 0.03} />
+    <Toz t={t} W={W} x0={330} x1={760} y0={680} y1={1380} />
     {/* zemin */}
     <rect x={-400} y={m.zemin} width={2000} height={700} fill="url(#mf-zemin)" />
     {Array.from({ length: 16 }, (_, i) => (
       <path key={i} d={`M${-400 + i * 130} ${m.zemin} l${-60 + i * 8} 700`} stroke="#2E1E18" strokeWidth={3} opacity={0.5} />
     ))}
+  </g>
+);
+
+/** Işıkta süzülen toz zerreleri (döngüye uygun: W'nin katları). ates: ateş böceği gibi parlar. */
+export const Toz: React.FC<{ t: number; W: number; x0: number; x1: number; y0: number; y1: number; n?: number; ates?: boolean }> = ({ t, W, x0, x1, y0, y1, n = 26, ates = false }) => (
+  <g>
+    {Array.from({ length: n }, (_, i) => {
+      const k = 1 + (i % 3);
+      const u = (rnd(i + 1.7) + (k * W * t) / (2 * Math.PI) * (ates ? 1 : -1)) % 1;
+      const uu = u < 0 ? u + 1 : u;
+      const x = x0 + rnd(i + 3.3) * (x1 - x0) + Math.sin(W * (4 + (i % 5)) * t + i) * 18;
+      const y = y1 - uu * (y1 - y0);
+      const o = Math.sin(uu * Math.PI) * (ates ? 0.5 + 0.5 * Math.sin(W * (19 + i % 7) * t + i) : 0.55);
+      return <circle key={i} cx={x} cy={y} r={ates ? 3.2 : 1.4 + rnd(i) * 1.4} fill={ates ? '#E9FF8A' : '#FFF1C9'} opacity={o} />;
+    })}
   </g>
 );
 

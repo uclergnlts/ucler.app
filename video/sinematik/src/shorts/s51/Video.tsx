@@ -66,7 +66,7 @@ const poz = (t0: number): Poz => {
   }
   return { ...base, goz: 'mutlu', agiz: 'sirit', bakis: [1, 0.3] };
 };
-const pozY = yumusat(poz);
+const pozY = yumusat(poz, SURE);
 
 /* ---------------- balon durumu ---------------- */
 

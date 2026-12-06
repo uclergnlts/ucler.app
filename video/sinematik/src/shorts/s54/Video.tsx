@@ -76,7 +76,7 @@ const poz = (t0: number): Poz => {
   if (t < 19.6) return { ...base, goz: 'mutlu', agiz: 'kocaman', bakis: [1, 0.6] };
   return { ...base, goz: 'mutlu', agiz: 'gulus', bakis: [-0.3, 0.2], bas: Math.sin(t * 6) * 3 };
 };
-const pozY = yumusat(poz);
+const pozY = yumusat(poz, SURE);
 
 /* ---------------- telefon durumu ---------------- */
 
