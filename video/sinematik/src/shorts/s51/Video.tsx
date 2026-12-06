@@ -1,0 +1,325 @@
+/**
+ * S-51 (sessiz): mumun üstünde balon. Hava dolu balon anında patlar; su dolu balon patlamaz,
+ * çünkü su ısıyı lastikten çekip dağıtır (yüksek ısı kapasitesi + konveksiyon), lastik erime sıcaklığına çıkmaz.
+ * Konuşma YOK, tek sahne (mutfak) + tek kamera. DÖNGÜ: 23.2 sn'den sonrası t-SURE (yeni balonu şişirip muma tutar = başlangıç).
+ */
+import React from 'react';
+import { AbsoluteFill, useCurrentFrame } from 'remotion';
+import { fontDuz } from '../../fonts';
+import { INK } from '../../kit';
+import { Cizgi, FPS, HEAD, pop, SDefs } from '../ortak';
+import { Kronometre, Onay, rnd } from '../parca';
+import {
+  Alev, elKonum, ezilme, Fiskirma, GENIS, ik, io, IsiDalga, kamTransform, kameraYol, kf, lin, MutfakArka, Mutfak, Olcer, Poz, SahneEtiket, Tezgah, yakin, Yazilar, yumusat,
+} from '../sessiz/kit';
+
+export const S51_SURE = 25.6;
+export const S51_FRAMES = Math.round(S51_SURE * FPS);
+const SURE = S51_SURE;
+const W = (2 * Math.PI) / SURE;
+const DONGU = 23.2;
+const dt = (t: number) => (t >= DONGU ? t - SURE : t);
+
+const M: Mutfak = { zemin: 1430, tezgahY: 1150, tezgahX0: 560, tezgahX1: 1100 };
+const S = 0.95;
+const MUM_X = 660;
+const MUM_H = 70;
+const ALEV_Y = M.tezgahY - MUM_H;
+const MUSLUK: [number, number] = [860, 1050];
+const KOVA_X = 250;
+const B = { rx: 46, ry: 56 }; // hava balonu yarıçapları
+const TUT: [number, number] = [MUM_X, ALEV_Y - 34 - B.ry * 2 + 4]; // balon tepesi (düğüm) burada: alt ucu alevin ucuna değer
+
+type P2 = [number, number];
+
+/* ---------------- gövde ve el ---------------- */
+
+const govdeX = (t: number) => kf(t, [[-2.4, 470], [6.6, 470], [7.0, 590], [8.8, 590], [9.3, 470], [18.0, 470]]);
+const SAG: [number, P2][] = [
+  [-2.4, [540, 1000]], [-1.2, [600, 980]], [-0.3, TUT], [0.9, TUT], [1.05, [620, 880]], [2.0, [570, 1050]],
+  [6.6, [570, 1050]], [7.0, [690, 1020]], [7.2, [MUSLUK[0] - 4, MUSLUK[1] + 14]], [8.6, [MUSLUK[0] - 4, MUSLUK[1] + 14]], [9.0, [640, 980]], [9.4, [600, 975]],
+  [9.9, TUT], [17.2, TUT], [17.6, [600, 900]], [18.2, [600, 900]], [18.4, [570, 960]], [18.55, [450, 830]], [18.8, [560, 1060]],
+  [19.3, [600, 1100]], [19.7, [505, 948]], [21.9, [505, 948]], [22.4, [560, 990]], [23.2, [540, 1000]],
+];
+const elHedef = (t: number): P2 => [kf(t, SAG.map(([a, p]) => [a, p[0]])), kf(t, SAG.map(([a, p]) => [a, p[1]]))];
+
+const poz = (t0: number): Poz => {
+  const t = dt(t0);
+  const x = govdeX(t);
+  const [hx, hy] = elHedef(t);
+  const yuruyor = (t > 6.6 && t < 7.0) || (t > 8.8 && t < 9.3);
+  const bacak = yuruyor ? Math.sin(t * 2 * Math.PI * 1.8) * 22 : 0;
+  const base: Poz = { x, y: M.zemin + (yuruyor ? -Math.abs(Math.sin(t * 2 * Math.PI * 1.8)) * 12 : 0), s: S, bacak, kolSag: ik(x, M.zemin, S, hx, hy, 1), golge: true, bakis: [1, 0.5] };
+  if (t < -0.3) return { ...base, goz: 'mutlu', agiz: 'sirit', bakis: [1, 0.2] };
+  if (t < 0.85) return { ...base, goz: 'acik', agiz: 'o', kas: 'kalkik', bakis: [1, 0.8] };
+  if (t < 2.4) return { ...base, goz: 'sok', agiz: 'acik', kas: 'kalkik', egim: -8, bas: -8, kolSol: [60, 40] };
+  if (t < 6.6) return { ...base, goz: 'sok', agiz: 'duz', kas: 'kalkik', bakis: [1, 0.7] };
+  if (t < 9.4) return { ...base, goz: 'acik', agiz: 'gulus', bakis: [1, 0.4] };
+  if (t < 10.8) return { ...base, goz: 'sikis', agiz: 'duz', kas: 'catik', egim: -6, bas: -6 };
+  if (t < 11.6) return { ...base, goz: 'sok', agiz: 'o', kas: 'kalkik', bakis: [1, 0.8] };
+  if (t < 17.2) return { ...base, goz: 'acik', agiz: 'o', kas: 'kalkik', bakis: [1, 0.8] };
+  if (t < 18.3) return { ...base, goz: 'mutlu', agiz: 'kocaman', kas: 'kalkik', bakis: [1, -0.2] };
+  if (t < 19.3) return { ...base, goz: 'mutlu', agiz: 'gulus', bakis: [-0.6, -0.4] };
+  if (t < 21.9) {
+    const nefes = Math.max(0, Math.sin(((t - 19.8) / 2.0) * Math.PI * 3));
+    return { ...base, goz: 'kapali', agiz: 'o', kas: 'kalkik', bas: -3 + nefes * 2 };
+  }
+  return { ...base, goz: 'mutlu', agiz: 'sirit', bakis: [1, 0.3] };
+};
+const pozY = yumusat(poz);
+
+/* ---------------- balon durumu ---------------- */
+
+type BD = { x: number; y: number; r: number; tur: 'hava' | 'su' | 'yok'; boy: number; ucus?: boolean };
+const balon = (t0: number, p: Poz): BD => {
+  const t = dt(t0);
+  const [hx, hy] = elKonum(p);
+  const el = (tur: 'hava' | 'su', boy = 1, r = 0): BD => ({ x: hx, y: hy, r, tur, boy });
+  if (t < 0.9) return el('hava');
+  if (t < 7.2) return { x: 0, y: 0, r: 0, tur: 'yok', boy: 0 };
+  if (t < 8.6) {
+    const b = 0.15 + 0.85 * io(lin(t, 7.3, 8.5));
+    return { x: MUSLUK[0], y: MUSLUK[1] + 6, r: 0, tur: 'su', boy: b };
+  }
+  if (t < 18.55) return el('su');
+  if (t < 19.0) {
+    const u = lin(t, 18.55, 19.0);
+    const [sx, sy] = elKonum(pozY(18.55));
+    return { x: sx + (KOVA_X - sx) * u, y: sy + (M.zemin - 160 - sy) * u - 4 * 200 * u * (1 - u), r: -540 * u, tur: 'su', boy: 1, ucus: true };
+  }
+  if (t < 19.3) return { x: 0, y: 0, r: 0, tur: 'yok', boy: 0 };
+  if (t < 21.9) {
+    // şişirme: ağızda, sağa doğru yatay
+    const n = (t - 19.8) / 2.0;
+    const b = t < 19.8 ? 0.12 : 0.12 + 0.88 * Math.min(1, (Math.floor(n * 3) + io(Math.min(1, ((n * 3) % 1) * 1.6))) / 3);
+    return { x: hx, y: hy, r: -90, tur: 'hava', boy: b };
+  }
+  return el('hava', 1, -90 * (1 - io(lin(t, 21.9, 22.3))));
+};
+
+/** Balon: düğüm (0,0)'da, gövde aşağı sarkar. */
+const Balon: React.FC<{ d: BD; xr: number; sicak: number; t: number; is: number }> = ({ d, xr, sicak, t, is }) => {
+  if (d.tur === 'yok') return null;
+  const su = d.tur === 'su';
+  const rx = (su ? 42 : B.rx) * (0.35 + 0.65 * d.boy);
+  const ry = (su ? 52 : B.ry) * (0.3 + 0.7 * d.boy);
+  const cy = 6 + ry;
+  const renk = su ? '#3A8FE0' : '#E8413A';
+  return (
+    <g transform={`translate(${d.x} ${d.y}) rotate(${d.r})`}>
+      <path d={`M0 0 L-4 7 H4 Z`} fill={renk} stroke={INK} strokeWidth={1.6} />
+      {su ? (
+        <path d={`M0 6 C${rx * 0.9} ${6 + ry * 0.2} ${rx * 1.08} ${cy + ry * 0.9} 0 ${cy + ry} C${-rx * 1.08} ${cy + ry * 0.9} ${-rx * 0.9} ${6 + ry * 0.2} 0 6 Z`} fill={renk} fillOpacity={0.55 + 0.25 * (1 - xr)} stroke={INK} strokeWidth={2.2} />
+      ) : (
+        <ellipse cx={0} cy={cy} rx={rx} ry={ry} fill={renk} stroke={INK} strokeWidth={2.2} />
+      )}
+      {su && d.boy > 0.3 && (
+        <g opacity={0.6 + 0.4 * xr}>
+          <path d={`M${-rx * 0.8} ${cy - ry * 0.15 + Math.sin(W * 18 * t) * 1.2} q${rx * 0.4} -3 ${rx * 0.8} 0 t${rx * 0.8} 0`} stroke="#CFEFFF" strokeWidth={1.4} fill="none" />
+        </g>
+      )}
+      {/* ısınma parıltısı (hava balonunda) */}
+      {sicak > 0.02 && <ellipse cx={0} cy={cy + ry - 6} rx={rx * 0.5 * sicak + 2} ry={5 * sicak + 1} fill="#FFB347" opacity={0.85 * sicak} />}
+      {/* is (su balonunda alt uçta kurum) */}
+      {is > 0.02 && <ellipse cx={0} cy={cy + ry - 3} rx={9 * is} ry={4 * is} fill="#1A1A1A" opacity={0.85} />}
+      <ellipse cx={-rx * 0.35} cy={cy - ry * 0.45} rx={rx * 0.22} ry={ry * 0.16} fill="#fff" opacity={0.45} transform={`rotate(-25 ${-rx * 0.35} ${cy - ry * 0.45})`} />
+      {/* yakın plan: lastik katmanı + içerik okları */}
+      {xr > 0.02 && d.boy > 0.9 && (
+        <g opacity={xr}>
+          {su
+            ? [0, 1].map((i) => {
+                const a = W * 10 * t + i * Math.PI;
+                const r1 = 16;
+                return (
+                  <g key={i}>
+                    <path d={`M${Math.cos(a) * r1} ${cy + 6 + Math.sin(a) * r1 * 1.3} A ${r1} ${r1 * 1.3} 0 0 1 ${Math.cos(a + 1.6) * r1} ${cy + 6 + Math.sin(a + 1.6) * r1 * 1.3}`} stroke="#FF9A3A" strokeWidth={1.6} fill="none" strokeLinecap="round" />
+                    <circle cx={Math.cos(a + 1.6) * r1} cy={cy + 6 + Math.sin(a + 1.6) * r1 * 1.3} r={1.6} fill="#FF9A3A" />
+                  </g>
+                );
+              })
+            : null}
+        </g>
+      )}
+    </g>
+  );
+};
+
+/** Patlama parçaları. */
+const Patlama: React.FC<{ x: number; y: number; t: number; ts: number; yavas?: number }> = ({ x, y, t, ts, yavas = 1 }) => {
+  const d = (t - ts) / yavas;
+  if (d < 0 || d > 1.4) return null;
+  return (
+    <g>
+      {d < 0.25 && <circle cx={x} cy={y} r={20 + d * 300} fill="none" stroke="#FFF4DC" strokeWidth={6 * (1 - d / 0.25)} />}
+      {d < 0.2 &&
+        Array.from({ length: 10 }, (_, i) => {
+          const a = (i / 10) * Math.PI * 2;
+          return <path key={i} d={`M${x + Math.cos(a) * 30} ${y + Math.sin(a) * 30} l${Math.cos(a) * 40} ${Math.sin(a) * 40}`} stroke="#FFD54A" strokeWidth={5} strokeLinecap="round" opacity={1 - d / 0.2} />;
+        })}
+      {Array.from({ length: 12 }, (_, i) => {
+        const a = (rnd(i + 2) * 2 - 1) * Math.PI;
+        const v = 300 + rnd(i + 5) * 400;
+        const px = x + Math.cos(a) * v * d;
+        const py = y + Math.sin(a) * v * d + 900 * d * d;
+        return <path key={i} transform={`translate(${px} ${py}) rotate(${d * 900 + i * 40})`} d="M-8 -3 q8 -6 16 0 q-8 8 -16 0 z" fill="#E8413A" stroke={INK} strokeWidth={1.6} opacity={1 - d / 1.4} />;
+      })}
+    </g>
+  );
+};
+
+/* ---------------- dekor ---------------- */
+
+const Mum: React.FC<{ t: number }> = ({ t }) => (
+  <g>
+    <rect x={MUM_X - 13} y={ALEV_Y} width={26} height={MUM_H} rx={4} fill="#F4EEDD" stroke={INK} strokeWidth={2.5} />
+    <path d={`M${MUM_X - 13} ${ALEV_Y + 6} q6 6 8 18 q2 -10 6 -14`} fill="#FFFDF4" stroke={INK} strokeWidth={1.2} />
+    <rect x={MUM_X - 22} y={M.tezgahY - 8} width={44} height={8} rx={3} fill="#B9A26A" stroke={INK} strokeWidth={2} />
+    <path d={`M${MUM_X} ${ALEV_Y} v-8`} stroke={INK} strokeWidth={2} />
+    <Alev x={MUM_X} y={ALEV_Y - 6} t={t} W={W} s={0.5} />
+  </g>
+);
+const Lavabo: React.FC<{ akis: number; t: number }> = ({ akis, t }) => (
+  <g>
+    <rect x={790} y={M.tezgahY - 2} width={150} height={14} rx={4} fill="#9AA3B8" stroke={INK} strokeWidth={2.5} />
+    <path d={`M${MUSLUK[0] + 40} ${M.tezgahY} v-100 q0 -22 -22 -22 h-18 v10`} stroke="#C9CED8" strokeWidth={12} fill="none" strokeLinecap="round" />
+    <path d={`M${MUSLUK[0] + 40} ${M.tezgahY} v-100 q0 -22 -22 -22 h-18 v10`} stroke={INK} strokeWidth={2} fill="none" />
+    <rect x={MUSLUK[0] + 30} y={M.tezgahY - 72} width={22} height={8} rx={3} fill="#E8413A" stroke={INK} strokeWidth={1.5} />
+    {akis > 0 && <rect x={MUSLUK[0] - 2} y={MUSLUK[1] - 18} width={4} height={22} fill="#8FD3FF" opacity={akis} />}
+    {akis > 0 && <path d={`M${MUSLUK[0] - 2} ${MUSLUK[1] - 18 + ((t * 300) % 22)} h4`} stroke="#fff" strokeWidth={1.5} opacity={akis * 0.7} />}
+  </g>
+);
+const Kova: React.FC<{ on: boolean }> = ({ on }) =>
+  on ? (
+    <g>
+      <path d={`M${KOVA_X - 62} ${M.zemin - 140} L${KOVA_X - 50} ${M.zemin} H${KOVA_X + 50} L${KOVA_X + 62} ${M.zemin - 140} Z`} fill="#3E8ED0" stroke={INK} strokeWidth={4} />
+      <path d={`M${KOVA_X - 60} ${M.zemin - 110} H${KOVA_X + 60}`} stroke="#2A6FB0" strokeWidth={5} />
+      <path d={`M${KOVA_X - 62} ${M.zemin - 140} q62 -80 124 0`} stroke="#C9CED8" strokeWidth={5} fill="none" />
+    </g>
+  ) : (
+    <ellipse cx={KOVA_X} cy={M.zemin - 140} rx={62} ry={12} fill="#1E3A5E" stroke={INK} strokeWidth={4} />
+  );
+
+/* ---------------- kamera ---------------- */
+
+const K_ALEV = yakin(MUM_X, ALEV_Y - 40, 7.2);
+const K_ALEV2 = yakin(MUM_X, ALEV_Y - 42, 8.0);
+const kamera = (t: number) =>
+  kameraYol(t, [
+    [2.2, 2.8, GENIS, K_ALEV],
+    [2.8, 6.0, K_ALEV, K_ALEV2],
+    [6.0, 6.6, K_ALEV2, GENIS],
+    [11.6, 12.2, GENIS, K_ALEV],
+    [12.2, 16.6, K_ALEV, K_ALEV2],
+    [16.6, 17.2, K_ALEV2, GENIS],
+  ]);
+
+/* ---------------- sahne ---------------- */
+
+const Sahne: React.FC<{ t: number }> = ({ t }) => {
+  const tt = dt(t);
+  const k = kamera(tt);
+  const p = pozY(t);
+  const d = balon(t, p);
+  const yakinlik = lin(k.z, 2.2, 6);
+  const xr = lin(k.z, 3.5, 6.5);
+  const [ezx, ezy] = ezilme(tt, [[0.95, 1], [11.0, 0.6], [17.4, 0.5]]);
+  const sicakHava = io(lin(tt, -0.2, 0.88));
+  const replay = tt > 2.8 && tt < 6.0;
+  const ru = lin(tt, 3.0, 5.5);
+  const is = lin(tt, 10.0, 16.5);
+  const akis = io(lin(tt, 7.2, 7.35)) * (1 - io(lin(tt, 8.45, 8.6)));
+  const kovaSu = tt > 19.0 && tt < 19.8;
+  const [bx, by] = [TUT[0], TUT[1] + 6 + B.ry * 2];
+  return (
+    <svg viewBox="0 0 1080 1920" width="100%" height="100%" style={{ display: 'block', background: '#0B0D16' }}>
+      <SDefs />
+      <g transform={kamTransform(k)}>
+        <MutfakArka t={t} W={W} m={M} />
+        <Kova on={false} />
+        {d.ucus && <Balon d={d} xr={0} sicak={0} t={t} is={is} />}
+        <Kova on />
+        {kovaSu && <Fiskirma x={KOVA_X} y={M.zemin - 140} t={tt} ts={19.0} n={14} s={0.5} />}
+        <Tezgah m={M} />
+        <Lavabo akis={akis} t={t} />
+        <Mum t={t} />
+        <g transform={`translate(${p.x} ${p.y}) scale(${ezx} ${ezy}) translate(${-p.x} ${-p.y})`}>
+          <Cizgi {...p} />
+        </g>
+        <rect x={-500} y={-200} width={2200} height={2400} fill="#05060C" opacity={yakinlik * 0.5} />
+        {/* ısı: alevden yukarı */}
+        <IsiDalga x={MUM_X} y={ALEV_Y - 30} t={t} h={14} n={3} s={0.6} o={xr * (tt < 6 ? (replay ? 1 : 0) : tt > 12 && tt < 16.8 ? 1 : 0)} />
+        {replay ? (
+          <g>
+            <g opacity={0.9}>
+              <Balon d={{ x: TUT[0], y: TUT[1], r: 0, tur: 'hava', boy: 1 }} xr={xr} sicak={ru} t={t} is={0} />
+              <circle cx={TUT[0]} cy={TUT[1]} r={15 * S} fill={HEAD} opacity={tt < 5.5 ? 1 : 0} />
+            </g>
+          </g>
+        ) : (
+          !d.ucus && (
+            <g>
+              <Balon d={d} xr={d.tur === 'su' && tt > 11 && tt < 17 ? xr : 0} sicak={d.tur === 'hava' && tt < 0.9 ? sicakHava : 0} t={t} is={d.tur === 'su' ? is : 0} />
+              {d.tur !== 'yok' && !(tt > 7.2 && tt < 8.6) && <circle cx={elKonum(p)[0]} cy={elKonum(p)[1]} r={15 * S} fill={HEAD} />}
+            </g>
+          )
+        )}
+        {/* lastikte biriken ısı (hava, tekrar) */}
+        {replay && tt < 5.5 && (
+          <g opacity={xr}>
+            {Array.from({ length: 5 }, (_, i) => (
+              <circle key={i} cx={bx - 10 + i * 5} cy={by - 2} r={1.4 + ru * 1.6} fill="#FF5A2A" opacity={0.4 + 0.6 * ru} />
+            ))}
+          </g>
+        )}
+        <Patlama x={TUT[0]} y={TUT[1] + 6 + B.ry} t={tt} ts={0.9} />
+        <Patlama x={TUT[0]} y={TUT[1] + 6 + B.ry} t={tt} ts={5.5} yavas={2.2} />
+        <g opacity={1 - yakinlik}>
+          <SahneEtiket x={MUM_X} y={M.tezgahY + 46} s="" />
+        </g>
+      </g>
+      <rect width={1080} height={1920} fill="url(#s-vig)" opacity={0.55} />
+      {replay && (
+        <g opacity={lin(tt, 2.8, 3.0) * (1 - lin(tt, 5.8, 6.0))}>
+          <rect x={790} y={470} width={200} height={56} rx={14} fill="#E8413A" />
+          <text x={890} y={510} textAnchor="middle" fontFamily={fontDuz} fontWeight={800} fontSize={30} fill="#fff">◀◀ REPLAY</text>
+        </g>
+      )}
+      <Olcer
+        t={t}
+        o={Math.max(lin(tt, 2.9, 3.2) * (1 - lin(tt, 5.8, 6.1)), lin(tt, 12.3, 12.6) * (1 - lin(tt, 16.4, 16.7)))}
+        v={tt < 8 ? ru : 0.22 + 0.06 * lin(tt, 12.4, 16)}
+        etiket="RUBBER TEMPERATURE"
+        renk={tt < 8 ? (ru > 0.6 ? '#FF5A4A' : '#FF9A3A') : '#3FCB6B'}
+      />
+      <g opacity={lin(tt, 12.4, 12.6) * (1 - lin(tt, 16.3, 16.5))}>
+        <Kronometre x={860} y={660} s={0.3} v={`${Math.round(lin(tt, 12.5, 16.2) * 60)}s`} a={lin(tt, 12.5, 16.2) * 360} />
+      </g>
+      {tt > 15.9 && tt < 16.5 && (
+        <g transform={`translate(860 680) scale(${pop(tt, 15.9) * 0.6 * (1 - lin(tt, 16.3, 16.5))})`}>
+          <Onay x={0} y={0} />
+        </g>
+      )}
+    </svg>
+  );
+};
+
+const YAZILAR: [number, number, string][] = [
+  [-0.6, 0.9, 'Balloon over a candle...'],
+  [0.95, 2.4, 'POP!'],
+  [3.2, 5.4, "Air can't carry the heat away."],
+  [7.2, 9.3, 'Now fill one with water.'],
+  [9.9, 11.6, 'Same flame...'],
+  [12.4, 14.4, 'Water soaks up the heat...'],
+  [14.4, 16.5, '...so the rubber stays cool.'],
+  [17.4, 19.0, 'Just a bit of soot.'],
+];
+
+export const S51: React.FC = () => {
+  const t = useCurrentFrame() / FPS;
+  return (
+    <AbsoluteFill style={{ background: '#0B0D16' }}>
+      <Sahne t={t} />
+      <Yazilar t={t} sure={SURE} liste={YAZILAR} />
+    </AbsoluteFill>
+  );
+};
