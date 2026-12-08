@@ -21,8 +21,8 @@ const yay = (t: number, vurus: [number, number][], faz: number) => {
  * el: uzanan kolun DÜNYA hedefi. don: 0 = tam arka, 1 = neredeyse profil (dönüş ara karesi).
  * kalca: genel popo ölçeği, sal: popo sallanma açısı, t: zaman (sn), vurus: [an, şiddet] darbeleri.
  */
-export const CizgiArka: React.FC<{ x: number; y: number; s: number; sx: number; el: [number, number]; kalca: number; sal: number; don?: number; t?: number; vurus?: [number, number][] }> = ({
-  x, y, s, sx, el, kalca, sal, don = 0, t = 0, vurus = [],
+export const CizgiArka: React.FC<{ x: number; y: number; s: number; sx: number; el: [number, number]; kalca: number; sal: number; don?: number; t?: number; vurus?: [number, number][]; titresim?: number }> = ({
+  x, y, s, sx, el, kalca, sal, don = 0, t = 0, vurus = [], titresim = 0,
 }) => {
   const hipY = -250;
   const shY = hipY - 210;
@@ -39,29 +39,20 @@ export const CizgiArka: React.FC<{ x: number; y: number; s: number; sx: number; 
     { cx: 70 + 34 * don, rx: 96 * (1 + 0.06 * don), ry: 92, arka: false },
   ];
   const cy = hipY + 4;
-  const iz = (k: number) => 0.018 * Math.sin(t * 2 * Math.PI * 0.9 + k * 1.3) + yay(t, vurus, k * 0.75) + 0.006 * sal * (k ? 1 : -1);
+  const agirlik = Math.sin(t * 2 * Math.PI * 0.45); // ağırlık bir kalçadan ötekine geçer
+  const iz = (k: number) =>
+    0.022 * Math.sin(t * 2 * Math.PI * 0.9 + k * 1.3) + 0.03 * agirlik * (k ? 1 : -1) + yay(t, vurus, k * 0.75) + 0.006 * sal * (k ? 1 : -1) + (k ? titresim * 0.035 * Math.sin(t * 190) : titresim * 0.012 * Math.sin(t * 190 + 1));
   const govdeW = 1 - 0.22 * don;
   const yuz = lin(don, 0.3, 0.75);
-  const Yanak = ({ k }: { k: number }) => {
+  const cj = [iz(0), iz(1)];
+  const trY = (k: number) => {
     const c = yanak[k];
-    const j = iz(k);
-    return (
-      <g transform={`translate(${c.cx} ${cy - 8 * j}) scale(${1 + 0.55 * j} ${1 - j}) translate(${-c.cx} ${-cy})`}>
-        <ellipse cx={c.cx} cy={cy} rx={c.rx} ry={c.ry} fill="url(#pp-yanak)" stroke="#0E1426" strokeWidth={3} />
-        {/* parlama + alt gölge */}
-        <ellipse cx={c.cx - c.rx * 0.32} cy={cy - c.ry * 0.42} rx={c.rx * 0.36} ry={c.ry * 0.2} fill="#9FB4E8" opacity={0.18} transform={`rotate(-20 ${c.cx - c.rx * 0.32} ${cy - c.ry * 0.42})`} />
-        <path d={`M${c.cx - c.rx * 0.8} ${cy + c.ry * 0.45} Q${c.cx} ${cy + c.ry * 1.05} ${c.cx + c.rx * 0.8} ${cy + c.ry * 0.45}`} stroke="#0B1020" strokeWidth={10} fill="none" opacity={0.35} />
-        {/* arka cep (yanağın eğrisine göre kayar) */}
-        <path
-          d={`M${c.cx - c.rx * 0.42} ${cy - c.ry * 0.48} h${c.rx * 0.74} l${-c.rx * 0.06} ${c.ry * 0.6} q${-c.rx * 0.31} ${c.ry * 0.18} ${-c.rx * 0.62} 0 z`}
-          fill="#2E3B62"
-          stroke="#5B6FA6"
-          strokeWidth={4}
-          strokeDasharray="10 7"
-        />
-      </g>
-    );
+    const j = cj[k];
+    return `translate(${c.cx} ${cy - 9 * j}) scale(${1 + 0.55 * j} ${1 - j}) rotate(${j * 40 * (k ? 1 : -1)}) translate(${-c.cx} ${-cy})`;
   };
+  const sira = yanak[0].arka ? [0, 1] : [1, 0];
+  const orta = (yanak[0].cx + yanak[1].cx) / 2;
+  const mY = (cj[0] + cj[1]) * 4;
   return (
     <g transform={`translate(${x} ${y}) scale(${s * sx} ${s})`}>
       <defs>
@@ -70,6 +61,9 @@ export const CizgiArka: React.FC<{ x: number; y: number; s: number; sx: number; 
           <stop offset="0.55" stopColor={JEANS} />
           <stop offset="1" stopColor="#121931" />
         </radialGradient>
+        <pattern id="pp-desen" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+          <path d="M0 0 V10" stroke="#fff" strokeWidth={1.4} opacity={0.06} />
+        </pattern>
         <linearGradient id="pp-sirt" x1="0" y1="0" x2="1" y2="0.3">
           <stop offset="0" stopColor="#FFD84A" />
           <stop offset="0.6" stopColor={HOOD} />
@@ -83,27 +77,102 @@ export const CizgiArka: React.FC<{ x: number; y: number; s: number; sx: number; 
       </defs>
       <ellipse cx={20 * don} cy={6} rx={175} ry={22} fill="#000" opacity={0.35} />
       <g filter="url(#s-rim)">
-        {/* bacaklar */}
-        {[-1, 1].map((k) => (
-          <g key={k}>
-            <path d={`M${k * 34 + 14 * don} ${hipY + 40} L${k * (36 - 10 * don)} -14`} stroke={JEANS} strokeWidth={42} strokeLinecap="round" />
-            <path d={`M${k * 34 + 14 * don + 12} ${hipY + 70} L${k * (36 - 10 * don) + 12} -24`} stroke="#121931" strokeWidth={10} strokeLinecap="round" opacity={0.45} />
-            <ellipse cx={k * 38 - 18 * don} cy={-8} rx={30 + 14 * don} ry={13} fill="#11131C" />
-          </g>
-        ))}
+        {/* bacaklar: üstte kalın uyluk, aşağı incelir */}
+        {[-1, 1].map((k) => {
+          const ux = k * 62 + 14 * don;
+          const ax = k * (36 - 10 * don);
+          return (
+            <g key={k}>
+              <path d={`M${ux - 50} ${hipY + 40} L${ux + 50} ${hipY + 40} L${ax + 22} -14 L${ax - 22} -14 Z`} fill={JEANS} stroke="#0E1426" strokeWidth={3} strokeLinejoin="round" />
+              <path d={`M${ux + (k > 0 ? 34 : -34)} ${hipY + 70} L${ax + (k > 0 ? 14 : -14)} -20`} stroke="#121931" strokeWidth={12} strokeLinecap="round" opacity={0.5} />
+              <path d={`M${ux - k * 8} ${hipY + 100} L${ax - k * 4} -20`} stroke="#6F86C4" strokeWidth={2.5} strokeDasharray="8 6" opacity={0.55} />
+              {/* diz kırışığı */}
+              <path d={`M${ax - 16 + k * 6} -150 q14 8 28 0`} stroke="#121931" strokeWidth={4} fill="none" opacity={0.6} />
+              <ellipse cx={k * 38 - 18 * don} cy={-8} rx={30 + 14 * don} ry={13} fill="#11131C" />
+            </g>
+          );
+        })}
         {/* popo altında bacaklara düşen gölge */}
-        <ellipse cx={20 * don} cy={hipY + 96} rx={120} ry={20} fill="#05070F" opacity={0.45} />
-        {/* DEV POPO */}
-        <g transform={`rotate(${sal} 0 ${hipY - 40}) translate(0 ${cy}) scale(${kalca} ${kalca}) translate(0 ${-cy})`}>
-          {yanak[0].arka && <Yanak k={0} />}
-          <Yanak k={1} />
-          {!yanak[0].arka && <Yanak k={0} />}
-          <path d={`M${40 * don} ${hipY - 70} q-6 70 0 150`} stroke="#0B1020" strokeWidth={7} fill="none" strokeLinecap="round" opacity={1 - 0.7 * don} />
+        <ellipse cx={20 * don} cy={hipY + 92} rx={130} ry={26} fill="#05070F" opacity={0.5} />
+        {/* DEV POPO: önce iki yanağın dış çizgisi, sonra dolgular (tek parça siluet), sonra ayrıntılar */}
+        <g transform={`rotate(${sal + 2.2 * agirlik} 0 ${hipY - 40}) translate(${5 * agirlik} ${cy + mY}) scale(${kalca} ${kalca}) translate(0 ${-cy})`}>
+          {sira.map((k) => (
+            <g key={`d${k}`} transform={trY(k)}>
+              <ellipse cx={yanak[k].cx} cy={cy} rx={yanak[k].rx} ry={yanak[k].ry} fill="none" stroke="#0A0F1E" strokeWidth={8} />
+            </g>
+          ))}
+          {sira.map((k) => (
+            <g key={`f${k}`} transform={trY(k)}>
+              <ellipse cx={yanak[k].cx} cy={cy} rx={yanak[k].rx} ry={yanak[k].ry} fill="url(#pp-yanak)" />
+              <ellipse cx={yanak[k].cx} cy={cy} rx={yanak[k].rx} ry={yanak[k].ry} fill="url(#pp-desen)" />
+            </g>
+          ))}
+          {/* iki yanağın birleştiği yerde derinlik gölgesi + orta dikiş */}
+          <path d={`M${orta} ${hipY - 44} q-8 70 2 ${cy - hipY + 70}`} stroke="#0A0F1E" strokeWidth={26} fill="none" opacity={0.28 * (1 - 0.6 * don)} strokeLinecap="round" />
+          <path d={`M${orta} ${hipY - 44} q-8 70 2 ${cy - hipY + 70}`} stroke="#0A0F1E" strokeWidth={6} fill="none" opacity={1 - 0.6 * don} strokeLinecap="round" />
+          <path d={`M${orta + 6} ${hipY - 44} q-8 70 2 ${cy - hipY + 60}`} stroke="#6F86C4" strokeWidth={2.5} strokeDasharray="8 6" fill="none" opacity={0.5 * (1 - don)} />
+          {/* yanak ayrıntıları */}
+          {sira.map((k) => {
+            const c = yanak[k];
+            const sg = k ? 1 : -1;
+            return (
+              <g key={`a${k}`} transform={trY(k)}>
+                {/* parlama */}
+                <ellipse cx={c.cx - c.rx * 0.28} cy={cy - c.ry * 0.38} rx={c.rx * 0.4} ry={c.ry * 0.22} fill="#A9BDF0" opacity={0.2} transform={`rotate(-22 ${c.cx - c.rx * 0.28} ${cy - c.ry * 0.38})`} />
+                <ellipse cx={c.cx - c.rx * 0.36} cy={cy - c.ry * 0.46} rx={c.rx * 0.12} ry={c.ry * 0.06} fill="#fff" opacity={0.35} transform={`rotate(-22 ${c.cx - c.rx * 0.36} ${cy - c.ry * 0.46})`} />
+                {/* alt kıvrım (gülümseme çizgileri) */}
+                <path d={`M${c.cx - c.rx * 0.62} ${cy + c.ry * 0.7} Q${c.cx} ${cy + c.ry * 1.02} ${c.cx + c.rx * 0.62} ${cy + c.ry * 0.7}`} stroke="#0A0F1E" strokeWidth={5} fill="none" opacity={0.55} strokeLinecap="round" />
+                <path d={`M${c.cx - c.rx * 0.3 * sg} ${cy + c.ry * 0.86} q${c.rx * 0.2 * sg} 10 ${c.rx * 0.42 * sg} 4`} stroke="#0A0F1E" strokeWidth={3} fill="none" opacity={0.4} strokeLinecap="round" />
+                {/* arka cep: çift dikiş + perçin + cep üstü süs dikişi */}
+                <path
+                  d={`M${c.cx - c.rx * 0.44} ${cy - c.ry * 0.46} h${c.rx * 0.8} l${-c.rx * 0.06} ${c.ry * 0.62} l${-c.rx * 0.34} ${c.ry * 0.18} l${-c.rx * 0.34} ${-c.ry * 0.18} z`}
+                  fill="#2A3760"
+                  stroke="#0E1426"
+                  strokeWidth={3}
+                />
+                <path
+                  d={`M${c.cx - c.rx * 0.38} ${cy - c.ry * 0.42} h${c.rx * 0.68} l${-c.rx * 0.05} ${c.ry * 0.54} l${-c.rx * 0.29} ${c.ry * 0.15} l${-c.rx * 0.29} ${-c.ry * 0.15} z`}
+                  fill="none"
+                  stroke="#E8B04C"
+                  strokeWidth={2.4}
+                  strokeDasharray="7 5"
+                  opacity={0.8}
+                />
+                <path d={`M${c.cx - c.rx * 0.26} ${cy - c.ry * 0.12} q${c.rx * 0.22} ${-c.ry * 0.16} ${c.rx * 0.44} 0`} stroke="#E8B04C" strokeWidth={2.4} fill="none" opacity={0.7} />
+                {[c.cx - c.rx * 0.42, c.cx + c.rx * 0.34].map((rx0, i) => (
+                  <circle key={i} cx={rx0} cy={cy - c.ry * 0.44} r={4} fill="#D9B46A" stroke="#6B4E1E" strokeWidth={1.5} />
+                ))}
+                {/* sağ cepte telefon: titreyince yanak da titrer */}
+                {k === 1 && (
+                  <g transform={`translate(${c.cx - c.rx * 0.08 + titresim * 3 * Math.sin(t * 210)} ${cy - c.ry * 0.25})`}>
+                    <rect x={-20} y={-10} width={40} height={30} rx={6} fill="#1B1E2B" stroke="#0A0F1E" strokeWidth={2.5} />
+                    <rect x={-14} y={-5} width={28} height={8} rx={2} fill={titresim > 0.05 ? '#7CC7FF' : '#2C3350'} />
+                  </g>
+                )}
+              </g>
+            );
+          })}
+          {/* bel: kemer bandı, kemer köprüleri, deri etiket, boyunduruk dikişi */}
+          <path d={`M${-150 + 40 * don} ${hipY - 34} Q${orta} ${hipY - 6} ${160 + 20 * don} ${hipY - 34}`} stroke="#E8B04C" strokeWidth={2.4} fill="none" strokeDasharray="7 5" opacity={0.7} />
+          <path d={`M${-156 + 40 * don} ${hipY - 60} Q${orta} ${hipY - 44} ${166 + 20 * don} ${hipY - 60} L${166 + 20 * don} ${hipY - 36} Q${orta} ${hipY - 18} ${-156 + 40 * don} ${hipY - 36} Z`} fill="#1E2A4E" stroke="#0A0F1E" strokeWidth={3} />
+          {[-110, -40, 40, 110].map((bx, i) => (
+            <rect key={i} x={bx + 30 * don - 6} y={hipY - 62} width={12} height={30} rx={3} fill="#2A3760" stroke="#0A0F1E" strokeWidth={2} />
+          ))}
+          <rect x={84 + 30 * don} y={hipY - 56} width={46} height={22} rx={3} fill="#A8743A" stroke="#5A3A1A" strokeWidth={2} />
+          <path d={`M${90 + 30 * don} ${hipY - 46} h34`} stroke="#5A3A1A" strokeWidth={2} />
         </g>
+        {/* telefon titreşim çizgileri */}
+        {titresim > 0.05 &&
+          [0, 1, 2].map((i) => (
+            <path key={`tt${i}`} d={`M${yanak[1].cx + 60 + i * 16} ${cy - 90 - i * 6} l10 -8 l-6 14 l10 -8`} stroke="#7CC7FF" strokeWidth={4} fill="none" strokeLinecap="round" opacity={titresim * (0.5 + 0.5 * Math.sin(t * 60 + i))} />
+          ))}
         {/* kapüşonlu sırt */}
         <g transform={`translate(${-12 * don} 0) scale(${govdeW} 1)`}>
           <path d={`M-62 ${shY + 30} q0 -42 40 -42 h44 q40 0 40 42 L66 ${hipY - 56} q0 18 -18 18 h-96 q-18 0 -18 -18 Z`} fill="url(#pp-sirt)" />
           <path d={`M-60 ${hipY - 46} h120`} stroke={HOOD_D} strokeWidth={14} opacity={0.6} />
+          {[-36, 0, 36].map((fx, i) => (
+            <path key={i} d={`M${fx} ${hipY - 40} q4 -22 -2 -40`} stroke={HOOD_D} strokeWidth={4} fill="none" opacity={0.55} strokeLinecap="round" />
+          ))}
           <path d={`M${-40 * don} ${shY + 10} v${hipY - shY - 70}`} stroke={HOOD_D} strokeWidth={4} opacity={0.5} />
           <path d={`M30 ${shY + 40} q20 60 12 ${hipY - shY - 110}`} stroke="#B8860B" strokeWidth={10} fill="none" opacity={0.25} strokeLinecap="round" />
         </g>

@@ -395,7 +395,7 @@ const Sahne: React.FC<{ t: number }> = ({ t }) => {
             <Cizgi {...p} />
           </g>
         )}
-        {ao.arka > 0.001 && <CizgiArka x={p.x} y={p.y} s={S} sx={-ao.arka} el={elKonum(p)} kalca={pp0.kalca} sal={pp0.sal} don={ao.don} t={tt} vurus={VURUS_S51} />}
+        {ao.arka > 0.001 && <CizgiArka x={p.x} y={p.y} s={S} sx={-ao.arka} el={elKonum(p)} kalca={pp0.kalca} sal={pp0.sal} don={ao.don} t={tt} vurus={VURUS_S51} titresim={io(lin(tt, 7.85, 7.9)) * (1 - io(lin(tt, 8.3, 8.4)))} />}
         {/* patlamadan sonra kafadan tüten duman */}
         {tt > 1.0 && tt < 2.6 &&
           [0, 1, 2].map((i) => {
