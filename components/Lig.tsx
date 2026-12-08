@@ -2,7 +2,7 @@
 // Haftalık lig ekranı: renkli başlık ve geri sayım, gerçek ilk üç için kürsü, liste, öğrencinin kendi satırı.
 // Örnek öğrenciler listede "örnek" etiketiyle, sıra numarası olmadan görünür; kürsüye ve madalyaya girmez.
 // Veri lib/lig.ts'den; liste sunucuda kurulur. Hesabı olmayan öğrenci listeyi görür, kendi yeri için hesap açmaya çağrılır.
-import { cev } from "@/lib/dil";
+import { cev, SAYI_YEREL } from "@/lib/dil";
 import { ANA } from "@/lib/site";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -33,7 +33,7 @@ function Avatar({ ad, buyuk }: { ad: string; buyuk?: boolean }) {
       style={{ background: renk(ad) }}
       aria-hidden="true"
     >
-      {[...ad.trim()][0]?.toLocaleUpperCase("tr") ?? "?"}
+      {[...ad.trim()][0]?.toLocaleUpperCase(SAYI_YEREL) ?? "?"}
     </span>
   );
 }

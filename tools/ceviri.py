@@ -21,7 +21,13 @@ EN = os.path.join(KOK, "content", "en")
 ATLA = {"tur", "ifade", "id", "ders", "konu"}
 # Çevirisi isteğe bağlı: yazılmazsa Türkçesi kalır (birimler, semboller).
 SERBEST = {"birim", "onek"}
+# Sahne ayarları çevrilmez; yalnızca sahnenin olduğu gibi ekrana bastığı yazılar çevrilir (deney-plan, deney-tablo,
+# formul-kur adları, gecis kenar adları, element ipucu, ozgulluk madde adları). Kimlik olan alanlar (satirlar.N.ad) dışarıda.
+SAHNE_YAZI = re.compile(
+    r"\.sahne\.(baslik|not|ipucu|solAd|sagAd|sutunlar\.\d+|satirlar\.\d+\.\d+|satirlar\.\d+\.etiket"
+    r"|satirlar\.\d+\.secenekler\.\d+\.(yazi|neden)|adlar\.[^.]+|maddeler\.\d+\.ad)$")
 HARF = re.compile(r"[A-Za-zÇĞİÖŞÜçğıöşü]{2,}")
+TURKCE_IZ = re.compile(r"[şğıİŞĞ]|\bTL\b")
 SVG_YAZI = re.compile(r">([^<>]*[^\s<>][^<>]*)<")
 # İngilizcede binlik ayraç boşluktur (10 000). Satır sonunda bölünmesin diye dar bölünmez boşluğa çevrilir.
 BINLIK = re.compile(r"(?<=\d) (?=\d{3}(?!\d))")
@@ -53,7 +59,7 @@ def metinler(o, yol="", ust=None, out=None):
         out = []
     if isinstance(o, str):
         anahtar = yol.rsplit(".", 1)[-1] if not yol.rsplit(".", 1)[-1].isdigit() else (ust or "")
-        if anahtar in ATLA or ".sahne." in "." + yol + "." or (anahtar == "ad" and re.search(r"(kontroller|girdiler)\.\d+\.ad$", yol)):
+        if anahtar in ATLA or (".sahne." in "." + yol + "." and not SAHNE_YAZI.search("." + yol)) or (anahtar == "ad" and re.search(r"(kontroller|girdiler)\.\d+\.ad$", yol)):
             return out
         if o.lstrip().startswith("<svg"):
             for i, m in enumerate(SVG_YAZI.finditer(o)):
@@ -81,6 +87,10 @@ def uygula(o, cev, yol="", ust=None):
                 return m.group(0) if y is None else ">" + binlik(y) + "<"
             return SVG_YAZI.sub(degis, o)
         return binlik(cev[yol]) if yol in cev else o
+    # Sayılar normalde çevrilmez; kaynakta sayı olarak yazılmışsa (para birimine göre aralık gibi) o kullanılır.
+    if isinstance(o, (int, float)) and not isinstance(o, bool):
+        y = cev.get(yol)
+        return y if isinstance(y, (int, float)) and not isinstance(y, bool) else o
     if isinstance(o, list):
         return [uygula(x, cev, f"{yol}.{i}" if yol else str(i), ust) for i, x in enumerate(o)]
     if isinstance(o, dict):
@@ -92,7 +102,7 @@ def tum_yollar(o, yol="", out=None):
     """Türkçe dosyadaki bütün metin yolları (listeye girmeyen kısa simgeler dahil: "F = G" gibi)."""
     if out is None:
         out = set()
-    if isinstance(o, str):
+    if isinstance(o, str) or (isinstance(o, (int, float)) and not isinstance(o, bool)):
         out.add(yol)
     elif isinstance(o, list):
         for i, x in enumerate(o):
@@ -186,7 +196,10 @@ def main():
         for ders, konu in cevrilenler():
             t, ad, src = kaynak(ders, konu)
             cev, eksik, bayat, bicim, fazla = durum(ders, konu)
-            for ad_, liste in (("EKSİK", eksik), ("BAYAT", bayat), ("BİÇİM", bicim), ("FAZLA", fazla)):
+            # İngilizce kopyada Türkçe ya da Türkiye'ye özgü iz kalmasın: Türkçeye özgü harf (ş, ğ, ı, İ) ve TL.
+            # Çevirisi yazılmamış isteğe bağlı metin de (birim gibi) Türkçesiyle görüneceği için sayılır.
+            yerel = [y for y, m, z in src if TURKCE_IZ.search(str(cev.get(y, m)))]
+            for ad_, liste in (("EKSİK", eksik), ("BAYAT", bayat), ("BİÇİM", bicim), ("FAZLA", fazla), ("TÜRKÇE", yerel)):
                 for y in liste:
                     print(f"{ad_} {ders}/{konu} {y}")
                     hata += 1

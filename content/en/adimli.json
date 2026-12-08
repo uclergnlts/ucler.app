@@ -5334,7 +5334,7 @@
    },
    {
     "baslik": "Lower the bill",
-    "metin": "Energy (kWh) is power (kW) multiplied by time (hours). A 1.5 kW air conditioner runs for 30 days, and 1 kWh costs 3 TL. Adjust the daily use so that the monthly cost does not exceed <b>270 TL</b>.",
+    "metin": "Energy (kWh) is power (kW) multiplied by time (hours). A 1.5 kW air conditioner runs for 30 days, and 1 kWh costs $0.20. Adjust the daily use so that the monthly cost does not exceed <b>$18</b>.",
     "sahne": {
      "tur": "fiz9-fatura"
     },
@@ -5358,8 +5358,8 @@
        2
       ]
      },
-     "tamam": "If it runs 2 hours a day, it uses 1.5 · 2 · 30 = 90 kWh, and the cost is 90 · 3 = <b>270 TL</b>. Halving the time also halves the bill.",
-     "ipucu": "270 TL / 3 TL makes 90 kWh. How many hours is 90 / (1.5 · 30)?"
+     "tamam": "If it runs 2 hours a day, it uses 1.5 · 2 · 30 = 90 kWh, and the cost is 90 · 0.20 = <b>$18</b>. Halving the time also halves the bill.",
+     "ipucu": "$18 / $0.20 makes 90 kWh. How many hours is 90 / (1.5 · 30)?"
     },
     "kart": 7
    },
@@ -7911,19 +7911,19 @@
       "O"
      ],
      "adlar": {
-      "H": "hidrojen atomu",
-      "O": "oksijen atomu",
-      "H2": "hidrojen gazı",
-      "O2": "oksijen gazı",
-      "O3": "ozon",
-      "H2O": "su",
-      "H2O2": "hidrojen peroksit",
-      "C": "karbon atomu",
-      "CO": "karbon monoksit",
-      "CO2": "karbon dioksit",
-      "Na": "sodyum",
-      "Cl": "klor atomu",
-      "NaCl": "sodyum klorür (sofra tuzu)"
+      "H": "hydrogen atom",
+      "O": "oxygen atom",
+      "H2": "hydrogen gas",
+      "O2": "oxygen gas",
+      "O3": "ozone",
+      "H2O": "water",
+      "H2O2": "hydrogen peroxide",
+      "C": "carbon atom",
+      "CO": "carbon monoxide",
+      "CO2": "carbon dioxide",
+      "Na": "sodium",
+      "Cl": "chlorine atom",
+      "NaCl": "sodium chloride (table salt)"
      }
     },
     "deger": {
@@ -7966,19 +7966,19 @@
       "O"
      ],
      "adlar": {
-      "H": "hidrojen atomu",
-      "O": "oksijen atomu",
-      "H2": "hidrojen gazı",
-      "O2": "oksijen gazı",
-      "O3": "ozon",
-      "H2O": "su",
-      "H2O2": "hidrojen peroksit",
-      "C": "karbon atomu",
-      "CO": "karbon monoksit",
-      "CO2": "karbon dioksit",
-      "Na": "sodyum",
-      "Cl": "klor atomu",
-      "NaCl": "sodyum klorür (sofra tuzu)"
+      "H": "hydrogen atom",
+      "O": "oxygen atom",
+      "H2": "hydrogen gas",
+      "O2": "oxygen gas",
+      "O3": "ozone",
+      "H2O": "water",
+      "H2O2": "hydrogen peroxide",
+      "C": "carbon atom",
+      "CO": "carbon monoxide",
+      "CO2": "carbon dioxide",
+      "Na": "sodium",
+      "Cl": "chlorine atom",
+      "NaCl": "sodium chloride (table salt)"
      }
     },
     "deger": {
@@ -8010,7 +8010,7 @@
      "tur": "element-sembol",
      "sembol": "Sn",
      "z": 50,
-     "ipucu": "Konserve kutularını paslanmaya karşı kaplar."
+     "ipucu": "Used to coat food cans against rust."
     },
     "gorev": {
      "tur": "secim",
@@ -8043,19 +8043,19 @@
       "Cl"
      ],
      "adlar": {
-      "H": "hidrojen atomu",
-      "O": "oksijen atomu",
-      "H2": "hidrojen gazı",
-      "O2": "oksijen gazı",
-      "O3": "ozon",
-      "H2O": "su",
-      "H2O2": "hidrojen peroksit",
-      "C": "karbon atomu",
-      "CO": "karbon monoksit",
-      "CO2": "karbon dioksit",
-      "Na": "sodyum",
-      "Cl": "klor atomu",
-      "NaCl": "sodyum klorür (sofra tuzu)"
+      "H": "hydrogen atom",
+      "O": "oxygen atom",
+      "H2": "hydrogen gas",
+      "O2": "oxygen gas",
+      "O3": "ozone",
+      "H2O": "water",
+      "H2O2": "hydrogen peroxide",
+      "C": "carbon atom",
+      "CO": "carbon monoxide",
+      "CO2": "carbon dioxide",
+      "Na": "sodium",
+      "Cl": "chlorine atom",
+      "NaCl": "sodium chloride (table salt)"
      },
      "iyonik": true
     },
@@ -9574,20 +9574,20 @@
       "O"
      ],
      "adlar": {
-      "Al": "alüminyum iyonu (+3)",
-      "O": "oksit iyonu (−2)",
-      "AlO": "toplam yük +1",
-      "AlO2": "toplam yük −1",
-      "AlO3": "toplam yük −3",
-      "AlO4": "toplam yük −5",
-      "Al2O": "toplam yük +4",
-      "Al2O2": "toplam yük +2",
-      "Al2O3": "alüminyum oksit: yük 0 ✓",
-      "Al2O4": "toplam yük −2",
-      "Al3O": "toplam yük +7",
-      "Al3O2": "toplam yük +5",
-      "Al3O3": "toplam yük +3",
-      "Al3O4": "toplam yük +1"
+      "Al": "aluminum ion (+3)",
+      "O": "oxide ion (−2)",
+      "AlO": "total charge +1",
+      "AlO2": "total charge −1",
+      "AlO3": "total charge −3",
+      "AlO4": "total charge −5",
+      "Al2O": "total charge +4",
+      "Al2O2": "total charge +2",
+      "Al2O3": "aluminum oxide: charge 0 ✓",
+      "Al2O4": "total charge −2",
+      "Al3O": "total charge +7",
+      "Al3O2": "total charge +5",
+      "Al3O3": "total charge +3",
+      "Al3O4": "total charge +1"
      },
      "iyonik": true
     },
@@ -14326,77 +14326,77 @@
     "metin": "You will make <b>copper nanoparticles</b> from pomegranate peel the same way as with silver. Set up the experiment plan.",
     "sahne": {
      "tur": "deney-plan",
-     "baslik": "Bakır nanoparçacık deney planı",
+     "baslik": "Copper nanoparticle experiment plan",
      "satirlar": [
       {
        "ad": "tuz",
-       "etiket": "Metal tuzu",
+       "etiket": "Metal salt",
        "dogru": 1,
        "secenekler": [
         {
-         "yazi": "Bakır(II) sülfat"
+         "yazi": "Copper(II) sulfate"
         },
         {
-         "yazi": "Gümüş nitrat",
-         "neden": "Gümüş nitrat gümüş nanoparçacık verir; bakır için bakır tuzu gerekir."
+         "yazi": "Silver nitrate",
+         "neden": "Silver nitrate gives silver nanoparticles. For copper you need a copper salt."
         },
         {
-         "yazi": "Sofra tuzu",
-         "neden": "Sodyum iyonunu bitki özütü metale indirgeyemez."
+         "yazi": "Table salt",
+         "neden": "A plant extract cannot reduce sodium ions to the metal."
         }
        ]
       },
       {
        "ad": "ozut",
-       "etiket": "İndirgen",
+       "etiket": "Reducing agent",
        "dogru": 2,
        "secenekler": [
         {
-         "yazi": "Saf su",
-         "neden": "Saf suda Cu²⁺'yı indirgeyecek polifenol yok."
+         "yazi": "Pure water",
+         "neden": "Pure water has no polyphenols to reduce Cu²⁺."
         },
         {
-         "yazi": "Nar kabuğu özütü"
+         "yazi": "Pomegranate extract"
         },
         {
-         "yazi": "Zeytinyağı",
-         "neden": "Yağ suda çözünmez; indirgen özüt sulu olmalı."
+         "yazi": "Olive oil",
+         "neden": "Oil does not dissolve in water. The reducing extract must be water-based."
         }
        ]
       },
       {
        "ad": "kosul",
-       "etiket": "Koşul",
+       "etiket": "Conditions",
        "dogru": 1,
        "secenekler": [
         {
-         "yazi": "70 °C, karıştır"
+         "yazi": "70 °C, stirred"
         },
         {
-         "yazi": "Soğukta beklet",
-         "neden": "Soğukta indirgenme çok yavaşlar."
+         "yazi": "Leave it cold",
+         "neden": "In the cold, reduction becomes very slow."
         },
         {
-         "yazi": "Kaynatıp kurut",
-         "neden": "Kuruyunca parçacıklar topaklanır ve yükseltgenir."
+         "yazi": "Boil it dry",
+         "neden": "Once dry, the particles clump together and oxidize."
         }
        ]
       },
       {
        "ad": "olcum",
-       "etiket": "Ölçüm",
+       "etiket": "Measurement",
        "dogru": 3,
        "secenekler": [
         {
-         "yazi": "Kütle tartımı",
-         "neden": "Oluşan miktar tartılamayacak kadar az; soğurma ölçülür."
+         "yazi": "Weigh the mass",
+         "neden": "Too little forms to weigh, so absorbance is measured instead."
         },
         {
-         "yazi": "420 nm soğurma",
-         "neden": "420 nm gümüşün tepesidir; bakırınki yaklaşık 570 nm."
+         "yazi": "Absorbance 420 nm",
+         "neden": "420 nm is the peak for silver. Copper's is about 570 nm."
         },
         {
-         "yazi": "~570 nm soğurma"
+         "yazi": "Absorbance ~570 nm"
         }
        ]
       }
@@ -14456,30 +14456,30 @@
     "metin": "Extracts from three wastes were mixed with silver nitrate using the same amount, temperature and time. Compare the results.",
     "sahne": {
      "tur": "deney-tablo",
-     "baslik": "Gümüş nanoparçacık",
+     "baslik": "Silver nanoparticles",
      "sutunlar": [
-      "Atık özütü",
-      "Tepe",
-      "Soğurma"
+      "Waste extract",
+      "Peak",
+      "Absorbance"
      ],
      "satirlar": [
       [
-       "Çay posası",
+       "Tea leaves",
        "421 nm",
-       "0,62"
+       "0.62"
       ],
       [
-       "Nar kabuğu",
+       "Pomegranate",
        "423 nm",
-       "0,95"
+       "0.95"
       ],
       [
-       "Portakal kabuğu",
+       "Orange peel",
        "420 nm",
-       "0,31"
+       "0.31"
       ]
      ],
-     "not": "Soğurmalardan körün (yalnız özüt) değeri çıkarıldı."
+     "not": "The blank (extract only) was subtracted from each absorbance."
     },
     "gorev": {
      "tur": "secim",
@@ -14507,30 +14507,30 @@
     "metin": "The same comparison was made with copper sulfate. One result is different from the others.",
     "sahne": {
      "tur": "deney-tablo",
-     "baslik": "Bakır nanoparçacık",
+     "baslik": "Copper nanoparticles",
      "sutunlar": [
-      "Atık özütü",
-      "Tepe",
-      "Soğurma"
+      "Waste extract",
+      "Peak",
+      "Absorbance"
      ],
      "satirlar": [
       [
-       "Çay posası",
+       "Tea leaves",
        "572 nm",
-       "0,48"
+       "0.48"
       ],
       [
-       "Nar kabuğu",
+       "Pomegranate",
        "575 nm",
-       "0,30"
+       "0.30"
       ],
       [
-       "Portakal kabuğu",
+       "Orange peel",
        "640 nm",
-       "0,52"
+       "0.52"
       ]
      ],
-     "not": "Portakal kabuğu tüpü bir gün sonra yeşilimsi görünüyordu."
+     "not": "A day later, the orange peel tube looked greenish."
     },
     "gorev": {
      "tur": "secim",
@@ -15165,30 +15165,30 @@
     "metin": "A friend tried the same four reagents on an unknown food. Read the results.",
     "sahne": {
      "tur": "deney-tablo",
-     "baslik": "Bilinmeyen besin",
+     "baslik": "Unknown food",
      "sutunlar": [
-      "Ayraç",
-      "Sonuç"
+      "Reagent",
+      "Result"
      ],
      "satirlar": [
       [
-       "İyot",
-       "sarı-kahve kaldı"
+       "Iodine",
+       "stayed yellow-brown"
       ],
       [
-       "Benedict (ısıt)",
-       "kiremit kırmızısı"
+       "Benedict's (heated)",
+       "brick red"
       ],
       [
-       "Biüre",
-       "mor"
+       "Biuret",
+       "purple"
       ],
       [
        "Sudan III",
-       "tabaka yok"
+       "no layer"
       ]
      ],
-     "not": "Kontrol tüpünde (saf su) hiçbir renk değişmedi."
+     "not": "In the control tube (pure water), no color changed."
     },
     "gorev": {
      "tur": "secim",
@@ -15304,15 +15304,15 @@
      "sure": 3,
      "maddeler": [
       {
-       "ad": "yağ",
+       "ad": "fat",
        "sekil": "zincir"
       },
       {
-       "ad": "laktoz",
+       "ad": "lactose",
        "sekil": "sivri"
       },
       {
-       "ad": "maltoz",
+       "ad": "maltose",
        "sekil": "kare"
       }
      ]
@@ -15893,8 +15893,8 @@
     "sahne": {
      "tur": "gecis",
      "sure": 5,
-     "solAd": "çok O₂",
-     "sagAd": "az O₂",
+     "solAd": "high O₂",
+     "sagAd": "low O₂",
      "gruplar": [
       {
        "ad": "O₂",
@@ -16060,8 +16060,8 @@
      "tur": "gecis",
      "sure": 5,
      "pompa": true,
-     "solAd": "hücre dışı (az K⁺)",
-     "sagAd": "hücre içi (çok K⁺)",
+     "solAd": "outside the cell (low K⁺)",
+     "sagAd": "inside the cell (high K⁺)",
      "gruplar": [
       {
        "ad": "K⁺",

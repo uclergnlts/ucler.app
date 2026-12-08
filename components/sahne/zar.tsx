@@ -99,7 +99,7 @@ function Gecis({ s, v, t, oynuyor }: SahneProps) {
   const bas = Array.from({ length: 13 }, (_, i) => UST + 4 + i * 12).filter((y) => !(kanal && Math.abs(y - KANAL_Y) < 16) && !(pompa && Math.abs(y - POMPA_Y) < 20));
   return (
     <svg viewBox="0 0 340 238" role="img" aria-label={cev("Zarın iki yanındaki tanecikler")}>
-      <text x={85} y={UST - 14} fontSize={11.5} fontWeight={700} fill="var(--muted)" textAnchor="middle">{String(s.solAd ?? "sol")}</text>
+      <text x={85} y={UST - 14} fontSize={11.5} fontWeight={700} fill="var(--muted)" textAnchor="middle">{String(s.solAd ?? cev("sol"))}</text>
       <text x={255} y={UST - 14} fontSize={11.5} fontWeight={700} fill="var(--muted)" textAnchor="middle">{String(s.sagAd ?? cev("sağ"))}</text>
       <g>
         {bas.map((y) => (

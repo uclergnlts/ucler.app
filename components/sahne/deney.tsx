@@ -1,7 +1,7 @@
 "use client";
 // Deney sahneleri (MEB "deney yapabilme" çıktıları): besin testleri laboratuvarı, deney planı kurma, deney verisi tablosu.
 // Öğrenci seçenekleri sahnenin içinde dokunarak seçer (kontrol türü "surukle"); her seçenek klavyeyle de seçilebilen düğmedir.
-import { cev } from "@/lib/dil";
+import { cev, SAYI_YEREL } from "@/lib/dil";
 import type { SahneKaydi, SahneProps } from "./ortak";
 
 /** SVG içinde dokunulan ve klavyeyle (Enter / boşluk) seçilen düğme. */
@@ -95,7 +95,7 @@ function Plan({ s, v, set }: SahneProps) {
         const y = 40 + i * 48, sec = v[x.ad] ?? 0, kotu = hepsi && sec !== x.dogru;
         return (
           <g key={x.ad}>
-            <text x={14} y={y} fontSize={10.5} fontWeight={700} fill={kotu ? "var(--c2)" : "var(--muted)"}>{`${i + 1}. ${x.etiket.toLocaleUpperCase("tr")}`}</text>
+            <text x={14} y={y} fontSize={10.5} fontWeight={700} fill={kotu ? "var(--c2)" : "var(--muted)"}>{`${i + 1}. ${x.etiket.toLocaleUpperCase(SAYI_YEREL)}`}</text>
             {x.secenekler.map((o, j) => (
               <Sec key={j} x={14 + j * 106} y={y + 6} w={100} h={26} yazi={o.yazi} secili={sec === j + 1} renk={kotu && sec === j + 1 ? "var(--c2)" : "var(--c3)"} onSec={() => set(x.ad, j + 1)} etiket={`${x.etiket}: ${o.yazi}`} />
             ))}

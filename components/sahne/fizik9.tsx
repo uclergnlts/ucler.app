@@ -2,7 +2,7 @@
 // Fizik sahneleri (elektrik akımı; elektriksel enerji): anahtarlı basit devre, Ohm yasası ve V–I grafiği, telin direnci,
 // seri / paralel ampuller, ampermetrenin yanlış bağlanması, karışık devre; telefon şarjı, Joule ısınması, cihaz etiketi,
 // kWh faturası, sigorta, akkor ampul ile LED.
-import { cev, BINLIK, SAYI_YEREL } from "@/lib/dil";
+import { cev, BINLIK, DIL, SAYI_YEREL } from "@/lib/dil";
 import type { SahneKaydi, SahneProps } from "./ortak";
 
 /** Türkçe sayı: ondalık virgül, eksi işareti. */
@@ -381,14 +381,18 @@ function Etiket({ t, oynuyor, s }: SahneProps) {
   );
 }
 
-// Fatura: 1,5 kW klima günde v.h saat, 30 gün, 1 kWh = 3 TL. Hedef: 270 TL'yi geçmemek.
+// Fatura: 1,5 kW klima günde v.h saat, 30 gün. Türkçede 1 kWh = 3 TL ve bütçe 270 TL; İngilizcede $0.20 ve $18.
+// İkisinde de hedef aynı: günde en çok 2 saat (90 kWh).
+const PARA = DIL === "en"
+  ? { fiyat: 0.2, butce: 18, yaz: (x: number) => "$" + (x % 1 ? x.toFixed(2) : String(x)) }
+  : { fiyat: 3, butce: 270, yaz: (x: number) => say(x) + " TL" };
 function Fatura({ v }: SahneProps) {
-  const h = sinir(v.h ?? 4, 1, 6), E = 1.5 * h * 30, TL = E * 3, iyi = TL <= 270;
-  const bx = (x: number) => 30 + (x / 810) * 280;
+  const h = sinir(v.h ?? 4, 1, 6), E = 1.5 * h * 30, tutar = Math.round(E * PARA.fiyat * 100) / 100, iyi = E <= 90;
+  const bx = (kwh: number) => 30 + (kwh / 270) * 280;
   return (
-    <svg viewBox="0 0 340 236" role="img" aria-label={cev("Günde {0} saat: {1} kWh, {2} TL", h, say(E), say(TL))}>
+    <svg viewBox="0 0 340 236" role="img" aria-label={cev("Günde {0} saat: {1} kWh, {2}", h, say(E), PARA.yaz(tutar))}>
       <text x={14} y={22} fontSize={12.5} fontWeight={800} fill="var(--ink)">{cev("E = 1,5 kW ·")} {h} {cev("saat · 30 gün =")} {say(E)} {cev("kWh")}</text>
-      <text x={14} y={42} fontSize={13} fontWeight={800} fill={iyi ? "var(--good)" : "var(--c2)"}>{cev("Tutar =")} {say(E)} {cev("kWh · 3 TL =")} {say(TL)} {cev("TL")}</text>
+      <text x={14} y={42} fontSize={13} fontWeight={800} fill={iyi ? "var(--good)" : "var(--c2)"}>{cev("Tutar = {0} kWh · {1} = {2}", say(E), PARA.yaz(PARA.fiyat), PARA.yaz(tutar))}</text>
       <g>
         <rect x={60} y={66} width={150} height={44} rx={10} fill="var(--surface)" stroke="var(--ink)" strokeWidth={2.2} />
         {[0, 1, 2].map((i) => <line key={i} x1={74} x2={196} y1={96 + i * 5} y2={96 + i * 5} stroke="var(--line-2)" strokeWidth={2} />)}
@@ -399,9 +403,9 @@ function Fatura({ v }: SahneProps) {
       <g>
         <text x={30} y={150} fontSize={11.5} fontWeight={800} fill="var(--muted)">{cev("aylık tutar")}</text>
         <rect x={30} y={158} width={280} height={18} rx={9} fill="var(--line)" />
-        <rect x={30} y={158} width={bx(TL) - 30} height={18} rx={9} fill={iyi ? "var(--good)" : "var(--c2)"} />
-        <line x1={bx(270)} x2={bx(270)} y1={150} y2={184} stroke="var(--ink)" strokeWidth={1.6} />
-        <text x={bx(270)} y={200} fontSize={11} fontWeight={800} fill="var(--ink)" textAnchor="middle">{cev("bütçe: 270 TL")}</text>
+        <rect x={30} y={158} width={bx(E) - 30} height={18} rx={9} fill={iyi ? "var(--good)" : "var(--c2)"} />
+        <line x1={bx(90)} x2={bx(90)} y1={150} y2={184} stroke="var(--ink)" strokeWidth={1.6} />
+        <text x={bx(90)} y={200} fontSize={11} fontWeight={800} fill="var(--ink)" textAnchor="middle">{cev("bütçe: {0}", PARA.yaz(PARA.butce))}</text>
       </g>
     </svg>
   );
