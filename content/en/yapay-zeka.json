@@ -1,0 +1,353 @@
+{
+ "sohbet-botlari": {
+  "title": "How do chatbots work?",
+  "summary": "See how a chatbot doesn't look up answers but predicts them, word by word.",
+  "olay": {
+   "yer": "2023 · New York",
+   "h": "Made-up cases reached a court",
+   "p": "In a lawsuit against an airline, a lawyer filed six past court rulings that ChatGPT had suggested. None of them were real. The lawyers were fined $5,000."
+  },
+  "cards": [
+   {
+    "h": "The prediction on your phone",
+    "once": {
+     "soru": "You're texting: \"See you tomorrow, good ...\" Which word does the keyboard suggest?",
+     "secenekler": [
+      {
+       "yazi": "night",
+       "dogru": true,
+       "neden": "The keyboard has learned which word most often follows these words. After \"good\", \"night\" comes up a lot."
+      },
+      {
+       "yazi": "table",
+       "neden": "\"Table\" fits the grammar, but it almost never follows this phrase. The keyboard suggests the most likely word."
+      },
+      {
+       "yazi": "Nothing at all",
+       "neden": "Keyboards look at the words you typed and predict the next one. That's where the suggestions come from."
+      }
+     ]
+    },
+    "p": "Your keyboard has learned, from millions of messages, which word tends to follow which. It looks at what you typed and suggests the most likely next word. Chatbots are a far bigger, more powerful version of the same idea.",
+    "svg": "<svg viewBox='0 0 320 200'><rect x='60' y='10' width='200' height='180' rx='18' fill='var(--panel)' stroke='var(--ink)' stroke-width='1.5'/><rect x='78' y='34' width='150' height='28' rx='12' fill='var(--c1)' fill-opacity='0.25'/><text x='88' y='53' font-size='12' fill='var(--ink)'>See you tomorrow, good</text><rect x='72' y='120' width='176' height='26' rx='6' fill='var(--surface)' stroke='var(--muted)'/><text x='102' y='138' font-size='12' font-weight='700' fill='var(--ink)' text-anchor='middle'>night</text><line x1='132' y1='124' x2='132' y2='142' stroke='var(--muted)'/><text x='160' y='138' font-size='12' fill='var(--muted)' text-anchor='middle'>luck</text><line x1='188' y1='124' x2='188' y2='142' stroke='var(--muted)'/><text x='218' y='138' font-size='12' fill='var(--muted)' text-anchor='middle'>morning</text><g fill='var(--muted)' fill-opacity='0.35'><rect x='76' y='154' width='18' height='14' rx='3'/><rect x='98' y='154' width='18' height='14' rx='3'/><rect x='120' y='154' width='18' height='14' rx='3'/><rect x='142' y='154' width='18' height='14' rx='3'/><rect x='164' y='154' width='18' height='14' rx='3'/><rect x='186' y='154' width='18' height='14' rx='3'/><rect x='208' y='154' width='18' height='14' rx='3'/><rect x='230' y='154' width='14' height='14' rx='3'/></g></svg>"
+   },
+   {
+    "h": "A large language model",
+    "p": "Inside a chatbot runs a <b>large language model</b>. It's a huge artificial neural network trained to predict how a text continues. It learns from trillions of words of text taken from books, websites and code.",
+    "svg": "<svg viewBox='0 0 320 200'><rect x='10' y='76' width='78' height='48' rx='8' fill='var(--panel)'/><text x='49' y='97' font-size='11' fill='var(--ink)' text-anchor='middle'>your</text><text x='49' y='112' font-size='11' fill='var(--ink)' text-anchor='middle'>text</text><g stroke='var(--muted)' stroke-width='0.8'><line x1='128' y1='50' x2='168' y2='80'/><line x1='128' y1='50' x2='168' y2='120'/><line x1='128' y1='100' x2='168' y2='80'/><line x1='128' y1='100' x2='168' y2='120'/><line x1='128' y1='150' x2='168' y2='80'/><line x1='128' y1='150' x2='168' y2='120'/><line x1='168' y1='80' x2='208' y2='50'/><line x1='168' y1='80' x2='208' y2='100'/><line x1='168' y1='80' x2='208' y2='150'/><line x1='168' y1='120' x2='208' y2='50'/><line x1='168' y1='120' x2='208' y2='100'/><line x1='168' y1='120' x2='208' y2='150'/></g><g fill='var(--c1)'><circle cx='128' cy='50' r='8'/><circle cx='128' cy='100' r='8'/><circle cx='128' cy='150' r='8'/><circle cx='168' cy='80' r='8'/><circle cx='168' cy='120' r='8'/><circle cx='208' cy='50' r='8'/><circle cx='208' cy='100' r='8'/><circle cx='208' cy='150' r='8'/></g><line x1='92' y1='100' x2='114' y2='100' stroke='var(--ink)' stroke-width='1.5'/><line x1='222' y1='100' x2='240' y2='100' stroke='var(--ink)' stroke-width='1.5'/><rect x='242' y='76' width='70' height='48' rx='8' fill='var(--c3)' fill-opacity='0.2'/><text x='277' y='97' font-size='11' fill='var(--ink)' text-anchor='middle'>next</text><text x='277' y='112' font-size='11' fill='var(--ink)' text-anchor='middle'>piece</text><text x='168' y='186' font-size='11' fill='var(--muted)' text-anchor='middle'>billions of tuned connections (weights)</text></svg>",
+    "key": "The model doesn't keep facts in a database. What it learned is spread across the settings of billions of connections."
+   },
+   {
+    "h": "Tokens: pieces of text",
+    "once": {
+     "soru": "How does a model read the word \"unbelievable\"?",
+     "secenekler": [
+      {
+       "yazi": "As a few pieces",
+       "dogru": true,
+       "neden": "The model splits text into pieces it has seen often. A long word becomes several pieces."
+      },
+      {
+       "yazi": "Letter by letter",
+       "neden": "Reading letter by letter would be far too slow. The model works with bigger chunks."
+      },
+      {
+       "yazi": "As one whole word",
+       "neden": "That would need a separate slot for every word. Instead, the model splits words into common pieces."
+      }
+     ]
+    },
+    "p": "A model doesn't see text as letters or words but as pieces called <b>tokens</b>. A common word can be a single token. A long word like \"unbelievable\" is split into several tokens.",
+    "svg": "<svg viewBox='0 0 320 200'><text x='160' y='40' font-size='22' font-weight='700' fill='var(--ink)' text-anchor='middle'>unbelievable</text><line x1='160' y1='54' x2='160' y2='82' stroke='var(--muted)' stroke-width='1.5'/><path d='M154 76 L160 86 L166 76' fill='none' stroke='var(--muted)' stroke-width='1.5'/><rect x='72' y='96' width='54' height='34' rx='8' fill='var(--c1)' fill-opacity='0.25' stroke='var(--c1)'/><text x='99' y='119' font-size='15' fill='var(--ink)' text-anchor='middle'>un</text><rect x='133' y='96' width='62' height='34' rx='8' fill='var(--c3)' fill-opacity='0.25' stroke='var(--c3)'/><text x='164' y='119' font-size='15' fill='var(--ink)' text-anchor='middle'>believ</text><rect x='202' y='96' width='50' height='34' rx='8' fill='var(--c5)' fill-opacity='0.25' stroke='var(--c5)'/><text x='227' y='119' font-size='15' fill='var(--ink)' text-anchor='middle'>able</text><text x='160' y='168' font-size='12' fill='var(--muted)' text-anchor='middle'>3 tokens</text></svg>",
+    "key": "In English a token is about four characters on average. Languages with many suffixes, like Turkish, split the same sentence into more tokens."
+   },
+   {
+    "h": "A list of chances at every step",
+    "once": {
+     "soru": "\"The sky today is ...\" What does the model produce to finish this sentence?",
+     "secenekler": [
+      {
+       "yazi": "A probability for each candidate word",
+       "dogru": true,
+       "neden": "The model doesn't know one answer. It gives every candidate piece a probability, then one of them is picked."
+      },
+      {
+       "yazi": "One fixed word",
+       "neden": "This is why asking the same question twice can give different answers: the model produces probabilities, not one fixed word."
+      },
+      {
+       "yazi": "A sentence it found online",
+       "neden": "The model doesn't copy the answer from anywhere. It builds each piece on the spot from probabilities."
+      }
+     ]
+    },
+    "p": "For every token that could come next, the model works out a <b>probability</b>. For \"The sky today is\", \"blue\" is the most likely, but \"cloudy\" and \"gray\" are on the list too. Then one token is picked from the list.",
+    "svg": "<svg viewBox='0 0 320 200'><rect x='10' y='8' width='300' height='30' rx='6' fill='var(--panel)'/><text x='22' y='28' font-size='13' font-weight='700' fill='var(--ink)'>The sky today is ___</text><text x='86' y='65' font-size='12' fill='var(--ink)' text-anchor='end'>blue</text><rect x='94' y='53' width='180' height='16' rx='4' fill='var(--panel)'/><rect x='94' y='53' width='103' height='16' rx='4' fill='var(--c1)'/><text x='282' y='65' font-size='11' fill='var(--muted)'>58%</text><text x='86' y='93' font-size='12' fill='var(--ink)' text-anchor='end'>cloudy</text><rect x='94' y='81' width='180' height='16' rx='4' fill='var(--panel)'/><rect x='94' y='81' width='38' height='16' rx='4' fill='var(--c1)'/><text x='282' y='93' font-size='11' fill='var(--muted)'>21%</text><text x='86' y='121' font-size='12' fill='var(--ink)' text-anchor='end'>gray</text><rect x='94' y='109' width='180' height='16' rx='4' fill='var(--panel)'/><rect x='94' y='109' width='22' height='16' rx='4' fill='var(--c1)'/><text x='282' y='121' font-size='11' fill='var(--muted)'>12%</text><text x='86' y='149' font-size='12' fill='var(--ink)' text-anchor='end'>clear</text><rect x='94' y='137' width='180' height='16' rx='4' fill='var(--panel)'/><rect x='94' y='137' width='14' height='16' rx='4' fill='var(--c1)'/><text x='282' y='149' font-size='11' fill='var(--muted)'>8%</text><text x='86' y='177' font-size='12' fill='var(--ink)' text-anchor='end'>green</text><rect x='94' y='165' width='180' height='16' rx='4' fill='var(--panel)'/><rect x='94' y='165' width='2' height='16' rx='4' fill='var(--c2)'/><text x='282' y='177' font-size='11' fill='var(--muted)'>1%</text></svg>"
+   },
+   {
+    "h": "The answer is written token by token",
+    "p": "The chosen token is added to the text, and the model reads the longer text to predict the next one. This loop runs until the answer ends. That's why replies seem to flow onto the screen piece by piece.",
+    "svg": "<svg viewBox='0 0 320 200'><defs><marker id='sb-ok' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='6' markerHeight='6' orient='auto-start-reverse'><path d='M0 0 L10 5 L0 10 z' fill='var(--ink)'/></marker></defs><rect x='20' y='24' width='120' height='40' rx='8' fill='var(--panel)'/><text x='80' y='49' font-size='12' fill='var(--ink)' text-anchor='middle'>text</text><rect x='180' y='24' width='120' height='40' rx='8' fill='var(--c1)' fill-opacity='0.2'/><text x='240' y='42' font-size='12' fill='var(--ink)' text-anchor='middle'>work out</text><text x='240' y='56' font-size='12' fill='var(--ink)' text-anchor='middle'>probabilities</text><rect x='180' y='120' width='120' height='40' rx='8' fill='var(--c3)' fill-opacity='0.2'/><text x='240' y='145' font-size='12' fill='var(--ink)' text-anchor='middle'>pick a token</text><rect x='20' y='120' width='120' height='40' rx='8' fill='var(--c4)' fill-opacity='0.2'/><text x='80' y='138' font-size='12' fill='var(--ink)' text-anchor='middle'>add the token</text><text x='80' y='152' font-size='12' fill='var(--ink)' text-anchor='middle'>to the text</text><g stroke='var(--ink)' stroke-width='1.5' fill='none' marker-end='url(#sb-ok)'><path d='M142 44 H176'/><path d='M240 66 V116'/><path d='M178 140 H144'/><path d='M80 118 V68'/></g><text x='160' y='190' font-size='11' fill='var(--muted)' text-anchor='middle'>repeats until the answer ends</text></svg>"
+   },
+   {
+    "h": "Temperature: how bold?",
+    "p": "<b>Temperature</b> sets how random the choice is. At a low temperature the model always picks the most likely token, so answers stay consistent. At a high temperature less likely tokens get picked too, so answers vary more.",
+    "etk": {
+     "tur": "formul",
+     "soru": "The model's scores for \"The sky today is ___\" are fixed. Change the temperature: how does the chance of \"blue\" change?",
+     "girdiler": [
+      {
+       "ad": "T",
+       "etiket": "Temperature",
+       "min": 0.1,
+       "max": 2.5,
+       "adim": 0.1,
+       "deger": 1
+      }
+     ],
+     "ciktilar": [
+      {
+       "ad": "P(blue)",
+       "ifade": "100/(1+exp(-1/T)+exp(-1.6/T)+exp(-2/T)+exp(-4.5/T))",
+       "birim": "%",
+       "basamak": 0,
+       "max": 100
+      },
+      {
+       "ad": "P(green)",
+       "ifade": "100*exp(-4.5/T)/(1+exp(-1/T)+exp(-1.6/T)+exp(-2/T)+exp(-4.5/T))",
+       "birim": "%",
+       "basamak": 1,
+       "max": 100
+      }
+     ],
+     "yorum": [
+      [
+       45,
+       "The model often picks a word other than \"blue\". Answers vary, but odd picks like \"green\" become more common."
+      ],
+      [
+       90,
+       "The model mostly says \"blue\" and now and then picks another word."
+      ],
+      [
+       null,
+       "The model says \"blue\" almost every time. Answers are consistent but repetitive."
+      ]
+     ]
+    },
+    "key": "Low temperatures suit tasks that need code or facts. Higher temperatures suit stories and brainstorming."
+   },
+   {
+    "h": "How is a model trained?",
+    "once": {
+     "soru": "The model predicted that \"Water at 100 °C ...\" continues with \"freezes\". What happens in training?",
+     "secenekler": [
+      {
+       "yazi": "Its weights are nudged a little",
+       "dogru": true,
+       "neden": "The right word was \"boils\". The model is adjusted so it gives \"boils\" a slightly higher chance next time."
+      },
+      {
+       "yazi": "It memorizes the right sentence",
+       "neden": "The model doesn't memorize sentences one by one. The settings of its connections shift a tiny bit, and this repeats over billions of examples."
+      },
+      {
+       "yazi": "A person types the answer",
+       "neden": "No person is needed at this stage. The real continuation of the text is already known, and that's the right answer."
+      }
+     ]
+    },
+    "p": "In training, part of a text is hidden and the model predicts what comes next. Each miss against the real text nudges its weights a little. Repeated billions of times, this teaches it grammar, facts and patterns of reasoning.",
+    "svg": "<svg viewBox='0 0 320 200'><rect x='14' y='20' width='292' height='34' rx='8' fill='var(--panel)'/><text x='26' y='42' font-size='13' fill='var(--ink)'>Water at 100 °C</text><rect x='118' y='27' width='70' height='20' rx='4' fill='var(--muted)' fill-opacity='0.35'/><text x='153' y='41' font-size='11' fill='var(--ink)' text-anchor='middle'>???</text><text x='60' y='92' font-size='12' fill='var(--muted)' text-anchor='middle'>guess</text><rect x='20' y='100' width='80' height='30' rx='8' fill='var(--c2)' fill-opacity='0.2' stroke='var(--c2)'/><text x='60' y='120' font-size='13' fill='var(--ink)' text-anchor='middle'>freezes</text><text x='160' y='92' font-size='12' fill='var(--muted)' text-anchor='middle'>actual</text><rect x='120' y='100' width='80' height='30' rx='8' fill='var(--c3)' fill-opacity='0.2' stroke='var(--c3)'/><text x='160' y='120' font-size='13' fill='var(--ink)' text-anchor='middle'>boils</text><rect x='220' y='100' width='86' height='30' rx='8' fill='var(--c4)' fill-opacity='0.2' stroke='var(--c4)'/><text x='263' y='120' font-size='12' fill='var(--ink)' text-anchor='middle'>adjust weights</text><text x='160' y='170' font-size='12' fill='var(--muted)' text-anchor='middle'>× billions of examples</text></svg>"
+   },
+   {
+    "h": "From text completer to assistant",
+    "p": "After its first training, a model only completes text. Instead of answering your question, it might list similar questions. Trained again on example chats, and on feedback showing which answers people prefer, it becomes a helpful assistant.",
+    "svg": "<svg viewBox='0 0 320 200'><defs><marker id='sb-ok2' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='6' markerHeight='6' orient='auto-start-reverse'><path d='M0 0 L10 5 L0 10 z' fill='var(--ink)'/></marker></defs><rect x='10' y='60' width='90' height='70' rx='10' fill='var(--panel)'/><text x='55' y='90' font-size='11' fill='var(--ink)' text-anchor='middle'>1. pre-training</text><text x='55' y='108' font-size='10' fill='var(--muted)' text-anchor='middle'>a mountain of text</text><rect x='115' y='60' width='90' height='70' rx='10' fill='var(--c1)' fill-opacity='0.18'/><text x='160' y='90' font-size='11' fill='var(--ink)' text-anchor='middle'>2. fine-tuning</text><text x='160' y='108' font-size='10' fill='var(--muted)' text-anchor='middle'>example chats</text><rect x='220' y='60' width='90' height='70' rx='10' fill='var(--c3)' fill-opacity='0.18'/><text x='265' y='90' font-size='11' fill='var(--ink)' text-anchor='middle'>3. feedback</text><text x='265' y='108' font-size='10' fill='var(--muted)' text-anchor='middle'>which is better?</text><g stroke='var(--ink)' stroke-width='1.5' marker-end='url(#sb-ok2)'><line x1='101' y1='95' x2='112' y2='95'/><line x1='206' y1='95' x2='217' y2='95'/></g><text x='55' y='156' font-size='11' fill='var(--muted)' text-anchor='middle'>completes text</text><text x='265' y='156' font-size='11' fill='var(--muted)' text-anchor='middle'>answers questions</text></svg>",
+    "key": "The third step is called RLHF: reinforcement learning from human feedback."
+   },
+   {
+    "h": "Not a search engine",
+    "p": "A search engine finds pages that already exist and shows them to you. A language model writes its answer fresh every time. So it can talk without sources and may answer the same question differently each time.",
+    "etk": {
+     "tur": "ayir",
+     "soru": "Which trait belongs to a search engine, and which to a language model?",
+     "gruplar": [
+      "Search engine",
+      "Language model"
+     ],
+     "ogeler": [
+      [
+       "Lists pages that already exist",
+       0,
+       "A search engine indexes pages and finds the ones that match your query."
+      ],
+      [
+       "Rebuilds the answer token by token",
+       1,
+       "A language model writes its answer from scratch every time."
+      ],
+      [
+       "Every result has an address",
+       0,
+       "Search results lead to real pages."
+      ],
+      [
+       "Can answer one question differently",
+       1,
+       "The choice rests on probabilities, so the answer can change."
+      ],
+      [
+       "Can make things up confidently",
+       1,
+       "The model produces likely text. Likely isn't always true."
+      ]
+     ]
+    }
+   },
+   {
+    "h": "Hallucination",
+    "once": {
+     "soru": "You ask a model to summarize a book that doesn't exist. What's the most likely result?",
+     "secenekler": [
+      {
+       "yazi": "A smooth but made-up summary",
+       "dogru": true,
+       "neden": "The model aims for likely text, not true text. It can build something that reads like a book summary."
+      },
+      {
+       "yazi": "It always notices the book isn't real",
+       "neden": "Newer models notice this more often, but not always. That's why important facts need checking."
+      },
+      {
+       "yazi": "An error message",
+       "neden": "The model doesn't look anything up in a database. It doesn't throw an error for a missing record, it keeps writing."
+      }
+     ]
+    },
+    "p": "Sometimes a model states wrong or invented information with full confidence. This is called <b>hallucination</b>. It happens because the model produces the likely answer, not the true one. Fake sources, wrong dates and quotes nobody said are common examples.",
+    "svg": "<svg viewBox='0 0 320 200'><rect x='20' y='20' width='210' height='36' rx='14' fill='var(--panel)'/><text x='32' y='43' font-size='12' fill='var(--ink)'>Can you cite a source for this case?</text><rect x='80' y='72' width='224' height='76' rx='14' fill='var(--c1)' fill-opacity='0.16'/><text x='92' y='96' font-size='12' fill='var(--ink)'>Sure: Varghese v. China Southern,</text><text x='92' y='114' font-size='12' fill='var(--ink)'>925 F.3d 1339 (2019).</text><text x='92' y='134' font-size='11' fill='var(--muted)'>(looks very convincing)</text><rect x='150' y='150' width='154' height='30' rx='8' fill='var(--c2)' fill-opacity='0.22' stroke='var(--c2)'/><text x='227' y='170' font-size='12' font-weight='700' fill='var(--c2)' text-anchor='middle'>no such case exists</text></svg>"
+   },
+   {
+    "h": "Knowledge cutoff",
+    "p": "A model has seen text up to the date its training data ends. That date is its <b>knowledge cutoff</b>. It doesn't know about later events. Some chatbots fill this gap by searching the web and summarizing the pages they find.",
+    "svg": "<svg viewBox='0 0 320 200'><line x1='20' y1='100' x2='300' y2='100' stroke='var(--ink)' stroke-width='2'/><rect x='20' y='88' width='190' height='24' fill='var(--c1)' fill-opacity='0.25'/><text x='115' y='80' font-size='12' fill='var(--ink)' text-anchor='middle'>training data</text><line x1='210' y1='70' x2='210' y2='130' stroke='var(--c2)' stroke-width='2.5'/><text x='210' y='150' font-size='12' font-weight='700' fill='var(--c2)' text-anchor='middle'>cutoff</text><text x='262' y='80' font-size='12' fill='var(--muted)' text-anchor='middle'>unknown</text><text x='262' y='124' font-size='18' fill='var(--muted)' text-anchor='middle'>?</text><text x='160' y='186' font-size='11' fill='var(--muted)' text-anchor='middle'>time →</text></svg>"
+   },
+   {
+    "h": "Where is it strong, where weak?",
+    "p": "A model is great at editing, summarizing, brainstorming and explaining a topic in a new way. It can go wrong on recent news, exact sources and long calculations. Always check important facts against a reliable source.",
+    "etk": {
+     "tur": "ayir",
+     "soru": "For each task, can you mostly trust a chatbot, or must you check the result?",
+     "gruplar": [
+      "Mostly reliable",
+      "Always check"
+     ],
+     "ogeler": [
+      [
+       "Making a paragraph simpler",
+       0,
+       "Reworking language is what the model does best."
+      ],
+      [
+       "A reference list for an essay",
+       1,
+       "The model can invent sources. Find every one yourself."
+      ],
+      [
+       "Last night's game score",
+       1,
+       "That's after the knowledge cutoff. Without a web search it can't know."
+      ],
+      [
+       "Title ideas for a project",
+       0,
+       "There's no wrong answer in brainstorming, so the model is very useful here."
+      ],
+      [
+       "A medicine dose",
+       1,
+       "For health decisions, ask a professional and use an official source."
+      ]
+     ]
+    }
+   },
+   {
+    "h": "Summary",
+    "p": "• A chatbot is a large language model that predicts how a text continues.<br>• It splits text into pieces called tokens and works out probabilities at every step.<br>• The answer is built token by token in a loop.<br>• Temperature sets how random the choice is.<br>• The model produces what is likely, so it can hallucinate and doesn't know events after its cutoff.",
+    "svg": "<svg viewBox='0 0 320 200'><rect x='10' y='20' width='300' height='36' rx='8' fill='var(--panel)'/><text x='22' y='43' font-size='13' fill='var(--ink)'>text → tokens</text><rect x='10' y='64' width='300' height='36' rx='8' fill='var(--c1)' fill-opacity='0.18'/><text x='22' y='87' font-size='13' fill='var(--ink)'>a probability for every token</text><rect x='10' y='108' width='300' height='36' rx='8' fill='var(--c3)' fill-opacity='0.18'/><text x='22' y='131' font-size='13' fill='var(--ink)'>pick a token by temperature</text><rect x='10' y='152' width='300' height='36' rx='8' fill='var(--c4)' fill-opacity='0.18'/><text x='22' y='175' font-size='13' fill='var(--ink)'>add it, predict again</text></svg>"
+   }
+  ],
+  "quiz": [
+   {
+    "q": "How does a chatbot produce the answer to your question?",
+    "o": [
+     "It searches the web and copies a page",
+     "It picks from a list of ready answers",
+     "It predicts the text, token by token",
+     "It forwards your question to a person"
+    ],
+    "a": 2,
+    "e": "At every step the language model works out a probability for the next token, picks one and adds it to the text. The answer comes out of this loop.",
+    "y": [
+     "Some bots can search, but the model still writes the answer itself, word by word.",
+     "There's no list of ready answers. The model builds every answer anew.",
+     "",
+     "The model writes the answer itself. No person is involved."
+    ]
+   },
+   {
+    "tur": "sirala",
+    "q": "What happens when a model produces the next piece of an answer? Put the steps in order.",
+    "ogeler": [
+     "The text is split into tokens",
+     "The model works out a probability for each possible token",
+     "A token is picked based on the temperature",
+     "The token is added and the loop starts again"
+    ],
+    "e": "First the text is split into pieces, then probabilities are worked out, a token is picked and added to the text. This loop runs until the answer ends."
+   },
+   {
+    "tur": "eslestir",
+    "q": "Match each idea with what it means.",
+    "ciftler": [
+     [
+      "Token",
+      "A piece of text the model reads"
+     ],
+     [
+      "Temperature",
+      "How random the choice is"
+     ],
+     [
+      "Hallucination",
+      "Confident but made-up information"
+     ],
+     [
+      "Knowledge cutoff",
+      "Where the training data ends"
+     ]
+    ],
+    "e": "A token is a piece of text, temperature is how random the choice is, a hallucination is made-up information, and the cutoff is where the model's knowledge stops."
+   },
+   {
+    "q": "A model presented a scientific paper that doesn't exist as if it were a real source. What's the main reason?",
+    "o": [
+     "The model lied on purpose",
+     "The model produces likely text, not true text",
+     "The internet connection dropped",
+     "The temperature was zero"
+    ],
+    "a": 1,
+    "e": "The model builds likely text that looks like a reference list. Looking right doesn't make it right. That's why every source needs checking.",
+    "y": [
+     "The model has no intentions. It only produces likely text.",
+     "",
+     "A dropped connection doesn't make a model invent a source. It just can't search.",
+     "A low temperature cuts randomness, but it doesn't stop made-up answers."
+    ]
+   }
+  ]
+ }
+}

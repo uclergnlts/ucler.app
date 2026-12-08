@@ -1,0 +1,105 @@
+{
+ "id": "sohbet-botlari",
+ "ders": "yapay-zeka",
+ "konu": "sohbet-botlari",
+ "baslik": "Sohbet botları nasıl çalışır?",
+ "ozet": "Önce dene, sonra adını öğren. Bir dil modelinin sonraki kelimeyi nasıl seçtiğini sıcaklığı değiştirerek kendin gör.",
+ "adimlar": [
+  {
+   "baslik": "Sonraki kelime laboratuvarı",
+   "metin": "Model \"Gökyüzü bugün ___\" cümlesinin devamı için beş aday kelimeye olasılık verdi. <b>Sıcaklığı</b> değiştir ve <b>Üret</b>'e basarak modelin seçtiği kelimeleri izle.",
+   "sahne": {
+    "tur": "yz-tahmin"
+   },
+   "deger": {
+    "T": 1,
+    "n": 0,
+    "uret": 0
+   },
+   "kontroller": [
+    {
+     "ad": "T",
+     "etiket": "Sıcaklık",
+     "min": 0.1,
+     "max": 2.5,
+     "adim": 0.1
+    },
+    {
+     "ad": "uret",
+     "etiket": "Üret",
+     "min": 0,
+     "max": 1,
+     "tur": "dugme"
+    }
+   ],
+   "gorev": {
+    "tur": "kesfet",
+    "bulgular": [
+     {
+      "yazi": "Sıcaklığı düşür: \"mavi\"nin olasılığı <b>%95'in üstüne</b> çıksın.",
+      "hedef": {
+       "p1": [
+        95,
+        100
+       ]
+      },
+      "coz": [
+       {
+        "T": 0.2
+       }
+      ],
+      "tamam": "Düşük sıcaklıkta en olası kelime neredeyse her seferinde seçilir. Cevaplar tutarlı olur ama hep aynı kalır."
+     },
+     {
+      "yazi": "Sıcaklığı yükselt: \"mavi\"nin olasılığı <b>%40'ın altına</b> insin.",
+      "hedef": {
+       "p1": [
+        0,
+        40
+       ]
+      },
+      "coz": [
+       {
+        "T": 2.5
+       }
+      ],
+      "tamam": "Yüksek sıcaklıkta olasılıklar birbirine yaklaşır. Az olası kelimeler, hatta \"yeşil\" bile seçilebilir."
+     },
+     {
+      "yazi": "<b>Üret</b>'e en az 5 kez bas ve seçilen kelimelere bak.",
+      "hedef": {
+       "uretim": [
+        5,
+        999
+       ]
+      },
+      "coz": [
+       {
+        "uret": 1
+       },
+       {
+        "uret": 1
+       },
+       {
+        "uret": 1
+       },
+       {
+        "uret": 1
+       },
+       {
+        "uret": 1
+       }
+      ],
+      "tamam": "Aynı cümleye farklı kelimeler geldi. Model her seferinde olasılıklara göre seçim yapar. Aynı soruya farklı cevap almanın nedeni budur."
+     }
+    ]
+   },
+   "kart": 6
+  }
+ ],
+ "kapanis": [
+  "Model her adımda aday tokenlara olasılık verir.",
+  "Sıcaklık düşükse en olası token seçilir, yüksekse seçim çeşitlenir.",
+  "Cevaplar olasılıkla seçildiği için aynı soruya farklı cevap gelebilir."
+ ]
+}

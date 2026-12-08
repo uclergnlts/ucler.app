@@ -21797,5 +21797,110 @@
    "The predator's numbers peak after the prey's. Of two species sharing the same limited resource, one is excluded."
   ],
   "soruOnce": true
+ },
+ "sohbet-botlari": {
+  "id": "sohbet-botlari",
+  "ders": "yapay-zeka",
+  "konu": "sohbet-botlari",
+  "baslik": "How do chatbots work?",
+  "ozet": "Try first, then learn the name. Change the temperature and see for yourself how a language model picks the next word.",
+  "adimlar": [
+   {
+    "baslik": "Next-word lab",
+    "metin": "The model gave probabilities to five candidate words to finish \"The sky today is ___\". Change the <b>temperature</b> and press <b>Generate</b> to watch which words the model picks.",
+    "sahne": {
+     "tur": "yz-tahmin"
+    },
+    "deger": {
+     "T": 1,
+     "n": 0,
+     "uret": 0
+    },
+    "kontroller": [
+     {
+      "ad": "T",
+      "etiket": "Temperature",
+      "min": 0.1,
+      "max": 2.5,
+      "adim": 0.1
+     },
+     {
+      "ad": "uret",
+      "etiket": "Generate",
+      "min": 0,
+      "max": 1,
+      "tur": "dugme"
+     }
+    ],
+    "gorev": {
+     "tur": "kesfet",
+     "bulgular": [
+      {
+       "yazi": "Lower the temperature: push the chance of \"blue\" <b>above 95%</b>.",
+       "hedef": {
+        "p1": [
+         95,
+         100
+        ]
+       },
+       "coz": [
+        {
+         "T": 0.2
+        }
+       ],
+       "tamam": "At a low temperature the most likely word is picked almost every time. Answers stay consistent but always the same."
+      },
+      {
+       "yazi": "Raise the temperature: bring the chance of \"blue\" <b>below 40%</b>.",
+       "hedef": {
+        "p1": [
+         0,
+         40
+        ]
+       },
+       "coz": [
+        {
+         "T": 2.5
+        }
+       ],
+       "tamam": "At a high temperature the probabilities move closer together. Unlikely words, even \"green\", can be picked."
+      },
+      {
+       "yazi": "Press <b>Generate</b> at least 5 times and look at the words picked.",
+       "hedef": {
+        "uretim": [
+         5,
+         999
+        ]
+       },
+       "coz": [
+        {
+         "uret": 1
+        },
+        {
+         "uret": 1
+        },
+        {
+         "uret": 1
+        },
+        {
+         "uret": 1
+        },
+        {
+         "uret": 1
+        }
+       ],
+       "tamam": "Different words finished the same sentence. The model picks by probability every time. That's why the same question can get different answers."
+      }
+     ]
+    },
+    "kart": 6
+   }
+  ],
+  "kapanis": [
+   "At every step the model gives candidate tokens a probability.",
+   "At a low temperature the likeliest token is picked; at a high one the choice varies.",
+   "Answers are picked by probability, so the same question can get different answers."
+  ]
  }
 }

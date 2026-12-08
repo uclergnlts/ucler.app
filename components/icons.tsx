@@ -14,6 +14,9 @@ export const Icon = {
   biyoloji: () => (
     <svg {...base}><ellipse cx="12" cy="12" rx="9" ry="7" /><circle cx="13.5" cy="11" r="2.8" /><circle cx="7.5" cy="14" r="1" fill="currentColor" /><circle cx="16" cy="16.5" r="1" fill="currentColor" /></svg>
   ),
+  "yapay-zeka": () => (
+    <svg {...base} strokeLinecap="round" strokeLinejoin="round"><rect x="6" y="6" width="12" height="12" rx="2" /><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" /><path d="M10 14.5l2-5 2 5M10.7 13h2.6" /></svg>
+  ),
   matematik: () => (
     <svg {...base} strokeLinecap="round"><path d="M7 4v6M4 7h6M14 7h6M4.5 15.5l5 5M9.5 15.5l-5 5M14 16h6M14 20h6" /></svg>
   ),

@@ -15,7 +15,7 @@ export default function Gunluk() {
   // Ders, tekrar ve günün sorusu ekranında öğrenci dikkatini dağıtmasın: puan oradaki bitiş ekranında zaten görünür.
   const yol = usePathname() ?? "";
   const oyun = useOyunAcik();
-  const sessiz = !oyun || /^\/(fizik|kimya|biyoloji)\/[^/]+\/?$/.test(yol) || yol.startsWith("/tekrar") || yol.startsWith("/unite") || yol.startsWith("/gunun-sorusu");
+  const sessiz = !oyun || /^\/(fizik|kimya|biyoloji|yapay-zeka)\/[^/]+\/?$/.test(yol) || yol.startsWith("/tekrar") || yol.startsWith("/unite") || yol.startsWith("/gunun-sorusu");
 
   const sessizRef = useRef(sessiz);
   sessizRef.current = sessiz;

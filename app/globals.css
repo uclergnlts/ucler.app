@@ -53,8 +53,8 @@
   --grid:#efe8d8; --karbon:#3b4656;
   --mark:#e0335f; --btn:#10182a; --on-btn:#f1e9d8;
   --glow:#f5c518; --glow-soft:#fdf3c7; --glow-deep:#d9a900; --glow-ink:#6e5200;
-  --fizik:#2c72c9; --kimya:#7a55c7; --biyoloji:#1b8a52;
-  --fizik-soft:#e4edf8; --kimya-soft:#ede7f8; --biyoloji-soft:#e3f2e9;
+  --fizik:#2c72c9; --kimya:#7a55c7; --biyoloji:#1b8a52; --yapay-zeka:#c2410c;
+  --fizik-soft:#e4edf8; --kimya-soft:#ede7f8; --biyoloji-soft:#e3f2e9; --yapay-zeka-soft:#fbe9df;
   --c1:#2c72c9; --c2:#e2553f; --c3:#1b8a52; --c4:#e09a12; --c5:#7a55c7;
   --good:#1b8a52; --bad:#d03a2f; --good-soft:#e5f3ea; --bad-soft:#fbe9e6;
   --acc:var(--ink); --acc-soft:var(--panel);
@@ -71,8 +71,8 @@
   --mark:#ff4f7b; --btn:#f5c518; --on-btn:#10182a;
   --glow-soft:#3d3413; --glow-ink:#ffdc6b;
   /* Ders ve görsel renkleri: koyu zeminde seçilecek kadar açık, üstündeki beyaz yazı okunacak kadar koyu. */
-  --fizik:#3f8fdc; --kimya:#9670e6; --biyoloji:#27a866;
-  --fizik-soft:#18294a; --kimya-soft:#2a2552; --biyoloji-soft:#143328;
+  --fizik:#3f8fdc; --kimya:#9670e6; --biyoloji:#27a866; --yapay-zeka:#ef7a3c;
+  --fizik-soft:#18294a; --kimya-soft:#2a2552; --biyoloji-soft:#143328; --yapay-zeka-soft:#3a2216;
   --c1:#3f8fdc; --c2:#e85f4a; --c3:#27a866; --c4:#e0a020; --c5:#9670e6;
   --good:#27a866; --bad:#e85f4a; --good-soft:#143328; --bad-soft:#3d1f24;
 }
@@ -83,6 +83,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:1
 [data-ders="fizik"]{--acc:var(--fizik);--acc-soft:var(--fizik-soft)}
 [data-ders="kimya"]{--acc:var(--kimya);--acc-soft:var(--kimya-soft)}
 [data-ders="biyoloji"]{--acc:var(--biyoloji);--acc-soft:var(--biyoloji-soft)}
+[data-ders="yapay-zeka"]{--acc:var(--yapay-zeka);--acc-soft:var(--yapay-zeka-soft)}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 :is(button,a):focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:12px}
 h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.2;font-weight:800;letter-spacing:-.015em}

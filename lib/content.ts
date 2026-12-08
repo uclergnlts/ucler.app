@@ -2,9 +2,11 @@
 import fizik from "@/content/fizik.json";
 import kimya from "@/content/kimya.json";
 import biyoloji from "@/content/biyoloji.json";
+import yapayZeka from "@/content/yapay-zeka.json";
 import fizikEn from "@/content/en/fizik.json";
 import kimyaEn from "@/content/en/kimya.json";
 import biyolojiEn from "@/content/en/biyoloji.json";
+import yapayZekaEn from "@/content/en/yapay-zeka.json";
 import { DIL } from "./dil";
 import { DERS_IDS, DERSLER, type DersId, type Entry, type Question, type Topic } from "./dersler";
 import { adimliDers } from "./adimli";
@@ -13,10 +15,10 @@ import { soruIzi } from "./iz";
 
 export * from "./dersler";
 // JSON'dan gelen "tur" alanı string olarak çıkarılır; biçimi tools/check.py doğrular.
-const TR = { fizik, kimya, biyoloji } as unknown as Record<DersId, Record<string, Topic>>;
+const TR = { fizik, kimya, biyoloji, "yapay-zeka": yapayZeka } as unknown as Record<DersId, Record<string, Topic>>;
 // İngilizce kopyada çevrilmiş konular content/en/<ders>.json'dan gelir (tools/ceviri.py birlestir üretir);
 // henüz çevrilmemiş konu Türkçe kalır.
-const EN = { fizik: fizikEn, kimya: kimyaEn, biyoloji: biyolojiEn } as unknown as Record<DersId, Record<string, Topic>>;
+const EN = { fizik: fizikEn, kimya: kimyaEn, biyoloji: biyolojiEn, "yapay-zeka": yapayZekaEn } as unknown as Record<DersId, Record<string, Topic>>;
 const DATA = DIL === "en"
   ? (Object.fromEntries(DERS_IDS.map((d) => [d, { ...TR[d], ...EN[d] }])) as Record<DersId, Record<string, Topic>>)
   : TR;

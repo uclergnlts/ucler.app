@@ -35,11 +35,12 @@ const METIN = {
       ["Draw it, don't recite it", "Each idea gets its own drawing. If we can't draw it clearly, we haven't explained it yet."],
       ["Let you try", "You move the slider, sort the cards, make the prediction. Then you find out if you were right."],
     ],
-    k5: "What we teach", h5: "Three sciences, from the ground up.", konu: "topics", sirada: "Mathematics is next",
+    k5: "What we teach", h5: "Three sciences and AI, from the ground up.", konu: "topics", sirada: "Mathematics is next",
     ders: {
       fizik: ["Physics", "Motion, forces, energy, electricity, waves, light, modern physics"],
       kimya: ["Chemistry", "Atoms, bonds, reactions, gases, equilibrium, acids, organic chemistry"],
       biyoloji: ["Biology", "Cells, genetics, energy in life, the human body, ecology, evolution"],
+      "yapay-zeka": ["Artificial Intelligence", "How chatbots work, what they get wrong, and how to use them well"],
     },
     sona: "Stay ", sonb: "curious",
     gizlilik: "Privacy", kosul: "Terms", surum: "Release notes", sil: "Delete account",
@@ -68,18 +69,19 @@ const METIN = {
       ["Anlatmayız, çizeriz", "Her fikrin kendi çizimi olur. Bir şeyi açıkça çizemiyorsak onu henüz anlatamamışız demektir."],
       ["Denemeyi sana bırakırız", "Sürgüyü sen oynatır, kartları sen sıralar, tahmini sen yaparsın. Haklı olup olmadığını sonra görürsün."],
     ],
-    k5: "Ne anlatıyoruz", h5: "Üç bilim dalı, en temelden.", konu: "konu", sirada: "Sırada matematik var",
+    k5: "Ne anlatıyoruz", h5: "Üç bilim dalı ve yapay zeka, en temelden.", konu: "konu", sirada: "Sırada matematik var",
     ders: {
       fizik: ["Fizik", "Hareket, kuvvet, enerji, elektrik, dalgalar, ışık ve modern fizik"],
       kimya: ["Kimya", "Atom, bağlar, tepkimeler, gazlar, denge, asitler ve organik kimya"],
       biyoloji: ["Biyoloji", "Hücre, kalıtım, canlılarda enerji, insan vücudu, ekoloji ve evrim"],
+      "yapay-zeka": ["Yapay Zeka", "Sohbet botları nasıl çalışır, nerede yanılır ve nasıl iyi kullanılır"],
     },
     sona: "Hep ", sonb: "merak et",
     gizlilik: "Gizlilik", kosul: "Koşullar", surum: "Sürüm notları", sil: "Hesabı sil",
   },
 } as const;
 
-const DERS_IDS = ["fizik", "kimya", "biyoloji"] as const;
+const DERS_IDS = ["fizik", "kimya", "biyoloji", "yapay-zeka"] as const;
 /** Tanıtım sayfasında galeriye kapı olan dört çizim (video/çizim). */
 const VITRIN = ["yt05/f05", "yt04/g10", "yt05/f12", "yt04/g02"] as const;
 
@@ -248,7 +250,7 @@ export default function Tanitim({ sayi, dil = "en" }: { sayi: Record<string, num
           <p className={mono}>{m.k5}</p>
           <h2 className="font-display text-[32px] leading-tight font-extrabold sm:text-[40px]">{m.h5}</h2>
         </div>
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {DERS_IDS.map((d) => (
             <article key={d} className="relative grid min-h-[230px] content-end gap-1.5 overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--surface)] p-5">
               <span aria-hidden className="absolute top-3 right-2 bottom-[40%] w-[46%] bg-[var(--ink)] opacity-90" style={maske(d)} />

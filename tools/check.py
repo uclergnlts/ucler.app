@@ -170,7 +170,8 @@ for ders, topics in d.items():
     for k in dersler[ders]["konular"]:
         if not k.get("ad"): err(ders, "dersler.json içinde adı olmayan konu", k)
         # sınav etiketi (Keşfet araması ve konu haritası): TYT, AYT ya da ikisi
-        if k.get("sinav") not in ("TYT", "AYT", "TYT-AYT"): err(ders, k.get("id") or k.get("ad"), "sinav alanı TYT, AYT ya da TYT-AYT olmalı:", k.get("sinav"))
+        # Yapay Zeka gibi yeni dersler Türkiye sınavına bağlı değil: etiket yalnızca fen derslerinde zorunlu.
+        if ders in ("fizik", "kimya", "biyoloji") and k.get("sinav") not in ("TYT", "AYT", "TYT-AYT"): err(ders, k.get("id") or k.get("ad"), "sinav alanı TYT, AYT ya da TYT-AYT olmalı:", k.get("sinav"))
     # üniteler: "unite" alanı yeni ünitenin ilk konusunda durur; konular sırayla açılır, ünite testiyle atlanır (lib/kilit.ts)
     kl = dersler[ders]["konular"]
     if kl and not kl[0].get("unite"): err(ders, "ilk konuda unite alanı olmalı")
