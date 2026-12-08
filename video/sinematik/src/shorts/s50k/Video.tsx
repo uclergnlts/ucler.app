@@ -416,7 +416,7 @@ const Sahne: React.FC<{ t: number }> = ({ t }) => {
             <Cizgi {...p} />
           </g>
         )}
-        {ao.arka > 0.001 && <CizgiArka x={p.x} y={p.y} s={S} sx={ao.arka} el={[hx, hy]} kalca={pp.kalca} sal={pp.sal} />}
+        {ao.arka > 0.001 && <CizgiArka x={p.x} y={p.y} s={S} sx={ao.arka} el={[hx, hy]} kalca={pp.kalca} sal={pp.sal} don={ao.don} t={tt} vurus={[[6.63, 0.1], [14.83, 0.1], [-1.22, 0.1]]} />}
         {/* bitkiye sıçrayan kahve */}
         {tt > SICRA_A && tt < SICRA_B && (() => {
           const q = pozY(SICRA_A);
