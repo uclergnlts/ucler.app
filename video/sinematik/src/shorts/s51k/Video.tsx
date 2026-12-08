@@ -73,7 +73,7 @@ const poz = (t0: number): Poz => {
 const pozY = yumusat(poz, SURE);
 /** Kafa silkeleme (yumuşatmadan sonra eklenir, hızlı salınım). */
 const silke = (t: number) => (t > 19.15 && t < 19.55 ? 14 * Math.sin((t - 19.15) * 2 * Math.PI * 6) * (1 - lin(t, 19.15, 19.55)) : 0);
-const ARKA_S51: [number, number, boolean][] = [[7.15, 8.65, false]];
+const ARKA_S51: [number, number, boolean][] = [[-1.4, 0.98, true], [7.15, 8.65, false]];
 const KOVA_DAMLA: { a: number; v: number; d: number }[] = Array.from({ length: 9 }, (_, i) => ({ a: -1.25 + rnd(i + 30) * 0.35, v: 0.9 + rnd(i + 40) * 0.2, d: rnd(i + 50) * 0.06 }));
 
 /* ---------------- balon durumu ---------------- */
@@ -272,7 +272,8 @@ const Sahne: React.FC<{ t: number }> = ({ t }) => {
   const ao = arkaOlcek(tt, ARKA_S51);
   // popo: göründüğünde zıplar, musluk açılınca (7.3) bir daha titrer
   const pp0 = popo(tt, ao.a0, false);
-  const pp1 = tt > 7.3 ? 0.06 * Math.exp(-(tt - 7.3) * 5) * Math.sin((tt - 7.3) * 30) : 0;
+  const ppPat = tt > 0.9 && tt < 1.6 ? 0.16 * Math.exp(-(tt - 0.9) * 6) * Math.sin((tt - 0.9) * 34) : 0;
+  const pp1 = ppPat + (tt > 7.3 ? 0.06 * Math.exp(-(tt - 7.3) * 5) * Math.sin((tt - 7.3) * 30) : 0);
   const yakinlik = lin(k.z, 2.2, 6);
   const xr = lin(k.z, 3.5, 6.5);
   const [ezx, ezy] = ezilme(tt, [[0.95, 1], [11.0, 0.6], [17.4, 0.5]]);
@@ -300,7 +301,7 @@ const Sahne: React.FC<{ t: number }> = ({ t }) => {
             <Cizgi {...p} />
           </g>
         )}
-        {ao.arka > 0.001 && <CizgiArka x={p.x} y={p.y} s={S} sx={-ao.arka} el={elKonum(p)} kalca={pp0.kalca + pp1} sal={0} />}
+        {ao.arka > 0.001 && <CizgiArka x={p.x} y={p.y} s={S} sx={-ao.arka} el={elKonum(p)} kalca={pp0.kalca + pp1} sal={pp0.sal} />}
         {/* patlamadan sonra kafadan tüten duman */}
         {tt > 1.0 && tt < 2.6 &&
           [0, 1, 2].map((i) => {
