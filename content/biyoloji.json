@@ -1452,21 +1452,21 @@
         }
       },
       {
-        "h": "Osmotik basınç ve emme kuvveti",
-        "p": "Bir çözeltinin osmozla su çekme gücüne <b>osmotik basınç</b> denir ve derişim arttıkça artar. Bitki hücresinde <b>emme kuvveti</b>, osmotik basınçtan turgor basıncı çıkarılarak bulunur.",
-        "svg": "<svg viewBox='0 0 320 200'><g font-size='11' fill='var(--ink)'><line x1='12' y1='14' x2='26' y2='14' stroke='var(--c1)' stroke-width='3'/><text x='30' y='18'>osmotik basınç</text><line x1='118' y1='14' x2='132' y2='14' stroke='var(--c3)' stroke-width='3'/><text x='136' y='18'>turgor basıncı</text><line x1='224' y1='14' x2='238' y2='14' stroke='var(--c2)' stroke-width='3'/><text x='242' y='18'>emme kuvveti</text></g><g stroke='var(--ink)'><line x1='40' y1='32' x2='40' y2='160'/><line x1='40' y1='160' x2='300' y2='160'/></g><line x1='280' y1='80' x2='280' y2='160' stroke='var(--muted)' stroke-dasharray='3 3'/><line x1='40' y1='50' x2='280' y2='80' stroke='var(--c1)' stroke-width='2.5'/><line x1='40' y1='160' x2='280' y2='80' stroke='var(--c3)' stroke-width='2.5'/><line x1='40' y1='50' x2='280' y2='160' stroke='var(--c2)' stroke-width='2.5'/><g font-size='11' fill='var(--muted)' text-anchor='middle'><text x='40' y='176'>plazmoliz</text><text x='280' y='176'>tam turgor</text></g><text x='160' y='194' font-size='11' fill='var(--ink)' text-anchor='middle'>hücre su aldıkça →</text></svg>",
-        "key": "Hücre su aldıkça turgor artar ve emme kuvveti azalır. Tam turgor durumunda emme kuvveti sıfırdır.",
+        "h": "Su potansiyeli",
+        "p": "Suyun bir yerden ayrılma eğilimine <b>su potansiyeli</b> (Ψ) denir. Çözünen madde Ψ'yi düşürür, turgor basıncı yükseltir: Ψ = Ψs + Ψp. Su her zaman Ψ'si yüksek yerden düşük yere akar.",
+        "svg": "<svg viewBox='0 0 320 210'><g font-size='11' fill='var(--ink)'><line x1='12' y1='14' x2='26' y2='14' stroke='var(--c1)' stroke-width='3'/><text x='30' y='18'>Ψs çözünen</text><line x1='118' y1='14' x2='132' y2='14' stroke='var(--c3)' stroke-width='3'/><text x='136' y='18'>Ψp basınç</text><line x1='224' y1='14' x2='238' y2='14' stroke='var(--c2)' stroke-width='3'/><text x='242' y='18'>Ψ toplam</text></g><g stroke='var(--ink)'><line x1='40' y1='32' x2='40' y2='172'/><line x1='40' y1='95' x2='300' y2='95' stroke-dasharray='2 3'/></g><text x='32' y='99' font-size='11' fill='var(--muted)' text-anchor='end'>0</text><line x1='280' y1='40' x2='280' y2='172' stroke='var(--muted)' stroke-dasharray='3 3'/><line x1='40' y1='95' x2='280' y2='40' stroke='var(--c3)' stroke-width='2.5'/><line x1='40' y1='165' x2='280' y2='150' stroke='var(--c1)' stroke-width='2.5'/><line x1='40' y1='165' x2='280' y2='95' stroke='var(--c2)' stroke-width='2.5'/><g font-size='11' fill='var(--muted)' text-anchor='middle'><text x='52' y='186'>plazmoliz</text><text x='280' y='186'>tam turgor</text></g><text x='160' y='204' font-size='11' fill='var(--ink)' text-anchor='middle'>hücre su aldıkça →</text></svg>",
+        "key": "Hücre su aldıkça Ψp artar ve Ψ sıfıra yaklaşır. Tam turgorda Ψ = 0 olur ve dışarıdaki saf suyla denge kurulur.",
         "once": {
-          "soru": "Hangi bitki hücresi suyu daha güçlü çeker?",
+          "soru": "Hangi bitki hücresinin su potansiyeli daha düşüktür?",
           "secenekler": [
             {
               "yazi": "Plazmoliz olmuş hücre",
               "dogru": true,
-              "neden": "Bu hücrenin içi derişiktir ve duvar ona hiç bastırmaz. Bu yüzden su alma isteği en yüksektir."
+              "neden": "İçi derişiktir ve duvar ona hiç bastırmaz. Ψ en düşük değerdedir, bu yüzden suyu en güçlü bu hücre çeker."
             },
             {
               "yazi": "Tam turgordaki hücre",
-              "neden": "Bu hücre suyla dolmuştur ve duvar ona geri bastırır. Daha fazla su alamaz."
+              "neden": "Bu hücre suyla dolmuştur ve duvar ona geri bastırır. Ψ sıfıra ulaşmıştır, daha fazla su alamaz."
             },
             {
               "yazi": "İkisi aynı",
@@ -1549,10 +1549,10 @@
       },
       {
         "tur": "sayi",
-        "q": "Bir bitki hücresinin osmotik basıncı 12 atm, turgor basıncı 5 atm. Emme kuvveti kaç atm'dir?",
-        "cevap": 7,
-        "birim": "atm",
-        "e": "Emme kuvveti, osmotik basınçtan turgor basıncı çıkarılarak bulunur: 12 − 5 = 7 atm. Hücre su aldıkça turgor artar, emme kuvveti azalır."
+        "q": "Bir bitki hücresinde çözünen potansiyeli Ψs = −0,7 MPa. Hücrenin saf suyla dengeye gelmesi (Ψ = 0) için turgor basıncı Ψp kaç MPa olmalıdır?",
+        "cevap": 0.7,
+        "birim": "MPa",
+        "e": "Ψ = Ψs + Ψp olduğundan 0 = −0,7 + Ψp, yani Ψp = 0,7 MPa. Saf suyun Ψ'si sıfırdır; hücre su aldıkça duvar geri bastırır ve Ψp yükselir."
       },
       {
         "tur": "sirala",
