@@ -51,9 +51,9 @@ type State = { a: number; ara: boolean; i: number; en: number; q: number; cevap:
 const START: State = { a: -1, ara: false, i: 0, en: 0, q: -1, cevap: null, sonuc: null, right: 0, odul: 0, cevaplar: [] };
 
 export default function Lesson({
-  ders, id, t, next, adimli, on = [], list, sss,
+  ders, id, t, next, adimli, on = [], list, sss, mufredat,
 }: { ders: DersId; id: string; t: Topic; next?: { id: string; title: string }; adimli?: AdimliDers; on?: { id: string; title: string }[]; list: Entry[];
-  sss?: { s: string; c: string }[] }) {
+  sss?: { s: string; c: string }[]; mufredat?: string[] }) {
   const [s, setS] = useState<State>(START);
   // Adımların hepsi bir karta yerleştirilmişse anlatımın içine girer (şu an 85 konunun hepsinde böyle).
   const birlesik = !!adimli?.adimlar.length && adimli.adimlar.every((a) => a.kart);
@@ -229,6 +229,10 @@ export default function Lesson({
           <h1 className="text-[26px]">{t.title}</h1>
           <Html as="p" className="text-[15px] text-muted-foreground" html={t.summary} />
           <span className="text-[14px] font-semibold text-muted-foreground">{nAsama} {cev("aşama + mini test · yaklaşık")} {sureDk(nKart, adimli?.adimlar.length ?? 0, nQuiz)} {cev("dk")}</span>
+          {mufredat && mufredat.length > 0 && (
+            // Yalnız İngilizce: konunun AP ve IB programlarındaki karşılığı (content/en/mufredat.json).
+            <span className="text-[13px] text-muted-foreground">Covers {mufredat.join(" · ")}</span>
+          )}
         </section>
         {t.olay && (
           <aside className="grid gap-1.5 border-l-2 border-mark py-0.5 pl-3.5">
