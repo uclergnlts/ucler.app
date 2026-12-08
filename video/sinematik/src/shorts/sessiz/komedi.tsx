@@ -61,14 +61,14 @@ export const CizgiArka: React.FC<{ x: number; y: number; s: number; sx: number; 
 
 /** Arka görünüm pencereleri (tt): [a, b, salla]. a-0.1..a yan görünüm daralır, a..a+0.1 arka açılır; b'de tersi. */
 export const ARKA_S50: [number, number, boolean][] = [[6.55, 7.7, false], [14.75, 15.85, true], [-1.3, -0.25, false]];
-export const arkaOlcek = (tt: number, ARKA: [number, number, boolean][]) => {
+export const arkaOlcek = (tt: number, ARKA: [number, number, boolean, number?][]) => {
   let yan = 1;
   let arka = 0;
   let a0 = 0;
   let sal = false;
-  for (const [a, b, s] of ARKA) {
-    yan *= 1 - lin(tt, a - 0.1, a) * (1 - lin(tt, b, b + 0.1));
-    const k = lin(tt, a, a + 0.1) * (1 - lin(tt, b - 0.1, b));
+  for (const [a, b, s, g = 0.1] of ARKA) {
+    yan *= 1 - lin(tt, a - g, a) * (1 - lin(tt, b, b + g));
+    const k = lin(tt, a, a + g) * (1 - lin(tt, b - g, b));
     if (k > 0) [arka, a0, sal] = [k, a, s];
   }
   return { yan, arka, a0, sal };
