@@ -4,13 +4,20 @@
 import { cev } from "@/lib/dil";
 import { useSyncExternalStore } from "react";
 import { bugunku, gun, KEYS, read, subscribe, write, type Tekrar } from "./store";
+import { yeniRozetler } from "./rozet";
 
 /** Bir günde yapılanlar. p: o gün kazanılan puan. */
 export type Sayac = "kart" | "adim" | "soru" | "dogru" | "asama" | "konu" | "tekrar" | "oyun" | "video";
 export type Gun = Partial<Record<Sayac, number>> & { p?: number; giris?: 1 };
 /** seri/seriSon: güncel serinin uzunluğu ve son aktif günü. Gün sayaçları 120 günden sonra silindiği için
  * seri onlardan değil bu iki alandan okunur; böylece 120 günden uzun seri de kesilmez. */
-export type Puan = { toplam?: number; enUzun?: number; gunler?: Record<string, Gun>; seri?: number; seriSon?: string };
+export type Puan = {
+  toplam?: number; enUzun?: number; gunler?: Record<string, Gun>; seri?: number; seriSon?: string;
+  /** Seri dondurmanın kurtardığı (boş geçen ama seriyi bozmayan) günler. Haftada bir tane hak var. */
+  buz?: string[];
+  /** Kazanılan rozetler: rozet kimliği -> kazanıldığı gün (lib/rozet.ts). */
+  rozet?: Record<string, string>;
+};
 
 export type GorevId = "asama" | "kart" | "adim" | "dogru" | "konu" | "tekrar" | "oyun" | "video";
 export type Gorev = { id: GorevId; hedef: number };
@@ -54,9 +61,23 @@ function seriAlani(p: Puan): Pick<Puan, "seri" | "seriSon"> {
   return dun ? { seri: dun, seriSon: gun(-1) } : {};
 }
 
-/** Güncel seri. Bugün henüz bir şey yapılmadıysa seri dünden sayılır; dün de boşsa seri bitmiştir. */
+/** Bir günün haftası: o haftanın pazartesisi (YYYY-AA-GG). */
+export function haftaBasi(g: string) {
+  const d = new Date(Date.parse(g + "T12:00:00"));
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+/** Seri dondurma: g gününün haftasında hak kullanılmadıysa true. Haftada bir boş gün seriyi bozmaz. */
+export const buzHakki = (p: Puan, g = gun(-1)) => !(p.buz ?? []).some((b) => haftaBasi(b) === haftaBasi(g));
+
+/** Seri dün boş geçti ama dondurma onu koruyor: bugün bir şey yapılırsa seri sürer. */
+export const buzBekliyor = (p: Puan) => !!p.seriSon && p.seriSon === gun(-2) && (p.seri ?? 0) > 0 && buzHakki(p);
+
+/** Güncel seri. Bugün henüz bir şey yapılmadıysa seri dünden sayılır; dün de boşsa seri bitmiştir
+ *  (dondurma hakkı varsa dünkü boşluk affedilir, seri önceki günden sayılır). */
 export function seri(p: Puan) {
-  if (p.seriSon) return p.seriSon >= gun(-1) ? p.seri ?? 0 : 0;
+  if (p.seriSon) return p.seriSon >= gun(-1) || buzBekliyor(p) ? p.seri ?? 0 : 0;
   // seriSon alanından önceki kayıtlar: seriyi gün sayaçlarından hesapla.
   const gunler = p.gunler ?? {};
   return sayactanSeri(gunler, aktif(gunler[gun()]) ? 0 : -1);
@@ -126,15 +147,23 @@ export function kaydet(tur: Sayac | "giris", n = 1, puan = 0) {
   gunler[g] = bu;
   // 120 günden eski günler silinir; seri için yeterli, depolamayı şişirmez.
   for (const k of Object.keys(gunler)) if (k < gun(-120)) delete gunler[k];
-  const yeni: Puan = { toplam: (p.toplam ?? 0) + kazanc, gunler, ...seriAlani(p) };
+  const yeni: Puan = { ...p, toplam: (p.toplam ?? 0) + kazanc, gunler, ...seriAlani(p) };
+  let buzKullanildi = false;
   if (aktif(bu) && yeni.seriSon !== g) {
-    // Günün ilk etkinliği: seri dünden devam ediyorsa bir artar, yoksa 1'den başlar.
-    yeni.seri = (yeni.seriSon === gun(-1) ? yeni.seri ?? 0 : 0) + 1;
+    // Günün ilk etkinliği: seri dünden devam ediyorsa bir artar, yoksa 1'den başlar. Dün boş geçtiyse ve bu hafta
+    // dondurma kullanılmadıysa dondurma o günü kurtarır, seri yine bir artar.
+    buzKullanildi = buzBekliyor(yeni);
+    yeni.seri = (yeni.seriSon === gun(-1) || buzKullanildi ? yeni.seri ?? 0 : 0) + 1;
     yeni.seriSon = g;
+    if (buzKullanildi) yeni.buz = [...(yeni.buz ?? []), gun(-1)].slice(-8);
   }
   yeni.enUzun = Math.max(p.enUzun ?? 0, seri(yeni));
+  const rozetler = yeniRozetler(yeni);
+  if (rozetler.length) yeni.rozet = { ...(yeni.rozet ?? {}), ...Object.fromEntries(rozetler.map((r) => [r.id, g])) };
   write(KEYS.puan, yeni);
 
+  if (buzKullanildi) odulGoster(0, cev("Seri dondurma dünü kurtardı, serin sürüyor"));
+  rozetler.forEach((r) => odulGoster(0, cev("Yeni rozet: {0}", r.ad())));
   if (tur === "giris") odulGoster(puan, cev("Günlük giriş"));
   yeniTamam.forEach((gv) => odulGoster(PUAN.gorev, cev("Görev tamam: {0}", gorevAdi(gv))));
   if (hepsi) odulGoster(PUAN.hepsi, cev("Bugünün görevlerinin hepsi tamam"));

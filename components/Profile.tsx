@@ -4,6 +4,7 @@
 import { cev } from "@/lib/dil";
 import type { DersId, Entry } from "@/lib/dersler";
 import { seri } from "@/lib/puan";
+import { ROZETLER, SEVIYE_ESIK, seviye } from "@/lib/rozet";
 import { useOyunAcik } from "@/lib/oyun";
 import { gunAdi, setAd, useAd, useStorageOk, useTekrar } from "@/lib/store";
 import { useOturum } from "@/lib/bulut";
@@ -73,7 +74,7 @@ export default function Profile({ all, basliklar }: { all: Record<DersId, Entry[
         ) : (
           <Card className="grid auto-cols-fr grid-flow-col gap-0 py-0 [&>div:not(:first-child)]:border-l [&>div]:border-border">
             {([
-              [puan.toplam ?? 0, "puan", "#e08a00"], [cev("{0} gün", seri(puan)), "seri", seri(puan) ? "var(--c2)" : undefined], [done.length, cev("konu bitti"), "var(--c3)"],
+              [puan.toplam ?? 0, cev("puan"), "#e08a00"], [cev("{0} gün", seri(puan)), cev("seri"), seri(puan) ? "var(--c2)" : undefined], [done.length, cev("konu bitti"), "var(--c3)"],
             ] as const).filter(([, l]) => oyun || l === cev("konu bitti")).map(([b, l, renk]) => (
               <div key={l} className="px-2 py-3.5 text-center">
                 <b className="block font-display text-2xl leading-tight font-extrabold" style={{ color: renk }}>{b}</b>
@@ -82,6 +83,7 @@ export default function Profile({ all, basliklar }: { all: Record<DersId, Entry[
             ))}
           </Card>
         )}
+        {oyun && !yeni && <SeviyeRozet toplam={puan.toplam ?? 0} kazanilan={puan.rozet ?? {}} />}
         <Liste>
           {ABONELIK && (
             <Satir href="/plus/" renk="var(--c1)" icon={<Yildiz />} title={cev("ucler Plus")} sub={plus ? cev("Aboneliğin açık, bütün konular senin") : cev("Bütün konuları aç")} tag={<Ok />} />
@@ -113,5 +115,55 @@ export default function Profile({ all, basliklar }: { all: Record<DersId, Entry[
         </Liste>
       </Govde>
     </div>
+  );
+}
+
+/** Seviye çubuğu ve on rozet. Kazanılmamış rozet soluk görünür; dokununca ne istediği yazar. */
+function SeviyeRozet({ toplam, kazanilan }: { toplam: number; kazanilan: Record<string, string> }) {
+  const s = seviye(toplam);
+  const [acik, setAcik] = useState<string | null>(null);
+  const secili = ROZETLER.find((r) => r.id === acik);
+  const sayi = ROZETLER.filter((r) => kazanilan[r.id]).length;
+  return (
+    <section className="grid gap-3 rounded-2xl border border-border bg-card p-4">
+      <div className="grid gap-1.5">
+        <div className="flex items-baseline justify-between">
+          <b className="font-display text-[17px] font-extrabold">{cev("Seviye {0}", s.n)}</b>
+          <span className="text-[13px] font-semibold text-muted-foreground tabular-nums">
+            {s.kalan ? cev("Seviye {0} için {1} puan", s.n + 1, s.kalan) : cev("En yüksek seviye")}
+          </span>
+        </div>
+        <div className="h-2.5 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-valuemin={SEVIYE_ESIK[s.n - 1]} aria-valuenow={toplam} aria-label={cev("Seviye {0}", s.n)}>
+          <div className="h-full rounded-full bg-[#e08a00] transition-[width]" style={{ width: `${Math.round(s.oran * 100)}%` }} />
+        </div>
+      </div>
+      <div className="flex items-baseline justify-between">
+        <b className="text-[15px] font-bold">{cev("Rozetler")}</b>
+        <span className="text-[13px] font-semibold text-muted-foreground tabular-nums">{sayi}/{ROZETLER.length}</span>
+      </div>
+      <ul className="grid grid-cols-5 gap-2">
+        {ROZETLER.map((r) => {
+          const var_ = !!kazanilan[r.id], I = Icon[r.ikon];
+          return (
+            <li key={r.id}>
+              <button
+                type="button"
+                onClick={() => setAcik(acik === r.id ? null : r.id)}
+                aria-label={`${r.ad()}: ${var_ ? cev("kazanıldı") : r.aciklama()}`}
+                aria-pressed={acik === r.id}
+                className={`grid aspect-square w-full place-items-center rounded-2xl border-2 transition-colors [&_svg]:size-6 ${var_ ? "border-[#e08a00] bg-[color-mix(in_srgb,#e08a00_14%,var(--surface))] text-[#c06a00]" : "border-dashed border-border bg-secondary text-muted-foreground opacity-60"} ${acik === r.id ? "ring-2 ring-foreground/30" : ""}`}
+              >
+                <I />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {secili && (
+        <p className="text-[14px] text-muted-foreground">
+          <b className="text-foreground">{secili.ad()}</b> · {kazanilan[secili.id] ? cev("Kazandın") : secili.aciklama()}
+        </p>
+      )}
+    </section>
   );
 }

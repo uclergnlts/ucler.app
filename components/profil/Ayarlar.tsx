@@ -7,6 +7,7 @@ import { girisYap } from "@/lib/puan";
 import { resetAll, setAd } from "@/lib/store";
 import { animSes, animSesAyarla, ses, sesAyarla, useAnimSesAcik, useSesAcik } from "@/lib/ses";
 import { oyunAyarla, useOyunAcik } from "@/lib/oyun";
+import { bildirimVar, hatirlatAyarla, useHatirlat, VARSAYILAN_SAAT } from "@/lib/hatirlatici";
 import { temaAyarla, useTema, type Tema } from "@/lib/tema";
 import { ABONELIK } from "@/lib/abonelik";
 import { bildirimGonder } from "@/lib/bildirim";
@@ -79,6 +80,7 @@ export default function Ayarlar() {
         <div className="grid gap-2">
           <SesAnahtari />
           <OyunAnahtari />
+          <HatirlatAnahtari />
         </div>
       </Bolum>
       <Bolum title="ucler">
@@ -263,6 +265,32 @@ function SesAnahtari() {
 function OyunAnahtari() {
   const acik = useOyunAcik();
   return <Anahtar acik={acik} ayarla={oyunAyarla} baslik={cev("Puan, seri ve kutlamalar")} metin={cev("Kapatırsan puan, seri, lig ve konfeti görünmez")} />;
+}
+
+/** Günlük telefon bildirimi ve saati; yalnızca uygulamada görünür (sitede bildirim yok). */
+function HatirlatAnahtari() {
+  const h = useHatirlat();
+  const [red, setRed] = useState(false);
+  const [yerel, setYerel] = useState(false);
+  useEffect(() => setYerel(bildirimVar()), []);
+  if (!yerel) return null;
+  const saat = h.saat ?? VARSAYILAN_SAAT;
+  return (
+    <>
+      <Anahtar acik={!!h.acik} baslik={cev("Günlük hatırlatma")}
+        metin={red ? cev("Bildirim izni kapalı. Telefonun ayarlarından ucler için bildirimleri açabilirsin.") : cev("Her gün seçtiğin saatte kısa bir bildirim; o gün çalıştıysan gelmez")}
+        ayarla={async (v) => setRed(!(await hatirlatAyarla(v)))} />
+      {h.acik && (
+        <label className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3">
+          <b className="font-semibold">{cev("Hatırlatma saati")}</b>
+          <select className="rounded-lg border border-border bg-secondary px-2 py-1 font-semibold tabular-nums" value={saat}
+            onChange={(e) => hatirlatAyarla(true, +e.target.value)}>
+            {Array.from({ length: 16 }, (_, i) => i + 7).map((s) => <option key={s} value={s}>{String(s).padStart(2, "0")}:00</option>)}
+          </select>
+        </label>
+      )}
+    </>
+  );
 }
 
 /** Uygulama dili: Türkçe ya da İngilizce (lib/dil.ts). */

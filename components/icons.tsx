@@ -93,6 +93,9 @@ export const Icon = {
   kitap: () => (
     <svg {...base} strokeLinecap="round" strokeLinejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z" /><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" /></svg>
   ),
+  buz: () => (
+    <svg {...base} strokeLinecap="round" strokeLinejoin="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7" /><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5M3.6 10.4L6.8 9.5 5.9 6.3M18.1 17.7l-.9-3.2 3.2-.9M3.6 13.6l3.2.9-.9 3.2M18.1 6.3l-.9 3.2 3.2.9" /></svg>
+  ),
   seri: () => (
     <svg {...base} strokeLinecap="round" strokeLinejoin="round"><path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.5-5.4 3.6-8.3.9 1.5 1.3 2.8 1.3 4.2 1.6-1.2 2.6-3.6 2.4-6.7 3.6 2.4 5.7 6.4 5.7 10.6 0 3.7-2.6 6.4-6.5 6.4z" /></svg>
   ),

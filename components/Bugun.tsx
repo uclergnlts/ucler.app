@@ -5,7 +5,7 @@
 import { cev } from "@/lib/dil";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { aktif, gorevAdi, PUAN, seri, useGorev, usePuan, type GorevId } from "@/lib/puan";
+import { aktif, buzBekliyor, buzHakki, gorevAdi, PUAN, seri, useGorev, usePuan, type GorevId } from "@/lib/puan";
 import { gun } from "@/lib/store";
 import { useOyunAcik } from "@/lib/oyun";
 import { cn } from "@/lib/utils";
@@ -37,12 +37,14 @@ export default function Bugun({ konuHref }: { konuHref: string }) {
   const n = seri(p), bugunAktif = aktif(bugun), tehlikede = n > 0 && !bugunAktif;
   const gorevler = gk.g === gun() ? gk.l ?? [] : [];
   const biten = gorevler.filter((g) => gk.tamam?.includes(g.id)).length;
-  const Seri = Icon.seri, Check = Icon.check, Yildiz = Icon.yildiz, Kupa = Icon.kupa;
+  const Seri = Icon.seri, Buz = Icon.buz, Check = Icon.check, Yildiz = Icon.yildiz, Kupa = Icon.kupa;
   const hafta = Array.from({ length: 7 }, (_, k) => {
     const g = gun(k - 6), d = new Date(Date.parse(g + "T12:00:00"));
-    return { g, ad: GUN_ADI[d.getDay()], on: aktif(gunler[g]), bugun: k === 6 };
+    return { g, ad: GUN_ADI[d.getDay()], on: aktif(gunler[g]), buz: (p.buz ?? []).includes(g), bugun: k === 6 };
   });
 
+  // Seri dondurma: haftada bir boş gün seriyi bozmaz. Bu haftanın hakkı duruyor mu (bugünün haftasına göre)?
+  const buzVar = buzHakki(p, gun()), buzSimdi = buzBekliyor(p);
   const tamamOran = gorevler.length ? biten / gorevler.length : 0;
   const rozet = "flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-2.5 font-display text-[15px] font-extrabold tabular-nums transition-colors active:bg-secondary";
 
@@ -91,17 +93,28 @@ export default function Bugun({ konuHref }: { konuHref: string }) {
               <span
                 className={cn(
                   "grid size-8 place-items-center rounded-full [&_svg]:size-4 [&_svg]:stroke-[3]",
-                  h.on ? "bg-[#f07800] text-white" : "bg-card",
+                  h.on ? "bg-[#f07800] text-white" : h.buz ? "bg-[#4aa8e0] text-white" : "bg-card",
                   h.bugun && !h.on && "border-2 border-dashed border-[#f0a060]",
                 )}
-                aria-label={`${h.ad}: ${h.on ? cev("çalıştın") : cev("çalışmadın")}`}
+                aria-label={`${h.ad}: ${h.on ? cev("çalıştın") : h.buz ? cev("seri dondurma") : cev("çalışmadın")}`}
               >
                 {h.on && <Check />}
+                {h.buz && !h.on && <Buz />}
               </span>
               <span className={cn("text-[11px] font-bold", h.bugun ? "text-foreground" : "text-muted-foreground")}>{h.ad}</span>
             </li>
           ))}
         </ol>
+        <p className="flex items-start gap-2 text-[13px] font-semibold text-muted-foreground">
+          <span aria-hidden className="mt-0.5 flex-none text-[#4aa8e0] [&_svg]:size-4"><Buz /></span>
+          <span>
+            {buzSimdi
+              ? cev("Dün boş geçti ama seri dondurma serini koruyor. Bugün bir şey öğrenirsen serin sürer.")
+              : buzVar
+                ? cev("Seri dondurma hazır: bu hafta bir gün boş geçse de serin bozulmaz.")
+                : cev("Bu haftanın seri dondurması kullanıldı. Pazartesi yenisi gelir.")}
+          </span>
+        </p>
       </div>
         </SheetContent>
       </Sheet>

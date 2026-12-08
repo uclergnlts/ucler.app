@@ -48,6 +48,12 @@ function puanBirlestir(a?: Puan, b?: Puan): Puan {
     enUzun: Math.max(a.enUzun ?? 0, b.enUzun ?? 0),
     gunler,
     ...(s.seriSon ? { seri: s.seri, seriSon: s.seriSon } : {}),
+    ...(a.buz || b.buz ? { buz: [...new Set([...(a.buz ?? []), ...(b.buz ?? [])])].sort().slice(-8) } : {}),
+    // Rozet: iki taraftakilerin birleşimi; aynı rozet iki tarafta varsa önce kazanıldığı gün kalır.
+    ...(a.rozet || b.rozet ? { rozet: Object.fromEntries(
+      [...new Set([...Object.keys(a.rozet ?? {}), ...Object.keys(b.rozet ?? {})])]
+        .map((k) => [k, [a.rozet?.[k], b.rozet?.[k]].filter(Boolean).sort()[0] as string]),
+    ) } : {}),
   };
 }
 

@@ -4,7 +4,9 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { girisYap, odulDinle, type Odul } from "@/lib/puan";
+import { girisYap, odulDinle, usePuan, type Odul } from "@/lib/puan";
+import { bildirimDinle, hatirlatPlanla, ilkIzin } from "@/lib/hatirlatici";
+import { doneKeys, useProg } from "@/lib/store";
 import { useOyunAcik } from "@/lib/oyun";
 import { animSes } from "@/lib/ses";
 
@@ -25,10 +27,18 @@ export default function Gunluk() {
     });
     girisYap();
     // Uygulama gece açık kalıp ertesi gün yeniden öne gelirse yeni günün girişi sayılsın.
-    const gorunce = () => { if (document.visibilityState === "visible") girisYap(); };
+    const gorunce = () => { if (document.visibilityState === "visible") { girisYap(); hatirlatPlanla(); } };
     document.addEventListener("visibilitychange", gorunce);
     return () => { kapat(); document.removeEventListener("visibilitychange", gorunce); };
   }, []);
+
+  // Telefon hatırlatması: günün ilk etkinliğinde ve uygulama açılınca önümüzdeki günler yeniden kurulur;
+  // ilk konu bitince bir kez bildirim izni istenir.
+  const seriSon = usePuan().seriSon, prog = useProg();
+  const bitenKonu = doneKeys(prog).filter((k) => /\//.test(prog[k])).length;
+  useEffect(() => { bildirimDinle(); }, []);
+  useEffect(() => { hatirlatPlanla(); }, [seriSon]);
+  useEffect(() => { ilkIzin(bitenKonu); }, [bitenKonu]);
 
   return (
     <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--nav)+env(safe-area-inset-bottom,0px)+12px)] z-30 flex flex-col items-center gap-1.5 px-4">

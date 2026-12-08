@@ -35,7 +35,7 @@ export default function Istatistikler({ all }: { all: Record<DersId, Entry[]> })
     <Kabuk title={cev("İstatistikler")} sag={<UstEylem href="/lig/" label={cev("Haftalık lig")} icon={<Icon.kupa />} />}>
       <Card className="grid grid-cols-3 gap-0 py-0 [&>div]:border-border [&>div:nth-child(-n+3)]:border-b [&>div:not(:nth-child(3n+1))]:border-l">
         {([
-          [puan.toplam ?? 0, "puan"], [cev("{0} gün", seri(puan)), "seri"], [cev("{0} gün", puan.enUzun ?? 0), cev("en uzun seri")],
+          [puan.toplam ?? 0, cev("puan")], [cev("{0} gün", seri(puan)), cev("seri")], [cev("{0} gün", puan.enUzun ?? 0), cev("en uzun seri")],
           [done.length, cev("konu bitti")], [total ? `%${Math.round((100 * right) / total)}` : "–", cev("doğru cevap")], [saved.length, cev("kaydedilen konu")],
         ] as const).map(([b, l]) => (
           <div key={l} className="px-2 py-3.5 text-center">
