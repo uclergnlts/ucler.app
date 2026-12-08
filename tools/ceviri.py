@@ -199,7 +199,10 @@ def main():
             # İngilizce kopyada Türkçe ya da Türkiye'ye özgü iz kalmasın: Türkçeye özgü harf (ş, ğ, ı, İ) ve TL.
             # Çevirisi yazılmamış isteğe bağlı metin de (birim gibi) Türkçesiyle görüneceği için sayılır.
             yerel = [y for y, m, z in src if TURKCE_IZ.search(str(cev.get(y, m)))]
-            for ad_, liste in (("EKSİK", eksik), ("BAYAT", bayat), ("BİÇİM", bicim), ("FAZLA", fazla), ("TÜRKÇE", yerel)):
+            # Kart metni İngilizcede de en çok 40 kelime (Özet kartı hariç); İngilizce Türkçeden ~%35 uzun çıkar.
+            uzun = [y for y in cev if re.fullmatch(r"cards\.(\d+)\.p", y) and t["cards"][int(y.split(".")[1])]["h"] != "Özet"
+                    and len(re.sub(r"<[^>]+>", "", cev[y]).split()) > 40]
+            for ad_, liste in (("EKSİK", eksik), ("BAYAT", bayat), ("BİÇİM", bicim), ("FAZLA", fazla), ("TÜRKÇE", yerel), ("UZUN", uzun)):
                 for y in liste:
                     print(f"{ad_} {ders}/{konu} {y}")
                     hata += 1
