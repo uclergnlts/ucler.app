@@ -8288,6 +8288,259 @@
       }
     ]
   },
+  "bagisiklik": {
+    "title": "Bağışıklık ve bulaşıcı hastalıklar",
+    "summary": "Vücudun mikroplarla nasıl savaştığını ve aşının bu savaşı nasıl kazandırdığını keşfet.",
+    "olay": {
+      "yer": "1796 · İngiltere",
+      "h": "Sütçü kızlar neden hastalanmıyordu?",
+      "p": "Doktor Edward Jenner, inek çiçeği geçiren sütçülerin ölümcül çiçek hastalığına yakalanmadığını fark etti. Bir çocuğa inek çiçeği aşıladı ve çocuk çiçeğe karşı korundu. Çiçek hastalığı 1980'de dünyadan silindi."
+    },
+    "cards": [
+      {
+        "h": "Hastalık yapan canlılar",
+        "once": {
+          "soru": "Hangisi kendi başına çoğalamaz, çoğalmak için bir hücreye girmek zorundadır?",
+          "secenekler": [
+            {
+              "yazi": "Virüs",
+              "dogru": true,
+              "neden": "Virüsün kendi metabolizması yoktur. Bir hücreye girer ve o hücrenin düzeneğiyle kopyalarını üretir."
+            },
+            {
+              "yazi": "Bakteri",
+              "neden": "Bakteri tek hücreli bir canlıdır ve uygun ortamda kendi kendine bölünerek çoğalır."
+            },
+            {
+              "yazi": "Mantar",
+              "neden": "Mantarlar kendi hücreleri olan canlılardır. Sporla ya da bölünerek kendi başına çoğalır."
+            }
+          ]
+        },
+        "p": "Hastalık yapan mikroplara <b>patojen</b> denir. Bakteriler, virüsler, mantarlar ve bazı tek hücreli canlılar patojen olabilir. Virüsler canlı hücre dışında çoğalamaz, bu yüzden vücudumuzun hücrelerine girerler.",
+        "svg": "<svg viewBox='0 0 320 200'><g font-size='11' fill='var(--ink)' text-anchor='middle'><rect x='22' y='50' width='70' height='34' rx='17' fill='var(--c3)' fill-opacity='0.3' stroke='var(--c3)' stroke-width='1.5'/><path d='M92 67 q14 -8 22 4' fill='none' stroke='var(--c3)' stroke-width='1.5'/><text x='57' y='112'>bakteri</text><text x='57' y='127' fill='var(--muted)'>~2 µm</text><circle cx='160' cy='67' r='16' fill='var(--c2)' fill-opacity='0.25' stroke='var(--c2)' stroke-width='1.5'/><g stroke='var(--c2)' stroke-width='1.5'><line x1='160' y1='45' x2='160' y2='51'/><line x1='160' y1='83' x2='160' y2='89'/><line x1='138' y1='67' x2='144' y2='67'/><line x1='176' y1='67' x2='182' y2='67'/><line x1='145' y1='52' x2='149' y2='56'/><line x1='171' y1='78' x2='175' y2='82'/><line x1='175' y1='52' x2='171' y2='56'/><line x1='149' y1='78' x2='145' y2='82'/></g><text x='160' y='112'>virüs</text><text x='160' y='127' fill='var(--muted)'>~0,1 µm</text><g fill='var(--c4)' fill-opacity='0.35' stroke='var(--c4)' stroke-width='1.5'><circle cx='250' cy='72' r='12'/><circle cx='266' cy='60' r='8'/><circle cx='276' cy='50' r='5'/></g><text x='258' y='112'>maya (mantar)</text><text x='258' y='127' fill='var(--muted)'>~5 µm</text><text x='160' y='176' fill='var(--muted)'>boyutlar ölçekli değil</text></g></svg>"
+      },
+      {
+        "h": "Mikroplar nasıl bulaşır?",
+        "p": "Patojenler bir kişiden ötekine farklı yollarla geçer. Grip hapşırık damlacıklarıyla, kolera kirli suyla, sıtma sivrisinek sokmasıyla bulaşır. Bulaşma yolunu bilmek, hastalığı durdurmanın ilk adımıdır.",
+        "etk": {
+          "tur": "eslestir",
+          "soru": "Her hastalığı bulaşma yoluyla eşleştir.",
+          "ciftler": [
+            [
+              "Grip",
+              "Hava damlacıkları"
+            ],
+            [
+              "Kolera",
+              "Kirli su"
+            ],
+            [
+              "Sıtma",
+              "Sivrisinek sokması"
+            ],
+            [
+              "HIV",
+              "Kan ve vücut sıvıları"
+            ]
+          ]
+        },
+        "key": "El yıkamak, temiz su, cibinlik ve maske, bulaşma zincirini farklı yerlerinden koparır."
+      },
+      {
+        "h": "Birinci savunma hattı",
+        "p": "Vücudun ilk engeli mikrobu içeri sokmamaktır. Deri sağlam bir duvardır. Burun ve soluk borusundaki mukus mikropları yakalar, mide asidi yutulan mikropların çoğunu öldürür. Gözyaşındaki bir enzim de bakterilerin duvarını parçalar.",
+        "svg": "<svg viewBox='0 0 320 200'><g font-size='11' fill='var(--ink)'><rect x='16' y='20' width='136' height='70' rx='10' fill='var(--panel)'/><path d='M26 70 h116' stroke='var(--c4)' stroke-width='6'/><text x='84' y='44' text-anchor='middle'>deri</text><text x='84' y='60' text-anchor='middle' fill='var(--muted)'>sağlam duvar</text><rect x='168' y='20' width='136' height='70' rx='10' fill='var(--panel)'/><text x='236' y='44' text-anchor='middle'>mukus</text><text x='236' y='60' text-anchor='middle' fill='var(--muted)'>mikrobu yakalar</text><g stroke='var(--c3)' stroke-width='1.5'><path d='M182 80 l4 -8 M194 80 l4 -8 M206 80 l4 -8 M218 80 l4 -8 M230 80 l4 -8 M242 80 l4 -8 M254 80 l4 -8 M266 80 l4 -8 M278 80 l4 -8'/></g><rect x='16' y='106' width='136' height='70' rx='10' fill='var(--panel)'/><text x='84' y='130' text-anchor='middle'>mide asidi</text><text x='84' y='146' text-anchor='middle' fill='var(--muted)'>pH yaklaşık 2</text><rect x='168' y='106' width='136' height='70' rx='10' fill='var(--panel)'/><text x='236' y='130' text-anchor='middle'>gözyaşı</text><text x='236' y='146' text-anchor='middle' fill='var(--muted)'>lizozim enzimi</text></g></svg>"
+      },
+      {
+        "h": "İkinci hat: yangı ve fagositler",
+        "once": {
+          "soru": "Elinde küçük bir kesik kızarıp şişti ve ısındı. Bu ne anlama gelir?",
+          "secenekler": [
+            {
+              "yazi": "Vücut mikropla savaşıyor",
+              "dogru": true,
+              "neden": "Damarlar genişler, bölgeye daha çok kan ve savunma hücresi gelir. Kızarıklık, şişlik ve sıcaklık bunun izleridir."
+            },
+            {
+              "yazi": "Yara kesin enfekte oldu",
+              "neden": "Kızarıklık ve şişlik her zaman tehlikeli bir enfeksiyon demek değildir. Çoğu zaman normal savunma yanıtıdır."
+            },
+            {
+              "yazi": "Kan pıhtılaşamıyor",
+              "neden": "Pıhtılaşma kanamayı durdurur. Kızarıklık ve şişlik ise savunma hücrelerinin bölgeye gelmesinden kaynaklanır."
+            }
+          ]
+        },
+        "p": "Mikrop içeri girerse <b>yangı</b> başlar: damarlar genişler ve bölgeye daha çok kan gelir. Akyuvarlar damardan çıkar. <b>Fagositler</b> mikrobu içine alıp sindirir. Bu savunma, her mikroba aynı biçimde verilir.",
+        "svg": "<svg viewBox='0 0 320 200'><path d='M80 120 C80 60 200 50 230 100 C250 140 200 170 150 160 C110 152 80 150 80 120 Z' fill='var(--c1)' fill-opacity='0.15' stroke='var(--c1)' stroke-width='2'/><circle cx='150' cy='118' r='26' fill='var(--surface)' stroke='var(--c1)' stroke-width='1.5'/><rect x='136' y='110' width='28' height='14' rx='7' fill='var(--c3)' fill-opacity='0.5' stroke='var(--c3)'/><path d='M232 98 l40 -18' stroke='var(--muted)'/><rect x='260' y='62' width='28' height='14' rx='7' fill='var(--c3)' fill-opacity='0.5' stroke='var(--c3)'/><text x='154' y='186' font-size='11' fill='var(--muted)' text-anchor='middle'>fagosit bakteriyi içine alıyor</text><text x='274' y='56' font-size='11' fill='var(--ink)' text-anchor='middle'>bakteri</text></svg>",
+        "key": "Ateş de bu hattın parçasıdır: vücut ısısı yükselince pek çok mikrobun çoğalması yavaşlar."
+      },
+      {
+        "h": "Antijen ve antikor",
+        "p": "Her mikrobun yüzeyinde kendine özgü moleküller vardır. Bağışıklık sisteminin tanıdığı bu moleküllere <b>antijen</b> denir. <b>Antikor</b> ise Y biçimli bir proteindir. İki ucu, yalnızca belirli bir antijene anahtar ile kilit gibi uyar.",
+        "svg": "<svg viewBox='0 0 320 200'><g stroke='var(--c5)' stroke-width='9' stroke-linecap='round' fill='none'><path d='M110 170 V112 L78 74'/><path d='M110 112 L142 74'/></g><g fill='var(--c2)'><path d='M60 62 h26 l-6 -12 h-14 z'/><path d='M134 50 h26 l-6 12 h-14 z' transform='rotate(0)'/></g><text x='110' y='190' font-size='11' fill='var(--ink)' text-anchor='middle'>antikor</text><text x='160' y='40' font-size='11' fill='var(--ink)'>antijen</text><g transform='translate(190 40)'><rect width='110' height='120' rx='12' fill='var(--panel)'/><circle cx='55' cy='60' r='34' fill='var(--c3)' fill-opacity='0.2' stroke='var(--c3)' stroke-width='1.5'/><g fill='var(--c2)'><rect x='51' y='20' width='8' height='8'/><path d='M86 56 l8 4 l-8 4 z'/><circle cx='26' cy='78' r='4'/></g><text x='55' y='112' font-size='11' fill='var(--muted)' text-anchor='middle'>mikrop yüzeyi</text></g></svg>",
+        "key": "Bir antikor yalnızca kendi antijenine bağlanır. Kızamığa karşı antikor, grip virüsünü tanımaz."
+      },
+      {
+        "h": "Doğru hücre çoğalır",
+        "once": {
+          "soru": "Vücutta milyonlarca farklı B hücresi var. Yeni bir mikrop gelince hangisi çoğalır?",
+          "secenekler": [
+            {
+              "yazi": "Antijene uyan B hücresi",
+              "dogru": true,
+              "neden": "Antijen yalnızca kendisine uyan alıcıyı taşıyan B hücresine bağlanır. O hücre seçilir ve çoğalır."
+            },
+            {
+              "yazi": "Hepsi birlikte",
+              "neden": "Hepsi çoğalsaydı vücut gereksiz antikorlarla dolardı. Yalnızca uyan hücre seçilir."
+            },
+            {
+              "yazi": "Rastgele biri",
+              "neden": "Seçim rastgele değildir. Antijene uyan alıcı, hangi hücrenin çoğalacağını belirler."
+            }
+          ]
+        },
+        "p": "Her B hücresi tek bir antijeni tanır. Antijene uyan B hücresi seçilir ve hızla bölünür. Çoğalan hücrelerin bir kısmı antikor salgılayan <b>plazma hücresi</b>, bir kısmı ise yıllarca yaşayan <b>bellek hücresi</b> olur.",
+        "svg": "<svg viewBox='0 0 320 200'><defs><marker id='bg-ok' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='6' markerHeight='6' orient='auto-start-reverse'><path d='M0 0 L10 5 L0 10 z' fill='var(--ink)'/></marker></defs><g stroke-width='1.5'><circle cx='36' cy='40' r='14' fill='var(--panel)' stroke='var(--muted)'/><circle cx='36' cy='100' r='14' fill='var(--c1)' fill-opacity='0.3' stroke='var(--c1)'/><circle cx='36' cy='160' r='14' fill='var(--panel)' stroke='var(--muted)'/></g><path d='M10 100 h8' stroke='var(--c2)' stroke-width='4'/><g stroke='var(--ink)' stroke-width='1.5' marker-end='url(#bg-ok)'><line x1='54' y1='100' x2='96' y2='100'/><line x1='170' y1='84' x2='206' y2='56'/><line x1='170' y1='116' x2='206' y2='144'/></g><g fill='var(--c1)' fill-opacity='0.3' stroke='var(--c1)' stroke-width='1.2'><circle cx='112' cy='86' r='10'/><circle cx='134' cy='86' r='10'/><circle cx='156' cy='86' r='10'/><circle cx='112' cy='112' r='10'/><circle cx='134' cy='112' r='10'/><circle cx='156' cy='112' r='10'/></g><circle cx='232' cy='46' r='16' fill='var(--c5)' fill-opacity='0.3' stroke='var(--c5)' stroke-width='1.5'/><g stroke='var(--c5)' stroke-width='3' stroke-linecap='round'><path d='M258 34 v8 l-4 -5 M258 42 l4 -5'/><path d='M274 52 v8 l-4 -5 M274 60 l4 -5'/><path d='M290 36 v8 l-4 -5 M290 44 l4 -5'/></g><circle cx='232' cy='154' r='16' fill='var(--c4)' fill-opacity='0.3' stroke='var(--c4)' stroke-width='1.5'/><g font-size='11' fill='var(--ink)'><text x='62' y='92'>seçilir</text><text x='232' y='82' text-anchor='middle'>plazma hücresi</text><text x='256' y='159'>bellek hücresi</text><text x='134' y='140' text-anchor='middle' fill='var(--muted)'>çoğalır</text></g></svg>"
+      },
+      {
+        "h": "T hücreleri",
+        "p": "Virüs bir hücrenin içine girince antikorlar ona ulaşamaz. Burada T hücreleri devreye girer. <b>Yardımcı T hücreleri</b> savunmayı yönetir ve B hücrelerini uyarır. <b>Sitotoksik T hücreleri</b> ise enfekte hücreyi bulup öldürür ve virüsün çoğaldığı yeri yok eder.",
+        "svg": "<svg viewBox='0 0 320 200'><circle cx='90' cy='100' r='50' fill='var(--c3)' fill-opacity='0.15' stroke='var(--c3)' stroke-width='1.5'/><g fill='var(--c2)'><circle cx='76' cy='88' r='6'/><circle cx='98' cy='110' r='6'/><circle cx='104' cy='84' r='6'/><circle cx='78' cy='116' r='6'/></g><path d='M136 86 l10 -4 l0 8 z' fill='var(--c2)'/><circle cx='220' cy='96' r='30' fill='var(--c1)' fill-opacity='0.3' stroke='var(--c1)' stroke-width='1.5'/><path d='M190 92 l-36 -4' stroke='var(--c1)' stroke-width='3'/><g font-size='11' fill='var(--ink)' text-anchor='middle'><text x='90' y='170'>virüslü hücre</text><text x='220' y='150'>sitotoksik T hücresi</text><text x='220' y='166' fill='var(--muted)'>hücreyi öldürür</text></g></svg>"
+      },
+      {
+        "h": "İkinci karşılaşma",
+        "once": {
+          "soru": "Aynı mikropla ikinci kez karşılaşınca antikor yanıtı nasıl olur?",
+          "secenekler": [
+            {
+              "yazi": "Daha hızlı ve daha güçlü",
+              "dogru": true,
+              "neden": "Bellek hücreleri mikrobu hemen tanır. Antikor birkaç günde ve çok daha fazla üretilir."
+            },
+            {
+              "yazi": "İlkiyle aynı",
+              "neden": "İlk karşılaşmada bellek hücreleri oluşmuştur. Bu yüzden ikinci yanıt ilkinden farklıdır."
+            },
+            {
+              "yazi": "Daha zayıf",
+              "neden": "Vücut mikrobu unutmaz, tersine bellek hücreleriyle daha iyi hazırlanır."
+            }
+          ]
+        },
+        "p": "İlk karşılaşmada antikor üretimi bir iki hafta sürer ve az olur. Buna <b>birincil yanıt</b> denir. Aynı mikrop yeniden gelince bellek hücreleri onu hemen tanır. <b>İkincil yanıt</b> çok daha hızlıdır ve kişi çoğu zaman hasta olduğunu bile fark etmez.",
+        "svg": "<svg viewBox='0 0 320 200'><line x1='40' y1='170' x2='306' y2='170' stroke='var(--ink)'/><line x1='40' y1='20' x2='40' y2='170' stroke='var(--ink)'/><path d='M50 170 C70 170 80 168 90 150 C100 132 108 132 118 140 C130 152 140 164 160 166' fill='none' stroke='var(--c1)' stroke-width='2.5'/><path d='M170 168 C178 164 182 60 196 40 C206 28 214 36 230 70 C250 112 270 130 300 140' fill='none' stroke='var(--c5)' stroke-width='2.5'/><g stroke='var(--c2)' stroke-width='1.5' stroke-dasharray='3 3'><line x1='50' y1='30' x2='50' y2='170'/><line x1='170' y1='30' x2='170' y2='170'/></g><g font-size='11' fill='var(--ink)'><text x='54' y='30'>1. karşılaşma</text><text x='174' y='30'>2. karşılaşma</text><text x='100' y='126' text-anchor='middle' fill='var(--c1)'>birincil</text><text x='250' y='60' fill='var(--c5)'>ikincil</text><text x='28' y='90' text-anchor='middle' transform='rotate(-90 28 90)'>antikor miktarı</text><text x='300' y='188' text-anchor='end' fill='var(--muted)'>gün →</text></g></svg>"
+      },
+      {
+        "h": "Aşı nasıl çalışır?",
+        "p": "<b>Aşı</b>, vücudu hastalık geçirtmeden mikrobun antijeniyle tanıştırır. İçinde zayıflatılmış ya da öldürülmüş mikrop, mikrobun bir parçası ya da o parçanın tarifini taşıyan mRNA olabilir. Vücut birincil yanıtı verir ve bellek hücreleri oluşur.",
+        "svg": "<svg viewBox='0 0 320 200'><g font-size='11' fill='var(--ink)' text-anchor='middle'><rect x='14' y='24' width='68' height='60' rx='10' fill='var(--panel)'/><text x='48' y='50'>zayıflatılmış</text><text x='48' y='66'>mikrop</text><rect x='90' y='24' width='68' height='60' rx='10' fill='var(--panel)'/><text x='124' y='50'>öldürülmüş</text><text x='124' y='66'>mikrop</text><rect x='166' y='24' width='68' height='60' rx='10' fill='var(--panel)'/><text x='200' y='50'>mikrobun</text><text x='200' y='66'>bir parçası</text><rect x='242' y='24' width='68' height='60' rx='10' fill='var(--panel)'/><text x='276' y='50'>mRNA</text><text x='276' y='66'>(tarif)</text><path d='M48 88 L160 126 M124 88 L160 126 M200 88 L160 126 M276 88 L160 126' stroke='var(--muted)' fill='none'/><rect x='92' y='128' width='136' height='34' rx='10' fill='var(--c4)' fill-opacity='0.25' stroke='var(--c4)'/><text x='160' y='150'>bellek hücreleri</text><text x='160' y='186' fill='var(--muted)'>gerçek mikrop gelince: ikincil yanıt</text></g></svg>",
+        "key": "Bazı aşılar ömür boyu korur, bazıları ise zamanla azalır. Grip virüsü her yıl değiştiği için grip aşısı her yıl yenilenir."
+      },
+      {
+        "h": "Sürü bağışıklığı",
+        "p": "Bir toplulukta yeterince kişi bağışıksa mikrop yeni birine geçemez ve salgın söner. Böylece aşı olamayan bebekler ve hastalar da korunur. Buna <b>sürü bağışıklığı</b> denir. Gereken oran, hastalığın ne kadar bulaşıcı olduğuna bağlıdır.",
+        "svg": "<svg viewBox='0 0 320 200'><g stroke-width='1.2'><g fill='var(--c1)'><circle cx='40' cy='40' r='9'/><circle cx='80' cy='40' r='9'/><circle cx='160' cy='40' r='9'/><circle cx='200' cy='40' r='9'/><circle cx='280' cy='40' r='9'/><circle cx='40' cy='90' r='9'/><circle cx='120' cy='90' r='9'/><circle cx='240' cy='90' r='9'/><circle cx='280' cy='90' r='9'/><circle cx='80' cy='140' r='9'/><circle cx='160' cy='140' r='9'/><circle cx='200' cy='140' r='9'/><circle cx='240' cy='140' r='9'/></g><g fill='var(--panel)' stroke='var(--muted)'><circle cx='120' cy='40' r='9'/><circle cx='240' cy='40' r='9'/><circle cx='80' cy='90' r='9'/><circle cx='200' cy='90' r='9'/><circle cx='40' cy='140' r='9'/><circle cx='120' cy='140' r='9'/><circle cx='280' cy='140' r='9'/></g><circle cx='160' cy='90' r='9' fill='var(--c2)'/></g><g stroke='var(--c2)' stroke-width='1.5' stroke-dasharray='3 3'><line x1='160' y1='90' x2='200' y2='90'/><line x1='160' y1='90' x2='120' y2='90'/><line x1='160' y1='90' x2='160' y2='140'/></g><g font-size='11' fill='var(--ink)'><circle cx='40' cy='180' r='6' fill='var(--c1)'/><text x='50' y='184'>bağışık</text><circle cx='120' cy='180' r='6' fill='var(--panel)' stroke='var(--muted)'/><text x='130' y='184'>bağışık değil</text><circle cx='230' cy='180' r='6' fill='var(--c2)'/><text x='240' y='184'>hasta</text></g></svg>",
+        "key": "Kabaca, hastalığın R₀ değeri bir hastanın kaç kişiye bulaştırdığıdır. Gereken oran 1 − 1/R₀ ile bulunur. Kızamıkta R₀ 12-18 olduğu için oran yaklaşık %95'tir."
+      },
+      {
+        "h": "Antibiyotikler",
+        "once": {
+          "soru": "Gribe yakalanan biri antibiyotik içerse ne olur?",
+          "secenekler": [
+            {
+              "yazi": "Virüse etki etmez",
+              "dogru": true,
+              "neden": "Grip bir virüstür. Antibiyotikler yalnızca bakterilerin yapılarını hedefler, virüslerde bu yapılar yoktur."
+            },
+            {
+              "yazi": "Daha çabuk iyileşir",
+              "neden": "Antibiyotik virüsü yavaşlatmaz. Gereksiz kullanım ise bağırsak bakterilerine zarar verir ve direnci artırır."
+            },
+            {
+              "yazi": "Grip virüsü ölür",
+              "neden": "Virüslerin hücre duvarı ve kendi ribozomu yoktur. Antibiyotiğin vuracağı hedef olmadığı için virüs etkilenmez."
+            }
+          ]
+        },
+        "p": "<b>Antibiyotikler</b>, bakterilerde olup insan hücrelerinde olmayan yapıları hedefler. Örneğin penisilin bakterinin hücre duvarını yapmasını engeller. Virüslerin hücre duvarı ve kendi ribozomu yoktur. Bu yüzden antibiyotikler soğuk algınlığına ve gribe etki etmez.",
+        "svg": "<svg viewBox='0 0 320 200'><g transform='translate(30 30)'><rect x='0' y='20' width='110' height='60' rx='30' fill='var(--c3)' fill-opacity='0.2' stroke='var(--c3)' stroke-width='4' stroke-dasharray='14 6'/><g fill='var(--c4)'><circle cx='32' cy='50' r='4'/><circle cx='56' cy='42' r='4'/><circle cx='78' cy='56' r='4'/></g><text x='55' y='110' font-size='11' fill='var(--ink)' text-anchor='middle'>bakteri: duvar, ribozom</text><text x='55' y='126' font-size='11' fill='var(--c3)' text-anchor='middle'>antibiyotiğin hedefi var</text></g><g transform='translate(210 50)'><circle cx='40' cy='30' r='22' fill='var(--c2)' fill-opacity='0.2' stroke='var(--c2)' stroke-width='1.5'/><path d='M30 30 q10 -10 20 0 q-10 10 -20 0' fill='none' stroke='var(--c2)'/><text x='40' y='90' font-size='11' fill='var(--ink)' text-anchor='middle'>virüs</text><text x='40' y='106' font-size='11' fill='var(--c2)' text-anchor='middle'>hedef yok</text></g></svg>"
+      },
+      {
+        "h": "Antibiyotik direnci",
+        "p": "Bir bakteri topluluğunda birkaç bakteri tesadüfen antibiyotiğe dayanıklı olabilir. İlaç ötekileri öldürür, dayanıklılar ise hayatta kalıp çoğalır. Bu bir <b>doğal seçilimdir</b>. Gereksiz kullanım ve yarım bırakılan tedavi, dirençli bakterilerin yayılmasını hızlandırır.",
+        "svg": "<svg viewBox='0 0 320 200'><defs><marker id='bg-ok2' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='6' markerHeight='6' orient='auto-start-reverse'><path d='M0 0 L10 5 L0 10 z' fill='var(--ink)'/></marker></defs><g stroke-width='1.2'><g fill='var(--c3)' fill-opacity='0.4' stroke='var(--c3)'><rect x='16' y='40' width='22' height='12' rx='6'/><rect x='44' y='60' width='22' height='12' rx='6'/><rect x='20' y='84' width='22' height='12' rx='6'/><rect x='56' y='100' width='22' height='12' rx='6'/><rect x='14' y='120' width='22' height='12' rx='6'/></g><rect x='60' y='36' width='22' height='12' rx='6' fill='var(--c2)' stroke='var(--c2)'/></g><g fill='var(--muted)' fill-opacity='0.25' stroke='var(--muted)' stroke-width='1.2'><rect x='126' y='40' width='22' height='12' rx='6'/><rect x='154' y='60' width='22' height='12' rx='6'/><rect x='130' y='84' width='22' height='12' rx='6'/><rect x='166' y='100' width='22' height='12' rx='6'/><rect x='124' y='120' width='22' height='12' rx='6'/></g><rect x='170' y='36' width='22' height='12' rx='6' fill='var(--c2)' stroke='var(--c2)'/><g fill='var(--c2)' stroke='var(--c2)'><rect x='236' y='40' width='22' height='12' rx='6'/><rect x='264' y='60' width='22' height='12' rx='6'/><rect x='240' y='84' width='22' height='12' rx='6'/><rect x='276' y='100' width='22' height='12' rx='6'/><rect x='234' y='120' width='22' height='12' rx='6'/><rect x='280' y='36' width='22' height='12' rx='6'/></g><g stroke='var(--ink)' stroke-width='1.5' marker-end='url(#bg-ok2)'><line x1='92' y1='86' x2='116' y2='86'/><line x1='202' y1='86' x2='226' y2='86'/></g><g font-size='11' fill='var(--ink)' text-anchor='middle'><text x='104' y='76'>ilaç</text><text x='214' y='76'>çoğalma</text><text x='48' y='160'>başta</text><text x='158' y='160'>ilaçtan sonra</text><text x='268' y='160'>dirençli topluluk</text></g></svg>",
+        "key": "Bir araştırmaya göre dirençli enfeksiyonlar yalnızca 2019'da dünyada 1,27 milyon ölüme doğrudan yol açtı."
+      },
+      {
+        "h": "Özet",
+        "p": "• Deri, mukus ve mide asidi ilk engeldir, yangı ve fagositler ikinci hattır.<br>• Antikor yalnızca kendi antijenine bağlanır, B ve T hücreleri özgül savunmayı yapar.<br>• Bellek hücreleri ikincil yanıtı hızlandırır, aşı bunu kullanır.<br>• Antibiyotik virüse etki etmez ve yanlış kullanılırsa direnç doğar.",
+        "svg": "<svg viewBox='0 0 320 200'><g font-size='12' fill='var(--ink)'><rect x='10' y='14' width='300' height='34' rx='8' fill='var(--panel)'/><text x='22' y='36'>1. engel: deri, mukus, asit</text><rect x='10' y='56' width='300' height='34' rx='8' fill='var(--c3)' fill-opacity='0.18'/><text x='22' y='78'>2. hat: yangı, fagositler</text><rect x='10' y='98' width='300' height='34' rx='8' fill='var(--c1)' fill-opacity='0.18'/><text x='22' y='120'>3. hat: antikor, B ve T hücreleri</text><rect x='10' y='140' width='300' height='34' rx='8' fill='var(--c4)' fill-opacity='0.2'/><text x='22' y='162'>bellek hücreleri → aşı</text></g></svg>"
+      }
+    ],
+    "quiz": [
+      {
+        "q": "Doktor, grip olan bir hastaya antibiyotik vermiyor. Bunun nedeni nedir?",
+        "o": [
+          "Grip kendiliğinden geçmez",
+          "Grip etkeni virüstür, antibiyotik virüse etki etmez",
+          "Antibiyotik bağışıklığı tamamen durdurur",
+          "Grip bakterileri antibiyotiğe hep dirençlidir"
+        ],
+        "a": 1,
+        "e": "Antibiyotikler bakterinin hücre duvarı ve ribozomu gibi yapılarını hedefler. Virüslerde bu yapılar olmadığı için ilaç işe yaramaz, üstelik gereksiz kullanım direnci artırır.",
+        "y": [
+          "Grip çoğu zaman bir haftada kendiliğinden geçer. Asıl neden etkenin virüs olmasıdır.",
+          "",
+          "Antibiyotik bağışıklık sistemini durdurmaz. Sorun, virüse etki etmemesidir.",
+          "Grip bakteri değil virüstür."
+        ]
+      },
+      {
+        "tur": "sirala",
+        "q": "Aşı olan birinde neler olur? Sırala.",
+        "ogeler": [
+          "Aşıdaki antijen vücuda girer",
+          "Antijene uyan B hücresi seçilir ve çoğalır",
+          "Plazma hücreleri antikor üretir, bellek hücreleri oluşur",
+          "Gerçek mikrop gelince hızlı ikincil yanıt verilir"
+        ],
+        "e": "Aşı antijeni tanıtır, uyan B hücresi çoğalır, plazma ve bellek hücreleri oluşur. Gerçek mikrop gelince bellek hücreleri hızlı bir ikincil yanıt başlatır."
+      },
+      {
+        "tur": "sayi",
+        "q": "Bir hastalıkta her hasta ortalama 4 kişiye bulaştırıyor (R₀ = 4). Sürü bağışıklığı için nüfusun yüzde kaçının bağışık olması gerekir?",
+        "cevap": 75,
+        "birim": "%",
+        "e": "Gereken oran 1 − 1/R₀ ile bulunur: 1 − 1/4 = 0,75, yani %75. Bu orana ulaşınca her hasta ortalama birden az kişiye bulaştırır ve salgın söner."
+      },
+      {
+        "tur": "eslestir",
+        "q": "Her hücreyi yaptığı işle eşleştir.",
+        "ciftler": [
+          [
+            "Fagosit",
+            "Mikrobu içine alıp sindirir"
+          ],
+          [
+            "Plazma hücresi",
+            "Antikor salgılar"
+          ],
+          [
+            "Sitotoksik T hücresi",
+            "Virüslü hücreyi öldürür"
+          ],
+          [
+            "Bellek hücresi",
+            "İkinci karşılaşmada hızlı yanıt verir"
+          ]
+        ],
+        "e": "Fagosit mikrobu yutar, plazma hücresi antikor salgılar, sitotoksik T hücresi enfekte hücreyi öldürür, bellek hücresi ise ikincil yanıtı hızlandırır."
+      }
+    ]
+  },
   "solunum": {
     "title": "Solunum sistemi",
     "summary": "Hava nasıl girer, gazlar nasıl değişir ve taşınır?",

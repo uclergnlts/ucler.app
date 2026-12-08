@@ -88,6 +88,7 @@ import radyoaktivite from "@/content/adimli/radyoaktivite.json";
 import uremeSistemi from "@/content/adimli/ureme-sistemi.json";
 import populasyonKomunite from "@/content/adimli/populasyon-komunite.json";
 import evrim from "@/content/adimli/evrim.json";
+import bagisiklik from "@/content/adimli/bagisiklik.json";
 import sohbetBotlari from "@/content/adimli/sohbet-botlari.json";
 import type { DersId } from "./dersler";
 
@@ -155,7 +156,7 @@ export type AdimliDers = { id: string; ders: DersId; konu: string; baslik: strin
 const TR_ADIMLI: AdimliDers[] = [
   fizikGiris, maddeOzellikleri, basinc, kaldirma, isiSicaklik, kinetikTeori, vektorler, hareket, newton, ikiBoyut, bagil, isEnerji, basitMakineler, momentum, tork, cembersel, kutleCekimi, elektrostatik, elektrikAkimi, elektrikselEnerji, manyetizma, induksiyon, yariIletkenler, bhh, dalgalar, deprem, optik, dalgaOptigi, ozelGorelilik, kuantum, radyoaktivite,
   simya, kimyaBilimi, madde, atomModelleri, atom, modernAtom, periyodikTablo, kimyasalBaglar, maddeninHalleri, karisimlar, temelKanunlar, tepkimeler, mol, asitBaz, kimyaHerYerde, gazlar, cozeltiler, tepkimeEnerjisi, tepkimeHizi, kimyasalDenge, redoks, elektrokimya, organikGiris, hidrokarbonlar, fonksiyonelGruplar, enerjiKaynaklari, yesilKimya,
-  canlilar, biyomolekuller, enzimler, hucreOrganeller, zar, siniflandirma, hayvanlar, bitkiler, mitoz, mayoz, kalitim, ekosistem, bitkiBiyolojisi, dnaGenetikKod, proteinSentezi, fotosentez, hucreselSolunum, sinirSistemi, endokrin, duyuOrganlari, destekHareket, sindirim, dolasim, solunum, bosaltim, uremeSistemi, populasyonKomunite, evrim,
+  canlilar, biyomolekuller, enzimler, hucreOrganeller, zar, siniflandirma, hayvanlar, bitkiler, mitoz, mayoz, kalitim, ekosistem, bitkiBiyolojisi, dnaGenetikKod, proteinSentezi, fotosentez, hucreselSolunum, sinirSistemi, endokrin, duyuOrganlari, destekHareket, sindirim, dolasim, bagisiklik, solunum, bosaltim, uremeSistemi, populasyonKomunite, evrim,
   sohbetBotlari,
 ] as unknown as AdimliDers[];
 // İngilizce kopyada çevrilmiş adımlı dersler content/en/adimli.json'dan gelir (tools/ceviri.py birlestir üretir).

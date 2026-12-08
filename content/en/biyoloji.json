@@ -8237,6 +8237,259 @@
    }
   ]
  },
+ "bagisiklik": {
+  "title": "Immunity and infectious disease",
+  "summary": "See how your body fights germs, and how vaccines help it win.",
+  "olay": {
+   "yer": "1796 · England",
+   "h": "Why didn't the milkmaids get sick?",
+   "p": "Doctor Edward Jenner noticed that milkmaids who had caught cowpox never got deadly smallpox. He infected a boy with cowpox, and the boy was protected from smallpox. Smallpox was wiped out worldwide in 1980."
+  },
+  "cards": [
+   {
+    "h": "Living things that cause disease",
+    "once": {
+     "soru": "Which one cannot reproduce on its own and must enter a cell to copy itself?",
+     "secenekler": [
+      {
+       "yazi": "Virus",
+       "dogru": true,
+       "neden": "A virus has no metabolism of its own. It enters a cell and uses that cell's machinery to make copies."
+      },
+      {
+       "yazi": "Bacterium",
+       "neden": "A bacterium is a single-celled organism. In the right conditions it divides and multiplies by itself."
+      },
+      {
+       "yazi": "Fungus",
+       "neden": "Fungi are living things with their own cells. They reproduce on their own, by spores or by dividing."
+      }
+     ]
+    },
+    "p": "Germs that cause disease are called <b>pathogens</b>. Bacteria, viruses, fungi and some single-celled organisms can be pathogens. Viruses cannot reproduce outside a living cell, so they invade the cells of our body.",
+    "svg": "<svg viewBox='0 0 320 200'><g font-size='11' fill='var(--ink)' text-anchor='middle'><rect x='22' y='50' width='70' height='34' rx='17' fill='var(--c3)' fill-opacity='0.3' stroke='var(--c3)' stroke-width='1.5'/><path d='M92 67 q14 -8 22 4' fill='none' stroke='var(--c3)' stroke-width='1.5'/><text x='57' y='112'>bacterium</text><text x='57' y='127' fill='var(--muted)'>~2 µm</text><circle cx='160' cy='67' r='16' fill='var(--c2)' fill-opacity='0.25' stroke='var(--c2)' stroke-width='1.5'/><g stroke='var(--c2)' stroke-width='1.5'><line x1='160' y1='45' x2='160' y2='51'/><line x1='160' y1='83' x2='160' y2='89'/><line x1='138' y1='67' x2='144' y2='67'/><line x1='176' y1='67' x2='182' y2='67'/><line x1='145' y1='52' x2='149' y2='56'/><line x1='171' y1='78' x2='175' y2='82'/><line x1='175' y1='52' x2='171' y2='56'/><line x1='149' y1='78' x2='145' y2='82'/></g><text x='160' y='112'>virus</text><text x='160' y='127' fill='var(--muted)'>~0.1 µm</text><g fill='var(--c4)' fill-opacity='0.35' stroke='var(--c4)' stroke-width='1.5'><circle cx='250' cy='72' r='12'/><circle cx='266' cy='60' r='8'/><circle cx='276' cy='50' r='5'/></g><text x='258' y='112'>yeast (fungus)</text><text x='258' y='127' fill='var(--muted)'>~5 µm</text><text x='160' y='176' fill='var(--muted)'>not to scale</text></g></svg>"
+   },
+   {
+    "h": "How do germs spread?",
+    "p": "Pathogens pass from person to person in different ways. Flu spreads through sneeze droplets, cholera through dirty water, malaria through mosquito bites. Knowing how a disease spreads is the first step to stopping it.",
+    "etk": {
+     "tur": "eslestir",
+     "soru": "Match each disease with how it spreads.",
+     "ciftler": [
+      [
+       "Flu",
+       "Airborne droplets"
+      ],
+      [
+       "Cholera",
+       "Dirty water"
+      ],
+      [
+       "Malaria",
+       "Mosquito bites"
+      ],
+      [
+       "HIV",
+       "Blood and body fluids"
+      ]
+     ]
+    },
+    "key": "Handwashing, clean water, bed nets and masks each break the chain of infection at a different point."
+   },
+   {
+    "h": "The first line of defense",
+    "p": "The body's first barrier keeps germs out. Skin is a solid wall. Mucus in the nose and windpipe traps germs, and stomach acid kills most swallowed ones. An enzyme in tears breaks down bacterial walls.",
+    "svg": "<svg viewBox='0 0 320 200'><g font-size='11' fill='var(--ink)'><rect x='16' y='20' width='136' height='70' rx='10' fill='var(--panel)'/><path d='M26 70 h116' stroke='var(--c4)' stroke-width='6'/><text x='84' y='44' text-anchor='middle'>skin</text><text x='84' y='60' text-anchor='middle' fill='var(--muted)'>solid wall</text><rect x='168' y='20' width='136' height='70' rx='10' fill='var(--panel)'/><text x='236' y='44' text-anchor='middle'>mucus</text><text x='236' y='60' text-anchor='middle' fill='var(--muted)'>traps germs</text><g stroke='var(--c3)' stroke-width='1.5'><path d='M182 80 l4 -8 M194 80 l4 -8 M206 80 l4 -8 M218 80 l4 -8 M230 80 l4 -8 M242 80 l4 -8 M254 80 l4 -8 M266 80 l4 -8 M278 80 l4 -8'/></g><rect x='16' y='106' width='136' height='70' rx='10' fill='var(--panel)'/><text x='84' y='130' text-anchor='middle'>stomach acid</text><text x='84' y='146' text-anchor='middle' fill='var(--muted)'>pH about 2</text><rect x='168' y='106' width='136' height='70' rx='10' fill='var(--panel)'/><text x='236' y='130' text-anchor='middle'>tears</text><text x='236' y='146' text-anchor='middle' fill='var(--muted)'>lysozyme enzyme</text></g></svg>"
+   },
+   {
+    "h": "Second line: inflammation and phagocytes",
+    "once": {
+     "soru": "A small cut on your hand turned red, swollen and warm. What does that mean?",
+     "secenekler": [
+      {
+       "yazi": "Your body is fighting germs",
+       "dogru": true,
+       "neden": "Blood vessels widen, so more blood and defense cells reach the area. Redness, swelling and warmth are the signs."
+      },
+      {
+       "yazi": "The cut is surely infected",
+       "neden": "Redness and swelling don't always mean a dangerous infection. Most of the time they are a normal defense response."
+      },
+      {
+       "yazi": "The blood can't clot",
+       "neden": "Clotting stops bleeding. Redness and swelling come from defense cells arriving at the area."
+      }
+     ]
+    },
+    "p": "If a germ gets in, <b>inflammation</b> starts: blood vessels widen and more blood flows to the area. White blood cells leave the vessels. <b>Phagocytes</b> engulf and digest the germ. This defense treats every germ the same way.",
+    "svg": "<svg viewBox='0 0 320 200'><path d='M80 120 C80 60 200 50 230 100 C250 140 200 170 150 160 C110 152 80 150 80 120 Z' fill='var(--c1)' fill-opacity='0.15' stroke='var(--c1)' stroke-width='2'/><circle cx='150' cy='118' r='26' fill='var(--surface)' stroke='var(--c1)' stroke-width='1.5'/><rect x='136' y='110' width='28' height='14' rx='7' fill='var(--c3)' fill-opacity='0.5' stroke='var(--c3)'/><path d='M232 98 l40 -18' stroke='var(--muted)'/><rect x='260' y='62' width='28' height='14' rx='7' fill='var(--c3)' fill-opacity='0.5' stroke='var(--c3)'/><text x='154' y='186' font-size='11' fill='var(--muted)' text-anchor='middle'>phagocyte engulfing a bacterium</text><text x='274' y='56' font-size='11' fill='var(--ink)' text-anchor='middle'>bacterium</text></svg>",
+    "key": "Fever is part of this line too: when body temperature rises, many germs multiply more slowly."
+   },
+   {
+    "h": "Antigen and antibody",
+    "p": "Every germ carries its own unique molecules on its surface. The ones the immune system recognizes are called <b>antigens</b>. An <b>antibody</b> is a Y-shaped protein. Its two tips fit only one antigen, like a key in a lock.",
+    "svg": "<svg viewBox='0 0 320 200'><g stroke='var(--c5)' stroke-width='9' stroke-linecap='round' fill='none'><path d='M110 170 V112 L78 74'/><path d='M110 112 L142 74'/></g><g fill='var(--c2)'><path d='M60 62 h26 l-6 -12 h-14 z'/><path d='M134 50 h26 l-6 12 h-14 z' transform='rotate(0)'/></g><text x='110' y='190' font-size='11' fill='var(--ink)' text-anchor='middle'>antibody</text><text x='160' y='40' font-size='11' fill='var(--ink)'>antigen</text><g transform='translate(190 40)'><rect width='110' height='120' rx='12' fill='var(--panel)'/><circle cx='55' cy='60' r='34' fill='var(--c3)' fill-opacity='0.2' stroke='var(--c3)' stroke-width='1.5'/><g fill='var(--c2)'><rect x='51' y='20' width='8' height='8'/><path d='M86 56 l8 4 l-8 4 z'/><circle cx='26' cy='78' r='4'/></g><text x='55' y='112' font-size='11' fill='var(--muted)' text-anchor='middle'>germ surface</text></g></svg>",
+    "key": "An antibody binds only to its own antigen. An antibody against measles won't recognize the flu virus."
+   },
+   {
+    "h": "The right cell multiplies",
+    "once": {
+     "soru": "Your body has millions of different B cells. When a new germ arrives, which one multiplies?",
+     "secenekler": [
+      {
+       "yazi": "The B cell that fits the antigen",
+       "dogru": true,
+       "neden": "The antigen binds only to the B cell whose receptor fits it. That cell is selected and multiplies."
+      },
+      {
+       "yazi": "All of them together",
+       "neden": "If all of them multiplied, the body would fill with useless antibodies. Only the matching cell is selected."
+      },
+      {
+       "yazi": "A random one",
+       "neden": "The choice isn't random. The receptor that fits the antigen decides which cell multiplies."
+      }
+     ]
+    },
+    "p": "Each B cell recognizes a single antigen. The B cell that fits the antigen is selected and divides fast. Some of its copies become antibody-releasing <b>plasma cells</b>, others become <b>memory cells</b> that live for years.",
+    "svg": "<svg viewBox='0 0 320 200'><defs><marker id='bg-ok' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='6' markerHeight='6' orient='auto-start-reverse'><path d='M0 0 L10 5 L0 10 z' fill='var(--ink)'/></marker></defs><g stroke-width='1.5'><circle cx='36' cy='40' r='14' fill='var(--panel)' stroke='var(--muted)'/><circle cx='36' cy='100' r='14' fill='var(--c1)' fill-opacity='0.3' stroke='var(--c1)'/><circle cx='36' cy='160' r='14' fill='var(--panel)' stroke='var(--muted)'/></g><path d='M10 100 h8' stroke='var(--c2)' stroke-width='4'/><g stroke='var(--ink)' stroke-width='1.5' marker-end='url(#bg-ok)'><line x1='54' y1='100' x2='96' y2='100'/><line x1='170' y1='84' x2='206' y2='56'/><line x1='170' y1='116' x2='206' y2='144'/></g><g fill='var(--c1)' fill-opacity='0.3' stroke='var(--c1)' stroke-width='1.2'><circle cx='112' cy='86' r='10'/><circle cx='134' cy='86' r='10'/><circle cx='156' cy='86' r='10'/><circle cx='112' cy='112' r='10'/><circle cx='134' cy='112' r='10'/><circle cx='156' cy='112' r='10'/></g><circle cx='232' cy='46' r='16' fill='var(--c5)' fill-opacity='0.3' stroke='var(--c5)' stroke-width='1.5'/><g stroke='var(--c5)' stroke-width='3' stroke-linecap='round'><path d='M258 34 v8 l-4 -5 M258 42 l4 -5'/><path d='M274 52 v8 l-4 -5 M274 60 l4 -5'/><path d='M290 36 v8 l-4 -5 M290 44 l4 -5'/></g><circle cx='232' cy='154' r='16' fill='var(--c4)' fill-opacity='0.3' stroke='var(--c4)' stroke-width='1.5'/><g font-size='11' fill='var(--ink)'><text x='62' y='92'>selected</text><text x='232' y='82' text-anchor='middle'>plasma cell</text><text x='256' y='159'>memory cell</text><text x='134' y='140' text-anchor='middle' fill='var(--muted)'>multiplies</text></g></svg>"
+   },
+   {
+    "h": "T cells",
+    "p": "Once a virus is inside a cell, antibodies can't reach it. That's where T cells step in. <b>Helper T cells</b> direct the defense and activate B cells. <b>Cytotoxic T cells</b> find infected cells and kill them, destroying the virus's factory.",
+    "svg": "<svg viewBox='0 0 320 200'><circle cx='90' cy='100' r='50' fill='var(--c3)' fill-opacity='0.15' stroke='var(--c3)' stroke-width='1.5'/><g fill='var(--c2)'><circle cx='76' cy='88' r='6'/><circle cx='98' cy='110' r='6'/><circle cx='104' cy='84' r='6'/><circle cx='78' cy='116' r='6'/></g><path d='M136 86 l10 -4 l0 8 z' fill='var(--c2)'/><circle cx='220' cy='96' r='30' fill='var(--c1)' fill-opacity='0.3' stroke='var(--c1)' stroke-width='1.5'/><path d='M190 92 l-36 -4' stroke='var(--c1)' stroke-width='3'/><g font-size='11' fill='var(--ink)' text-anchor='middle'><text x='90' y='170'>infected cell</text><text x='220' y='150'>cytotoxic T cell</text><text x='220' y='166' fill='var(--muted)'>kills the cell</text></g></svg>"
+   },
+   {
+    "h": "The second encounter",
+    "once": {
+     "soru": "What does the antibody response look like the second time you meet the same germ?",
+     "secenekler": [
+      {
+       "yazi": "Faster and stronger",
+       "dogru": true,
+       "neden": "Memory cells recognize the germ right away. Antibodies come within days and in much larger amounts."
+      },
+      {
+       "yazi": "Same as the first",
+       "neden": "Memory cells formed during the first encounter. That is why the second response differs from the first."
+      },
+      {
+       "yazi": "Weaker",
+       "neden": "The body doesn't forget the germ. Its memory cells leave it better prepared."
+      }
+     ]
+    },
+    "p": "The first time, antibody production takes a week or two and stays low. This is the <b>primary response</b>. When the same germ returns, memory cells recognize it at once. The <b>secondary response</b> is so fast you often never feel sick.",
+    "svg": "<svg viewBox='0 0 320 200'><line x1='40' y1='170' x2='306' y2='170' stroke='var(--ink)'/><line x1='40' y1='20' x2='40' y2='170' stroke='var(--ink)'/><path d='M50 170 C70 170 80 168 90 150 C100 132 108 132 118 140 C130 152 140 164 160 166' fill='none' stroke='var(--c1)' stroke-width='2.5'/><path d='M170 168 C178 164 182 60 196 40 C206 28 214 36 230 70 C250 112 270 130 300 140' fill='none' stroke='var(--c5)' stroke-width='2.5'/><g stroke='var(--c2)' stroke-width='1.5' stroke-dasharray='3 3'><line x1='50' y1='30' x2='50' y2='170'/><line x1='170' y1='30' x2='170' y2='170'/></g><g font-size='11' fill='var(--ink)'><text x='54' y='30'>1st encounter</text><text x='174' y='30'>2nd encounter</text><text x='100' y='126' text-anchor='middle' fill='var(--c1)'>primary</text><text x='250' y='60' fill='var(--c5)'>secondary</text><text x='28' y='90' text-anchor='middle' transform='rotate(-90 28 90)'>antibody level</text><text x='300' y='188' text-anchor='end' fill='var(--muted)'>days →</text></g></svg>"
+   },
+   {
+    "h": "How does a vaccine work?",
+    "p": "A <b>vaccine</b> shows the body a germ's antigen without the disease. It holds a weakened or killed germ, a piece of it, or mRNA with the recipe for that piece. The body responds and makes memory cells.",
+    "svg": "<svg viewBox='0 0 320 200'><g font-size='11' fill='var(--ink)' text-anchor='middle'><rect x='14' y='24' width='68' height='60' rx='10' fill='var(--panel)'/><text x='48' y='50'>weakened</text><text x='48' y='66'>germ</text><rect x='90' y='24' width='68' height='60' rx='10' fill='var(--panel)'/><text x='124' y='50'>killed</text><text x='124' y='66'>germ</text><rect x='166' y='24' width='68' height='60' rx='10' fill='var(--panel)'/><text x='200' y='50'>a piece</text><text x='200' y='66'>of the germ</text><rect x='242' y='24' width='68' height='60' rx='10' fill='var(--panel)'/><text x='276' y='50'>mRNA</text><text x='276' y='66'>(recipe)</text><path d='M48 88 L160 126 M124 88 L160 126 M200 88 L160 126 M276 88 L160 126' stroke='var(--muted)' fill='none'/><rect x='92' y='128' width='136' height='34' rx='10' fill='var(--c4)' fill-opacity='0.25' stroke='var(--c4)'/><text x='160' y='150'>memory cells</text><text x='160' y='186' fill='var(--muted)'>when the real germ comes: secondary response</text></g></svg>",
+    "key": "Some vaccines protect for life, others fade over time. The flu virus changes every year, so the flu shot is updated every year."
+   },
+   {
+    "h": "Herd immunity",
+    "p": "If enough people are immune, the germ can't reach anyone new and the outbreak dies out. Babies and patients who can't be vaccinated are protected too. This is <b>herd immunity</b>. The share needed depends on how contagious the disease is.",
+    "svg": "<svg viewBox='0 0 320 200'><g stroke-width='1.2'><g fill='var(--c1)'><circle cx='40' cy='40' r='9'/><circle cx='80' cy='40' r='9'/><circle cx='160' cy='40' r='9'/><circle cx='200' cy='40' r='9'/><circle cx='280' cy='40' r='9'/><circle cx='40' cy='90' r='9'/><circle cx='120' cy='90' r='9'/><circle cx='240' cy='90' r='9'/><circle cx='280' cy='90' r='9'/><circle cx='80' cy='140' r='9'/><circle cx='160' cy='140' r='9'/><circle cx='200' cy='140' r='9'/><circle cx='240' cy='140' r='9'/></g><g fill='var(--panel)' stroke='var(--muted)'><circle cx='120' cy='40' r='9'/><circle cx='240' cy='40' r='9'/><circle cx='80' cy='90' r='9'/><circle cx='200' cy='90' r='9'/><circle cx='40' cy='140' r='9'/><circle cx='120' cy='140' r='9'/><circle cx='280' cy='140' r='9'/></g><circle cx='160' cy='90' r='9' fill='var(--c2)'/></g><g stroke='var(--c2)' stroke-width='1.5' stroke-dasharray='3 3'><line x1='160' y1='90' x2='200' y2='90'/><line x1='160' y1='90' x2='120' y2='90'/><line x1='160' y1='90' x2='160' y2='140'/></g><g font-size='11' fill='var(--ink)'><circle cx='40' cy='180' r='6' fill='var(--c1)'/><text x='50' y='184'>immune</text><circle cx='120' cy='180' r='6' fill='var(--panel)' stroke='var(--muted)'/><text x='130' y='184'>not immune</text><circle cx='230' cy='180' r='6' fill='var(--c2)'/><text x='240' y='184'>sick</text></g></svg>",
+    "key": "Roughly, a disease's R₀ is how many people one patient infects. The share needed is 1 − 1/R₀. Measles has an R₀ of 12-18, so the share is about 95%."
+   },
+   {
+    "h": "Antibiotics",
+    "once": {
+     "soru": "What happens if someone with the flu takes antibiotics?",
+     "secenekler": [
+      {
+       "yazi": "They don't work on the virus",
+       "dogru": true,
+       "neden": "Flu is a virus. Antibiotics only target structures found in bacteria, and viruses don't have them."
+      },
+      {
+       "yazi": "They recover faster",
+       "neden": "Antibiotics don't slow a virus. Needless use harms gut bacteria and fuels resistance."
+      },
+      {
+       "yazi": "The flu virus dies",
+       "neden": "Viruses have no cell wall and no ribosomes of their own. With nothing to hit, the antibiotic leaves the virus alone."
+      }
+     ]
+    },
+    "p": "<b>Antibiotics</b> target structures that bacteria have and human cells don't. Penicillin, for example, stops bacteria from building their cell wall. Viruses have no cell wall and no ribosomes of their own, so antibiotics don't work on colds or flu.",
+    "svg": "<svg viewBox='0 0 320 200'><g transform='translate(30 30)'><rect x='0' y='20' width='110' height='60' rx='30' fill='var(--c3)' fill-opacity='0.2' stroke='var(--c3)' stroke-width='4' stroke-dasharray='14 6'/><g fill='var(--c4)'><circle cx='32' cy='50' r='4'/><circle cx='56' cy='42' r='4'/><circle cx='78' cy='56' r='4'/></g><text x='55' y='110' font-size='11' fill='var(--ink)' text-anchor='middle'>bacterium: wall, ribosomes</text><text x='55' y='126' font-size='11' fill='var(--c3)' text-anchor='middle'>antibiotic has a target</text></g><g transform='translate(210 50)'><circle cx='40' cy='30' r='22' fill='var(--c2)' fill-opacity='0.2' stroke='var(--c2)' stroke-width='1.5'/><path d='M30 30 q10 -10 20 0 q-10 10 -20 0' fill='none' stroke='var(--c2)'/><text x='40' y='90' font-size='11' fill='var(--ink)' text-anchor='middle'>virus</text><text x='40' y='106' font-size='11' fill='var(--c2)' text-anchor='middle'>no target</text></g></svg>"
+   },
+   {
+    "h": "Antibiotic resistance",
+    "p": "In a group of bacteria, a few may resist an antibiotic by chance. The drug kills the rest, while the resistant ones survive and multiply. This is <b>natural selection</b>. Needless use and unfinished treatment speed the spread of resistant bacteria.",
+    "svg": "<svg viewBox='0 0 320 200'><defs><marker id='bg-ok2' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='6' markerHeight='6' orient='auto-start-reverse'><path d='M0 0 L10 5 L0 10 z' fill='var(--ink)'/></marker></defs><g stroke-width='1.2'><g fill='var(--c3)' fill-opacity='0.4' stroke='var(--c3)'><rect x='16' y='40' width='22' height='12' rx='6'/><rect x='44' y='60' width='22' height='12' rx='6'/><rect x='20' y='84' width='22' height='12' rx='6'/><rect x='56' y='100' width='22' height='12' rx='6'/><rect x='14' y='120' width='22' height='12' rx='6'/></g><rect x='60' y='36' width='22' height='12' rx='6' fill='var(--c2)' stroke='var(--c2)'/></g><g fill='var(--muted)' fill-opacity='0.25' stroke='var(--muted)' stroke-width='1.2'><rect x='126' y='40' width='22' height='12' rx='6'/><rect x='154' y='60' width='22' height='12' rx='6'/><rect x='130' y='84' width='22' height='12' rx='6'/><rect x='166' y='100' width='22' height='12' rx='6'/><rect x='124' y='120' width='22' height='12' rx='6'/></g><rect x='170' y='36' width='22' height='12' rx='6' fill='var(--c2)' stroke='var(--c2)'/><g fill='var(--c2)' stroke='var(--c2)'><rect x='236' y='40' width='22' height='12' rx='6'/><rect x='264' y='60' width='22' height='12' rx='6'/><rect x='240' y='84' width='22' height='12' rx='6'/><rect x='276' y='100' width='22' height='12' rx='6'/><rect x='234' y='120' width='22' height='12' rx='6'/><rect x='280' y='36' width='22' height='12' rx='6'/></g><g stroke='var(--ink)' stroke-width='1.5' marker-end='url(#bg-ok2)'><line x1='92' y1='86' x2='116' y2='86'/><line x1='202' y1='86' x2='226' y2='86'/></g><g font-size='11' fill='var(--ink)' text-anchor='middle'><text x='104' y='76'>drug</text><text x='214' y='76'>multiply</text><text x='48' y='160'>at first</text><text x='158' y='160'>after the drug</text><text x='268' y='160'>resistant population</text></g></svg>",
+    "key": "According to one study, resistant infections directly caused 1.27 million deaths worldwide in 2019 alone."
+   },
+   {
+    "h": "Summary",
+    "p": "• Skin, mucus and stomach acid are the first barrier; inflammation and phagocytes are the second line.<br>• An antibody binds only its own antigen; B and T cells carry out the specific defense.<br>• Memory cells speed up the secondary response, and vaccines use this.<br>• Antibiotics don't work on viruses, and misuse breeds resistance.",
+    "svg": "<svg viewBox='0 0 320 200'><g font-size='12' fill='var(--ink)'><rect x='10' y='14' width='300' height='34' rx='8' fill='var(--panel)'/><text x='22' y='36'>1st barrier: skin, mucus, acid</text><rect x='10' y='56' width='300' height='34' rx='8' fill='var(--c3)' fill-opacity='0.18'/><text x='22' y='78'>2nd line: inflammation, phagocytes</text><rect x='10' y='98' width='300' height='34' rx='8' fill='var(--c1)' fill-opacity='0.18'/><text x='22' y='120'>3rd line: antibodies, B and T cells</text><rect x='10' y='140' width='300' height='34' rx='8' fill='var(--c4)' fill-opacity='0.2'/><text x='22' y='162'>memory cells → vaccine</text></g></svg>"
+   }
+  ],
+  "quiz": [
+   {
+    "q": "A doctor won't give antibiotics to a patient with the flu. Why?",
+    "o": [
+     "Flu never goes away on its own",
+     "Flu is caused by a virus, and antibiotics don't work on viruses",
+     "Antibiotics shut down the immune system",
+     "Flu bacteria are always resistant"
+    ],
+    "a": 1,
+    "e": "Antibiotics target bacterial structures such as the cell wall and ribosomes. Viruses don't have these, so the drug is useless, and needless use also fuels resistance.",
+    "y": [
+     "Flu usually clears up on its own in about a week. The real reason is that it's caused by a virus.",
+     "",
+     "Antibiotics don't shut down the immune system. The problem is that they don't work on viruses.",
+     "Flu is caused by a virus, not a bacterium."
+    ]
+   },
+   {
+    "tur": "sirala",
+    "q": "What happens in someone who gets vaccinated? Put the steps in order.",
+    "ogeler": [
+     "The vaccine's antigen enters the body",
+     "The B cell that fits the antigen is selected and multiplies",
+     "Plasma cells make antibodies, memory cells form",
+     "When the real germ comes, a fast secondary response follows"
+    ],
+    "e": "The vaccine introduces the antigen, the matching B cell multiplies, and plasma and memory cells form. When the real germ arrives, memory cells launch a fast secondary response."
+   },
+   {
+    "tur": "sayi",
+    "q": "In a disease, each patient infects 4 people on average (R₀ = 4). What percentage of the population must be immune for herd immunity?",
+    "cevap": 75,
+    "birim": "%",
+    "e": "The share needed is 1 − 1/R₀: 1 − 1/4 = 0.75, or 75%. Above that, each patient infects fewer than one person on average and the outbreak dies out."
+   },
+   {
+    "tur": "eslestir",
+    "q": "Match each cell with its job.",
+    "ciftler": [
+     [
+      "Phagocyte",
+      "Engulfs and digests germs"
+     ],
+     [
+      "Plasma cell",
+      "Releases antibodies"
+     ],
+     [
+      "Cytotoxic T cell",
+      "Kills virus-infected cells"
+     ],
+     [
+      "Memory cell",
+      "Responds fast on the second encounter"
+     ]
+    ],
+    "e": "The phagocyte swallows germs, the plasma cell releases antibodies, the cytotoxic T cell kills infected cells, and the memory cell speeds up the secondary response."
+   }
+  ]
+ },
  "solunum": {
   "title": "Respiratory system",
   "summary": "How does air get in, and how are gases exchanged and carried?",

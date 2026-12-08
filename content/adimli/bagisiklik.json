@@ -1,0 +1,100 @@
+{
+ "id": "bagisiklik",
+ "ders": "biyoloji",
+ "konu": "bagisiklik",
+ "baslik": "Bağışıklık ve bulaşıcı hastalıklar",
+ "ozet": "Önce dene, sonra adını öğren. 100 kişilik bir kasabada salgını başlat, aşı oranını değiştir ve salgının nasıl söndüğünü kendin gör.",
+ "adimlar": [
+  {
+   "baslik": "Salgın laboratuvarı",
+   "metin": "100 kişilik bir kasabaya bulaşıcı bir hastalık geldi. Her hasta ortalama <b>R₀</b> kişiye bulaştırıyor. <b>Aşılı oranını</b> ve hastalığın bulaşıcılığını değiştir, kaç kişinin hastalandığına bak.",
+   "sahne": {
+    "tur": "sim-asi"
+   },
+   "deger": {
+    "R0": 3,
+    "asi": 0
+   },
+   "kontroller": [
+    {
+     "ad": "asi",
+     "etiket": "Aşılı oranı",
+     "min": 0,
+     "max": 100,
+     "adim": 5,
+     "onek": "%"
+    },
+    {
+     "ad": "R0",
+     "etiket": "R₀ (bulaşıcılık)",
+     "min": 1,
+     "max": 18,
+     "adim": 1
+    }
+   ],
+   "gorev": {
+    "tur": "kesfet",
+    "bulgular": [
+     {
+      "yazi": "R₀ = 3 iken <b>hiç aşı yokken</b> salgını izle.",
+      "hedef": {
+       "R0": 3,
+       "asi": 0
+      },
+      "coz": [
+       {
+        "R0": 3,
+        "asi": 0
+       }
+      ],
+      "tamam": "Aşı yokken kasabanın neredeyse tamamı hastalandı. Her hasta birden çok kişiye bulaştırdığı için salgın hızla büyüdü."
+     },
+     {
+      "yazi": "R₀ = 3 iken salgını <b>100 kişide 2'nin altına</b> indirecek en düşük aşı oranını bul.",
+      "hedef": {
+       "R0": 3,
+       "salgin": [
+        0,
+        2
+       ],
+       "asi": [
+        70,
+        70
+       ]
+      },
+      "coz": [
+       {
+        "R0": 3,
+        "asi": 70
+       }
+      ],
+      "tamam": "%70 aşıyla salgın söndü. Eşik 1 − 1/3, yani yaklaşık %67'dir. Bu oranın üstünde her hasta ortalama birden az kişiye bulaştırır."
+     },
+     {
+      "yazi": "Kızamık çok bulaşıcıdır: R₀'ı <b>15</b> yap ve salgını yine 2'nin altına indir.",
+      "hedef": {
+       "R0": 15,
+       "salgin": [
+        0,
+        2
+       ]
+      },
+      "coz": [
+       {
+        "R0": 15,
+        "asi": 95
+       }
+      ],
+      "tamam": "Kızamıkta salgını durdurmak için yaklaşık %95 aşı gerekir. Bu yüzden aşı oranı biraz düşünce kızamık salgınları hemen geri döner."
+     }
+    ]
+   },
+   "kart": 10
+  }
+ ],
+ "kapanis": [
+  "Aşı oranı arttıkça mikrop bulaşacak kişi bulamaz ve salgın söner.",
+  "Gereken oran 1 − 1/R₀ ile bulunur.",
+  "Hastalık ne kadar bulaşıcıysa sürü bağışıklığı için o kadar yüksek oran gerekir."
+ ]
+}

@@ -2,6 +2,32 @@
   "_not": "Uygulamanın sürüm notları. Sayfa: /updates/ (İngilizce) ve /tr/guncellemeler/ (Türkçe), components/SurumNotlari.tsx. Yeni sürüm: listenin EN ÜSTÜNE bir öğe ekle. Yalnızca tek platforma çıkan sürümde 'yayin' içine yalnızca o platformu yaz. Mağazada yayına girdiği gün 'yayin' içine o platformun tarihini yaz (YYYY-AA-GG). Tarihi boş olan platform sayfada 'mağaza onayında' görünür. İki platformun da tarihi boşsa sürüm 'yakında' etiketiyle görünür. Maddeler tam cümleyle yazılır (docs/DOGAL-TURKCE.md).",
   "surumler": [
     {
+      "surum": "1.4",
+      "yayin": { "ios": "", "android": "" },
+      "tr": {
+        "baslik": "Yeni ders: Yapay Zeka, yeni konu: Bağışıklık",
+        "maddeler": [
+          "Yeni bir ders açtık: Yapay Zeka. İlk konuda sohbet botlarının bir sonraki kelimeyi nasıl tahmin ettiğini canlı bir oyuncakla deniyorsun.",
+          "Biyolojiye yeni bir konu ekledik: Bağışıklık ve bulaşıcı hastalıklar. Canlı salgın laboratuvarında aşı oranını değiştirip salgının nasıl söndüğünü görebilirsin.",
+          "Artık seviye atlıyor ve rozet kazanıyorsun. Profil sayfanda seviyeni ve rozetlerini görebilirsin.",
+          "Haftada bir gün ders çalışamazsan seri dondurma serini korur.",
+          "İstersen uygulama her gün seçtiğin saatte sana kısa bir hatırlatma gönderir. Ayarlardan açıp kapatabilirsin.",
+          "Fizik, kimya ve biyoloji konularındaki metinleri sadeleştirdik ve bazı kavramları dünyada kullanılan biçimleriyle anlattık."
+        ]
+      },
+      "en": {
+        "baslik": "New subject: AI, new lesson: Immunity",
+        "maddeler": [
+          "We opened a new subject: AI. In the first lesson you play with a live toy model to see how chatbots predict the next word.",
+          "We added a new biology lesson: Immunity and infectious disease. In the live outbreak lab you change the vaccination rate and watch the outbreak die out.",
+          "You now level up and earn badges. Your profile shows your level and your badges.",
+          "A streak freeze protects your streak if you miss one day a week.",
+          "If you like, the app sends you a short daily reminder at the hour you choose. Turn it on or off in Settings.",
+          "We tightened the texts in physics, chemistry and biology lessons, removed leftover Turkish from the English lessons, and show which AP and IB units each lesson covers."
+        ]
+      }
+    },
+    {
       "surum": "1.3",
       "yayin": { "ios": "2026-12-01", "android": "2026-12-01" },
       "tr": {

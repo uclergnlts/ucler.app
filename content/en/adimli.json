@@ -20506,6 +20506,106 @@
   ],
   "soruOnce": true
  },
+ "bagisiklik": {
+  "id": "bagisiklik",
+  "ders": "biyoloji",
+  "konu": "bagisiklik",
+  "baslik": "Immunity and infectious disease",
+  "ozet": "Try first, then learn the name. Start an outbreak in a town of 100, change the vaccination rate and watch the outbreak die out yourself.",
+  "adimlar": [
+   {
+    "baslik": "Outbreak lab",
+    "metin": "A contagious disease has reached a town of 100 people. Each patient infects <b>R₀</b> people on average. Change the <b>vaccinated share</b> and how contagious the disease is, then see how many people get sick.",
+    "sahne": {
+     "tur": "sim-asi"
+    },
+    "deger": {
+     "R0": 3,
+     "asi": 0
+    },
+    "kontroller": [
+     {
+      "ad": "asi",
+      "etiket": "Vaccinated share",
+      "min": 0,
+      "max": 100,
+      "adim": 5,
+      "onek": "%"
+     },
+     {
+      "ad": "R0",
+      "etiket": "R₀ (contagiousness)",
+      "min": 1,
+      "max": 18,
+      "adim": 1
+     }
+    ],
+    "gorev": {
+     "tur": "kesfet",
+     "bulgular": [
+      {
+       "yazi": "With R₀ = 3 and <b>no vaccine at all</b>, watch the outbreak.",
+       "hedef": {
+        "R0": 3,
+        "asi": 0
+       },
+       "coz": [
+        {
+         "R0": 3,
+         "asi": 0
+        }
+       ],
+       "tamam": "Without vaccines, almost the whole town got sick. Each patient infected more than one person, so the outbreak grew fast."
+      },
+      {
+       "yazi": "With R₀ = 3, find the lowest vaccination rate that keeps the outbreak <b>under 2 in 100 people</b>.",
+       "hedef": {
+        "R0": 3,
+        "salgin": [
+         0,
+         2
+        ],
+        "asi": [
+         70,
+         70
+        ]
+       },
+       "coz": [
+        {
+         "R0": 3,
+         "asi": 70
+        }
+       ],
+       "tamam": "At 70% vaccinated, the outbreak died out. The threshold is 1 − 1/3, about 67%. Above it, each patient infects fewer than one person on average."
+      },
+      {
+       "yazi": "Measles is very contagious: set R₀ to <b>15</b> and get the outbreak under 2 again.",
+       "hedef": {
+        "R0": 15,
+        "salgin": [
+         0,
+         2
+        ]
+       },
+       "coz": [
+        {
+         "R0": 15,
+         "asi": 95
+        }
+       ],
+       "tamam": "Stopping measles takes about 95% vaccinated. That's why measles outbreaks return as soon as vaccination rates dip a little."
+      }
+     ]
+    },
+    "kart": 10
+   }
+  ],
+  "kapanis": [
+   "As the vaccinated share rises, the germ finds no one to infect and the outbreak dies out.",
+   "The share needed is 1 − 1/R₀.",
+   "The more contagious the disease, the higher the share needed for herd immunity."
+  ]
+ },
  "solunum": {
   "id": "solunum",
   "ders": "biyoloji",
