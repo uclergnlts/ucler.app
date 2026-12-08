@@ -12,7 +12,7 @@ import { Cizgi, FPS, HEAD, pop, SDefs } from '../ortak';
 import { Kronometre, Onay, rnd } from '../parca';
 import { arkaOlcek, CizgiArka, popo } from '../sessiz/komedi';
 import {
-  Alev, Dr, elKonum, ezilme, Fiskirma, GENIS, ik, io, IsiDalga, kamTransform, kameraYol, kf, lin, MutfakArka, Mutfak, Olcer, Poz, SahneEtiket, Tezgah, yakin, Yazilar, yumusat,
+  Alev, Dr, elKonum, Kam, ezilme, Fiskirma, GENIS, ik, io, IsiDalga, kamTransform, kameraYol, kf, lin, MutfakArka, Mutfak, Olcer, Poz, SahneEtiket, Tezgah, yakin, Yazilar, yumusat,
 } from '../sessiz/kit';
 
 export const S51K_SURE = 25.6;
@@ -116,11 +116,34 @@ const Balon: React.FC<{ d: BD; xr: number; sicak: number; t: number; is: number 
   const renk = su ? '#3A8FE0' : '#E8413A';
   return (
     <g transform={`translate(${d.x} ${d.y}) rotate(${d.r})`}>
-      <path d={`M0 0 L-4 7 H4 Z`} fill={renk} stroke={INK} strokeWidth={1.6} />
+      <defs>
+        <radialGradient id="bl-hava" cx="0.34" cy="0.3" r="0.8">
+          <stop offset="0" stopColor="#FF8A7C" />
+          <stop offset="0.45" stopColor="#E8413A" />
+          <stop offset="1" stopColor="#9E1F1A" />
+        </radialGradient>
+        <radialGradient id="bl-su" cx="0.34" cy="0.3" r="0.8">
+          <stop offset="0" stopColor="#8FD0FF" />
+          <stop offset="0.5" stopColor="#3A8FE0" />
+          <stop offset="1" stopColor="#1C4F96" />
+        </radialGradient>
+      </defs>
+      {/* boyun + düğüm */}
+      <path d={`M-3 4 Q0 ${8 + 4} -5 ${10} L5 10 Q0 12 3 4 Z`} fill={su ? '#2E78C8' : '#C8302A'} stroke={INK} strokeWidth={1.4} />
+      <path d={`M0 0 L-4.5 7 Q0 9 4.5 7 Z`} fill={su ? '#2E78C8' : '#C8302A'} stroke={INK} strokeWidth={1.6} />
+      <ellipse cx={0} cy={1.5} rx={2.6} ry={1.4} fill="#fff" opacity={0.35} />
       {su ? (
-        <path d={`M0 6 C${rx * 0.9} ${6 + ry * 0.2} ${rx * 1.08} ${cy + ry * 0.9} 0 ${cy + ry} C${-rx * 1.08} ${cy + ry * 0.9} ${-rx * 0.9} ${6 + ry * 0.2} 0 6 Z`} fill={renk} fillOpacity={0.55 + 0.25 * (1 - xr)} stroke={INK} strokeWidth={2.2} />
+        <path d={`M0 8 C${rx * 0.9} ${8 + ry * 0.2} ${rx * 1.08} ${cy + ry * 0.9} 0 ${cy + ry} C${-rx * 1.08} ${cy + ry * 0.9} ${-rx * 0.9} ${8 + ry * 0.2} 0 8 Z`} fill="url(#bl-su)" fillOpacity={0.7 + 0.2 * (1 - xr)} stroke={INK} strokeWidth={2.2} />
       ) : (
-        <ellipse cx={0} cy={cy} rx={rx} ry={ry} fill={renk} stroke={INK} strokeWidth={2.2} />
+        <g>
+          <path d={`M0 8 C${rx * 0.35} 8 ${rx} ${cy - ry * 0.75} ${rx} ${cy} C${rx} ${cy + ry * 0.62} ${rx * 0.52} ${cy + ry} 0 ${cy + ry} C${-rx * 0.52} ${cy + ry} ${-rx} ${cy + ry * 0.62} ${-rx} ${cy} C${-rx} ${cy - ry * 0.75} ${-rx * 0.35} 8 0 8 Z`} fill="url(#bl-hava)" stroke={INK} strokeWidth={2.2} />
+          {/* lastik gerilme çizgileri + kenar yansıması */}
+          <path d={`M${rx * 0.55} ${cy - ry * 0.55} Q${rx * 0.85} ${cy} ${rx * 0.6} ${cy + ry * 0.6}`} stroke="#FFB3A8" strokeWidth={1.6} fill="none" opacity={0.45} />
+          <path d={`M${-rx * 0.15} ${12} Q${-rx * 0.05} ${cy - ry * 0.5} ${-rx * 0.2} ${cy - ry * 0.2}`} stroke="#7A1410" strokeWidth={1.2} fill="none" opacity={0.35} />
+          <path d={`M${-rx * 0.9} ${cy + ry * 0.1} Q${-rx * 0.8} ${cy + ry * 0.7} ${-rx * 0.2} ${cy + ry * 0.95}`} stroke="#FFD3B0" strokeWidth={2} fill="none" opacity={0.25 + 0.5 * sicak} />
+          {/* ısınan noktada lastik incelir: açık renk leke büyür */}
+          {sicak > 0.02 && <ellipse cx={0} cy={cy + ry - 6} rx={rx * 0.36 * sicak + 2} ry={9 * sicak + 1} fill="#FFC2B0" opacity={0.6 * sicak} />}
+        </g>
       )}
       {su && d.boy > 0.3 && (
         <g opacity={0.6 + 0.4 * xr}>
@@ -344,8 +367,13 @@ const Kova: React.FC<{ on: boolean }> = ({ on }) =>
 
 const K_ALEV = yakin(MUM_X, ALEV_Y - 40, 7.2);
 const K_ALEV2 = yakin(MUM_X, ALEV_Y - 42, 8.0);
+const ORTA: Kam = { z: 2.2, F: [560, 1120], S: [540, 1060] };
+const ORTA2: Kam = { z: 2.3, F: [565, 1110], S: [540, 1060] };
 const kamera = (t: number) =>
   kameraYol(t, [
+    [-1.6, -1.0, GENIS, ORTA],
+    [-1.0, 0.9, ORTA, ORTA2],
+    [0.9, 1.4, ORTA2, GENIS],
     [2.2, 2.8, GENIS, K_ALEV],
     [2.8, 6.0, K_ALEV, K_ALEV2],
     [6.0, 6.6, K_ALEV2, GENIS],
@@ -372,7 +400,7 @@ const Sahne: React.FC<{ t: number }> = ({ t }) => {
   const xr = lin(k.z, 3.5, 6.5);
   const [ezx, ezy] = ezilme(tt, [[1.33, 1.3], [11.0, 0.6], [17.4, 0.5]]);
   const sicakHava = io(lin(tt, -0.2, 0.88));
-  const replay = tt > 2.8 && tt < 6.0;
+  const replay = tt > 2.5 && tt < 6.0;
   const ru = lin(tt, 3.0, 5.5);
   const is = lin(tt, 10.0, 16.5);
   const akis = io(lin(tt, 7.2, 7.35)) * (1 - io(lin(tt, 8.45, 8.6)));
@@ -434,7 +462,7 @@ const Sahne: React.FC<{ t: number }> = ({ t }) => {
         {replay ? (
           <g>
             <g opacity={0.9}>
-              {tt < 5.5 && <Balon d={{ x: TUT[0] + Math.sin(tt * 120) * 2 * lin(tt, 5.0, 5.48), y: TUT[1], r: 0, tur: 'hava', boy: 1 + 0.05 * lin(tt, 5.0, 5.48) }} xr={xr} sicak={ru} t={t} is={0} />}
+              {tt < 5.5 && <Balon d={{ x: TUT[0] + Math.sin(tt * 120) * 2 * lin(tt, 5.0, 5.48), y: TUT[1], r: 0, tur: 'hava', boy: Math.min(1, 0.2 + 0.8 * io(lin(tt, 2.5, 2.62))) + 0.05 * lin(tt, 5.0, 5.48) }} xr={xr} sicak={ru} t={t} is={0} />}
               <circle cx={TUT[0]} cy={TUT[1]} r={15 * S} fill={HEAD} opacity={tt < 5.5 ? 1 : 0} />
             </g>
           </g>
@@ -454,7 +482,9 @@ const Sahne: React.FC<{ t: number }> = ({ t }) => {
             ))}
           </g>
         )}
-        <PatlamaY x={TUT[0]} y={TUT[1] + 6 + B.ry} t={tt} ts={0.9} />
+        {tt < 2.2 && <PatlamaY x={TUT[0]} y={TUT[1] + 6 + B.ry} t={tt} ts={0.9} />}
+        {/* geri sarma: parçalar balona geri uçar */}
+        {tt >= 2.2 && tt < 2.5 && <PatlamaY x={TUT[0]} y={TUT[1] + 6 + B.ry} t={0.92 + (2.5 - tt) * 4.3} ts={0.9} />}
         {tt < 6.0 && <PatlamaY x={TUT[0]} y={TUT[1] + 6 + B.ry} t={tt} ts={5.5} yavas={2.2} />}
         {tt > 0.9 && tt < 2.4 && <Kalinti x={elKonum(p)[0]} y={elKonum(p)[1]} t={tt} />}
         <g opacity={1 - yakinlik}>
@@ -462,6 +492,24 @@ const Sahne: React.FC<{ t: number }> = ({ t }) => {
         </g>
       </g>
       <rect width={1080} height={1920} fill="url(#s-vig)" opacity={0.55} />
+      {/* geri sarma efekti: tarama çizgileri, renk kayması, büyük ◀◀ */}
+      {tt > 2.15 && tt < 2.85 && (() => {
+        const o = lin(tt, 2.15, 2.25) * (1 - lin(tt, 2.7, 2.85));
+        const fr = Math.floor(tt * 30);
+        return (
+          <g opacity={o}>
+            <rect width={1080} height={1920} fill="#3A2A6A" opacity={0.25} />
+            {Array.from({ length: 9 }, (_, i) => {
+              const yy = (rnd(fr * 13 + i) * 1920) | 0;
+              return <rect key={i} x={0} y={yy} width={1080} height={4 + rnd(fr + i * 7) * 16} fill="#fff" opacity={0.12 + rnd(fr * 3 + i) * 0.2} />;
+            })}
+            <g transform={`translate(540 960) scale(${1 + 0.06 * Math.sin(tt * 40)})`}>
+              <circle r={110} fill="#0B0D16" opacity={0.55} />
+              <path d="M10 -50 L-50 0 L10 50 Z M70 -50 L10 0 L70 50 Z" fill="#fff" transform="translate(-10 0)" />
+            </g>
+          </g>
+        );
+      })()}
       {replay && (
         <g opacity={lin(tt, 2.8, 3.0) * (1 - lin(tt, 5.8, 6.0))}>
           <rect x={790} y={470} width={200} height={56} rx={14} fill="#E8413A" />
