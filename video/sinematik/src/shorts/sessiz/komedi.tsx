@@ -6,6 +6,9 @@ import React from 'react';
 import { HEAD, HOOD, HOOD_D, JEANS } from '../ortak';
 import { lin } from './kit';
 
+/** Popo boyu (Üçler 9 Ara: 'çok büyük, biraz küçült'). */
+export const POPO_BOY = 0.8;
+
 /** Yay benzeri sönümlü titreşim: darbe anlarından sonra. */
 const yay = (t: number, vurus: [number, number][], faz: number) => {
   let j = 0;
@@ -95,7 +98,7 @@ export const CizgiArka: React.FC<{ x: number; y: number; s: number; sx: number; 
         {/* popo altında bacaklara düşen gölge */}
         <ellipse cx={20 * don} cy={hipY + 92} rx={130} ry={26} fill="#05070F" opacity={0.5} />
         {/* DEV POPO: önce iki yanağın dış çizgisi, sonra dolgular (tek parça siluet), sonra ayrıntılar */}
-        <g transform={`rotate(${sal + 2.2 * agirlik} 0 ${hipY - 40}) translate(${5 * agirlik + 3 * sal} ${cy + mY - 1.5 * Math.abs(sal)}) scale(${kalca} ${kalca}) translate(0 ${-cy})`}>
+        <g transform={`rotate(${sal + 2.2 * agirlik} 0 ${hipY - 40}) translate(${5 * agirlik + 3 * sal} ${cy + mY - 1.5 * Math.abs(sal)}) scale(${kalca * POPO_BOY} ${kalca * POPO_BOY}) translate(0 ${-cy})`}>
           {sira.map((k) => (
             <g key={`d${k}`} transform={trY(k)}>
               <ellipse cx={yanak[k].cx} cy={cy} rx={yanak[k].rx} ry={yanak[k].ry} fill="none" stroke="#0A0F1E" strokeWidth={8} />
@@ -254,7 +257,7 @@ export const popo = (tt: number, a0: number, sal: boolean) => {
 };
 
 /** Yan görünüm popo (Cizgi kalcaEk ile, yerel koordinat, yüz +x'e bakar): dönüşte popo kaybolmasın diye. */
-export const PopoYan: React.FC<{ t: number; vurus?: [number, number][]; olcek?: number; adim?: number }> = ({ t, vurus = [], olcek = 1, adim = 0 }) => {
+export const PopoYan: React.FC<{ t: number; vurus?: [number, number][]; olcek?: number; adim?: number }> = ({ t, vurus = [], olcek = POPO_BOY, adim = 0 }) => {
   const hipY = -250;
   const cx = -58;
   const cy = hipY + 6;
