@@ -10,7 +10,7 @@ import { fontDuz } from '../../fonts';
 import { INK } from '../../kit';
 import { Cizgi, FPS, HEAD, pop, SDefs } from '../ortak';
 import { Kronometre, Onay, rnd } from '../parca';
-import { arkaOlcek, CizgiArka, popo } from '../sessiz/komedi';
+import { arkaOlcek, CizgiArka, popo, PopoYan } from '../sessiz/komedi';
 import {
   Alev, Dr, elKonum, Kam, ezilme, Fiskirma, GENIS, ik, io, IsiDalga, kamTransform, kameraYol, kf, lin, MutfakArka, Mutfak, Olcer, Poz, SahneEtiket, Tezgah, yakin, Yazilar, yumusat,
 } from '../sessiz/kit';
@@ -73,8 +73,8 @@ const poz = (t0: number): Poz => {
 const pozY = yumusat(poz, SURE);
 /** Kafa silkeleme (yumuşatmadan sonra eklenir, hızlı salınım). */
 const silke = (t: number) => (t > 19.15 && t < 19.55 ? 14 * Math.sin((t - 19.15) * 2 * Math.PI * 6) * (1 - lin(t, 19.15, 19.55)) : 0);
-const ARKA_S51: [number, number, boolean, number?][] = [[-1.4, 1.06, true, 0.07], [7.15, 8.65, false]];
-const VURUS_S51: [number, number][] = [[-1.32, 0.1], [0.9, 0.16], [7.23, 0.1], [7.3, 0.07], [-25.6 + 24.2, 0]];
+const ARKA_S51: [number, number, boolean, number?][] = [[-2.2, 1.06, true, 0.07], [6.95, 8.75, false]];
+const VURUS_S51: [number, number][] = [[-2.12, 0.1], [0.9, 0.16], [1.33, 0.14], [7.03, 0.1], [7.3, 0.07], [18.45, 0.06], [19.05, 0.05]];
 const KOVA_DAMLA: { a: number; v: number; d: number }[] = Array.from({ length: 9 }, (_, i) => ({ a: -1.25 + rnd(i + 30) * 0.35, v: 0.9 + rnd(i + 40) * 0.2, d: rnd(i + 50) * 0.06 }));
 
 /* ---------------- balon durumu ---------------- */
@@ -420,10 +420,10 @@ const Sahne: React.FC<{ t: number }> = ({ t }) => {
         <Mum t={t} itme={tt > 0.9 && tt < 1.8 ? Math.exp(-(tt - 0.9) * 5) * (0.6 + 0.4 * Math.cos((tt - 0.9) * 25)) : tt > 5.5 && tt < 7 ? Math.exp(-(tt - 5.5) * 2.5) * 0.8 : 0} />
         {ao.yan > 0.001 && (
           <g transform={`translate(${p.x} ${p.y}) scale(${ezx * ao.yan} ${ezy}) translate(${-p.x} ${-p.y})`}>
-            <Cizgi {...p} />
+            <Cizgi {...p} kalcaEk={<PopoYan t={tt} vurus={VURUS_S51} adim={(tt > 6.6 && tt < 7.0) || (tt > 8.8 && tt < 9.3) ? 0.05 * Math.sin(tt * 2 * Math.PI * 3.6) : 0} />} />
           </g>
         )}
-        {ao.arka > 0.001 && <CizgiArka x={p.x} y={p.y} s={S} sx={-ao.arka} el={elKonum(p)} kalca={pp0.kalca} sal={pp0.sal} don={ao.don} t={tt} vurus={VURUS_S51} titresim={io(lin(tt, 7.85, 7.9)) * (1 - io(lin(tt, 8.3, 8.4)))} />}
+        {ao.arka > 0.001 && <CizgiArka x={p.x} y={p.y} s={S} sx={-ao.arka} el={elKonum(p)} kalca={pp0.kalca} sal={pp0.sal} salGec={pp0.salGec} don={ao.don} t={tt} vurus={VURUS_S51} titresim={io(lin(tt, 7.85, 7.9)) * (1 - io(lin(tt, 8.3, 8.4)))} />}
         {/* patlamadan sonra kafadan tüten duman */}
         {tt > 1.0 && tt < 2.6 &&
           [0, 1, 2].map((i) => {

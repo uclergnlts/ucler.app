@@ -89,13 +89,14 @@ export type CizgiProps = {
   nefes?: boolean;
   renk?: string;
   golge?: boolean;
+  kalcaEk?: React.ReactNode; // yan görünümde bacakların üstüne, gövdenin altına çizilir (ör. komedi popo)
 };
 
 const rad = (d: number) => (d * Math.PI) / 180;
 
 export const Cizgi: React.FC<CizgiProps> = ({
   x, y, s = 1, goz = 'acik', agiz = 'gulus', kas = 'duz', kolSol = [12, 10], kolSag = [12, 10], bacak = 0, egim = 0, bas = 0,
-  bakis = [0, 0], onluk = false, kapusonBasta = false, isik = 1, elSag, elSol, oturan = false, nefes = true, renk = HOOD, golge = true,
+  bakis = [0, 0], onluk = false, kapusonBasta = false, isik = 1, elSag, elSol, oturan = false, nefes = true, renk = HOOD, golge = true, kalcaEk,
 }) => {
   const f = useCurrentFrame();
   const br = nefes ? 1 + Math.sin(f / 9) * 0.008 : 1;
@@ -193,6 +194,7 @@ export const Cizgi: React.FC<CizgiProps> = ({
             <path d={`M${l.fx - 18} ${l.fy - 8} h${oturan ? 60 : 52}`} stroke="#11131C" strokeWidth={26} strokeLinecap="round" />
           </g>
         ))}
+        {kalcaEk}
         <g transform={`rotate(${egim} 0 ${hipY})`}>
           {/* arka kol */}
           <path d={`M${L.sx} ${L.sy} L${L.ex} ${L.ey} L${L.hx} ${L.hy}`} stroke={onluk ? '#E9EEF5' : renk} strokeWidth={armW} fill="none" strokeLinecap="round" strokeLinejoin="round" />

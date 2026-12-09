@@ -21,8 +21,8 @@ const yay = (t: number, vurus: [number, number][], faz: number) => {
  * el: uzanan kolun DÜNYA hedefi. don: 0 = tam arka, 1 = neredeyse profil (dönüş ara karesi).
  * kalca: genel popo ölçeği, sal: popo sallanma açısı, t: zaman (sn), vurus: [an, şiddet] darbeleri.
  */
-export const CizgiArka: React.FC<{ x: number; y: number; s: number; sx: number; el: [number, number]; kalca: number; sal: number; don?: number; t?: number; vurus?: [number, number][]; titresim?: number }> = ({
-  x, y, s, sx, el, kalca, sal, don = 0, t = 0, vurus = [], titresim = 0,
+export const CizgiArka: React.FC<{ x: number; y: number; s: number; sx: number; el: [number, number]; kalca: number; sal: number; don?: number; t?: number; vurus?: [number, number][]; titresim?: number; salGec?: number }> = ({
+  x, y, s, sx, el, kalca, sal, don = 0, t = 0, vurus = [], titresim = 0, salGec = 0,
 }) => {
   const hipY = -250;
   const shY = hipY - 210;
@@ -41,7 +41,7 @@ export const CizgiArka: React.FC<{ x: number; y: number; s: number; sx: number; 
   const cy = hipY + 4;
   const agirlik = Math.sin(t * 2 * Math.PI * 0.45); // ağırlık bir kalçadan ötekine geçer
   const iz = (k: number) =>
-    0.022 * Math.sin(t * 2 * Math.PI * 0.9 + k * 1.3) + 0.03 * agirlik * (k ? 1 : -1) + yay(t, vurus, k * 0.75) + 0.006 * sal * (k ? 1 : -1) + (k ? titresim * 0.035 * Math.sin(t * 190) : titresim * 0.012 * Math.sin(t * 190 + 1));
+    0.022 * Math.sin(t * 2 * Math.PI * 0.9 + k * 1.3) + 0.03 * agirlik * (k ? 1 : -1) + yay(t, vurus, k * 0.75) + 0.008 * salGec * (k ? 1 : -1) + (k ? titresim * 0.035 * Math.sin(t * 190) : titresim * 0.012 * Math.sin(t * 190 + 1));
   const govdeW = 1 - 0.22 * don;
   const yuz = lin(don, 0.3, 0.75);
   const cj = [iz(0), iz(1)];
@@ -95,7 +95,7 @@ export const CizgiArka: React.FC<{ x: number; y: number; s: number; sx: number; 
         {/* popo altında bacaklara düşen gölge */}
         <ellipse cx={20 * don} cy={hipY + 92} rx={130} ry={26} fill="#05070F" opacity={0.5} />
         {/* DEV POPO: önce iki yanağın dış çizgisi, sonra dolgular (tek parça siluet), sonra ayrıntılar */}
-        <g transform={`rotate(${sal + 2.2 * agirlik} 0 ${hipY - 40}) translate(${5 * agirlik} ${cy + mY}) scale(${kalca} ${kalca}) translate(0 ${-cy})`}>
+        <g transform={`rotate(${sal + 2.2 * agirlik} 0 ${hipY - 40}) translate(${5 * agirlik + 3 * sal} ${cy + mY - 1.5 * Math.abs(sal)}) scale(${kalca} ${kalca}) translate(0 ${-cy})`}>
           {sira.map((k) => (
             <g key={`d${k}`} transform={trY(k)}>
               <ellipse cx={yanak[k].cx} cy={cy} rx={yanak[k].rx} ry={yanak[k].ry} fill="none" stroke="#0A0F1E" strokeWidth={8} />
@@ -244,10 +244,48 @@ export const arkaOlcek = (tt: number, ARKA: [number, number, boolean, number?][]
   }
   return { yan, arka, don, a0, sal };
 };
-/** Popo zıplaması (görününce) ve salla=true ise ritimli sallanma. */
+/** Popo zıplaması (görününce) ve salla=true ise doğal sallanma: yavaş (1.25 Hz), küçük açı, yanaklar 0.09 sn geriden gelir. */
 export const popo = (tt: number, a0: number, sal: boolean) => {
   const u = tt - (a0 + 0.08);
   const zipla = u > 0 ? 0.08 * Math.exp(-u * 4.5) * Math.sin(u * 26) : 0;
-  const aci = sal && u > 0.25 ? 9 * Math.sin((u - 0.25) * 2 * Math.PI * 2.2) * lin(u, 0.25, 0.45) : 0;
-  return { kalca: 1 + zipla, sal: aci };
+  const f = 1.25;
+  const dalga = (v: number) => (sal && v > 0.25 ? 4.5 * Math.sin((v - 0.25) * 2 * Math.PI * f) * lin(v, 0.25, 0.9) : 0);
+  return { kalca: 1 + zipla, sal: dalga(u), salGec: dalga(u - 0.09) };
+};
+
+/** Yan görünüm popo (Cizgi kalcaEk ile, yerel koordinat, yüz +x'e bakar): dönüşte popo kaybolmasın diye. */
+export const PopoYan: React.FC<{ t: number; vurus?: [number, number][]; olcek?: number; adim?: number }> = ({ t, vurus = [], olcek = 1, adim = 0 }) => {
+  const hipY = -250;
+  const cx = -58;
+  const cy = hipY + 6;
+  const j = 0.02 * Math.sin(t * 2 * Math.PI * 0.9) + yay(t, vurus, 0.4) + adim;
+  return (
+    <g transform={`translate(-6 ${hipY}) scale(${olcek}) translate(6 ${-hipY})`}>
+      <defs>
+        <pattern id="pp-desen" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+          <path d="M0 0 V10" stroke="#fff" strokeWidth={1.4} opacity={0.06} />
+        </pattern>
+        <radialGradient id="pp-yan" cx="0.3" cy="0.3" r="0.85">
+          <stop offset="0" stopColor="#4A5E96" />
+          <stop offset="0.55" stopColor={JEANS} />
+          <stop offset="1" stopColor="#121931" />
+        </radialGradient>
+      </defs>
+      <g transform={`translate(${cx} ${cy - 8 * j}) scale(${1 + 0.5 * j} ${1 - j}) translate(${-cx} ${-cy})`}>
+        <ellipse cx={cx} cy={cy} rx={102} ry={98} fill="none" stroke="#0A0F1E" strokeWidth={8} />
+        <ellipse cx={cx} cy={cy} rx={102} ry={98} fill="url(#pp-yan)" />
+        <ellipse cx={cx} cy={cy} rx={102} ry={98} fill="url(#pp-desen)" />
+        <ellipse cx={cx - 30} cy={cy - 38} rx={30} ry={18} fill="#A9BDF0" opacity={0.2} transform={`rotate(-25 ${cx - 30} ${cy - 38})`} />
+        {/* arka cebin yandan görünen kenarı */}
+        <path d={`M${cx - 70} ${cy - 46} q-14 40 -4 74`} stroke="#E8B04C" strokeWidth={2.4} strokeDasharray="7 5" fill="none" opacity={0.75} />
+        <path d={`M${cx - 76} ${cy - 46} q-14 40 -4 74`} stroke="#0E1426" strokeWidth={3} fill="none" opacity={0.6} />
+        {/* yan dikiş + alt kıvrım */}
+        <path d={`M${cx + 40} ${cy - 70} q14 60 -6 ${130}`} stroke="#6F86C4" strokeWidth={2.4} strokeDasharray="8 6" fill="none" opacity={0.5} />
+        <path d={`M${cx - 60} ${cy + 60} Q${cx - 10} ${cy + 92} ${cx + 40} ${cy + 70}`} stroke="#0A0F1E" strokeWidth={5} fill="none" opacity={0.5} strokeLinecap="round" />
+      </g>
+      {/* kemer bandı + köprü */}
+      <path d={`M${cx - 92} ${hipY - 50} Q${cx} ${hipY - 62} ${cx + 110} ${hipY - 50} L${cx + 110} ${hipY - 28} Q${cx} ${hipY - 40} ${cx - 92} ${hipY - 28} Z`} fill="#1E2A4E" stroke="#0A0F1E" strokeWidth={3} />
+      <rect x={cx - 62} y={hipY - 56} width={12} height={30} rx={3} fill="#2A3760" stroke="#0A0F1E" strokeWidth={2} />
+    </g>
+  );
 };
