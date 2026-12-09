@@ -96,7 +96,7 @@ export const CizgiArka: React.FC<{ x: number; y: number; s: number; sx: number; 
           );
         })}
         {/* popo altında bacaklara düşen gölge */}
-        <ellipse cx={20 * don} cy={hipY + 92} rx={130} ry={26} fill="#05070F" opacity={0.5} />
+        <ellipse cx={20 * don} cy={hipY + 4 + 84 * POPO_BOY} rx={120 * POPO_BOY} ry={20} fill="#05070F" opacity={0.5} />
         {/* DEV POPO: önce iki yanağın dış çizgisi, sonra dolgular (tek parça siluet), sonra ayrıntılar */}
         <g transform={`rotate(${sal + 2.2 * agirlik} 0 ${hipY - 40}) translate(${5 * agirlik + 3 * sal} ${cy + mY - 1.5 * Math.abs(sal)}) scale(${kalca * POPO_BOY} ${kalca * POPO_BOY}) translate(0 ${-cy})`}>
           {sira.map((k) => (
