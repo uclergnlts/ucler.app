@@ -11,7 +11,11 @@ import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { fontDuz } from '../../fonts';
 import { INK } from '../../kit';
 import { Cizgi, FPS, HEAD, pop, SDefs } from '../ortak';
-import { ARKA_S50, arkaOlcek, CizgiArka, popo } from '../sessiz/komedi';
+import { arkaOlcek, CizgiArka, popo, PopoYan } from '../sessiz/komedi';
+/** Arka görünüm: dolumlarda; döngü sonundaki dolumda popo sallanır (ilk/son saniyeler). */
+const ARKA_S50: [number, number, boolean, number?][] = [[6.55, 7.7, false], [14.75, 15.85, true], [-1.3, -0.25, true]];
+/** Yan popo vuruşları: dönüş inişleri, masaya popo çarpması, kafein sarsıntısı. */
+const VURUS_YAN: [number, number][] = [[-0.12, 0.12], [4.42, 0.1], [7.82, 0.1], [12.82, 0.1], [20.62, 0.26], [21.97, 0.16], [22.25, 0.1]];
 import { Carpi, Onay, rnd } from '../parca';
 import { Toz, adim, Dr, ik, io, Kam, karis, kamTransform, lin, Olcer, Poz, Yazilar, yumusat } from '../sessiz/kit';
 
@@ -90,7 +94,7 @@ const poz = (t0: number): Poz => {
   const g = { ...g0, x: g0.x + carpma(t) };
   const [lx, ly] = elYerel(t, g.x, g.seg);
   const kolSag = ik(g.x, g.y, S, lx, ly, 1);
-  const base: Poz = { x: g.x, y: g.y, s: S, bacak: g.bacak, kolSag, kolSol: g.seg ? [20 - g.bacak * 1.2, 20] : [12, 10], golge: true, bakis: [0.8, 0.6] };
+  const base: Poz = { x: g.x, y: g.y, s: S, bacak: g.bacak, kolSag, kolSol: g.seg ? [-6 - g.bacak * 0.8, -28] : [-6, -30], golge: true, bakis: [0.8, 0.6] };
   if (t < 0) return { ...base, goz: 'acik', agiz: 'gulus', bakis: [1, 0.7] };
   if (t < 1.6) return { ...base, goz: 'mutlu', agiz: 'gulus', bakis: [1, 0.2] };
   if (t < 3.6) return { ...base, goz: 'sok', agiz: 'o', kas: 'kalkik', bakis: [0.6, 0.9] };
@@ -413,7 +417,7 @@ const Sahne: React.FC<{ t: number }> = ({ t }) => {
         })}
         {ao.yan > 0.001 && (
           <g transform={`translate(${p.x} 0) scale(${ys * ao.yan} 1) translate(${-p.x} 0)`}>
-            <Cizgi {...p} />
+            <Cizgi {...p} kalcaEk={<PopoYan t={tt} vurus={VURUS_YAN} adim={(() => { const g = govde(tt); return g.seg ? 0.05 * Math.sin((tt - g.seg.a) * g.seg.hz * Math.PI * 4) : 0; })()} />} />
           </g>
         )}
         {ao.arka > 0.001 && <CizgiArka x={p.x} y={p.y} s={S} sx={ao.arka} el={[hx, hy]} kalca={pp.kalca} sal={pp.sal} don={ao.don} t={tt} vurus={[[6.63, 0.1], [14.83, 0.1], [-1.22, 0.1]]} />}
