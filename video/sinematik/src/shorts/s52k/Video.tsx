@@ -12,7 +12,7 @@ import { fontDuz } from '../../fonts';
 import { INK } from '../../kit';
 import { Cizgi, FPS, HEAD, pop, SDefs } from '../ortak';
 import { Carpi, Onay, rnd } from '../parca';
-import { POPO_BOY, PopoYan } from '../sessiz/komedi';
+import { arkaOlcek, CizgiArka, popo, POPO_BOY, PopoYan } from '../sessiz/komedi';
 import { elKonum, ezilme, GENIS, ik, io, kamTransform, kameraYol, kf, Kivilcim, lin, MutfakArka, Mutfak, Olcer, Poz, Tezgah, yakin, Yazilar, yumusat } from '../sessiz/kit';
 
 export const S52K_SURE = 25.6;
@@ -90,6 +90,8 @@ const pozY = yumusat(poz, SURE);
 
 /* ---------------- komedi ---------------- */
 const VURUS: [number, number][] = [[0.88, 0.22], [1.27, 0.2], [12.1, 0.14], [6.5, 0.06], [9.3, 0.06]];
+/** Açılış: tabağı koyup başlatırken arkası dönük (popo sallanır), kıvılcımda irkilip döner. */
+const ARKA_S52: [number, number, boolean, number?][] = [[-2.15, 1.0, true, 0.07]];
 const HOP0 = 0.85;
 const HOP1 = 1.25;
 const hop = (tt: number) => (tt > HOP0 && tt < HOP1 ? -78 * Math.sin((Math.PI * (tt - HOP0)) / (HOP1 - HOP0)) : 0);
@@ -291,6 +293,8 @@ const Sahne: React.FC<{ t: number }> = ({ t }) => {
   const icTabak = tt >= -1.3 && tt < 17.55;
   const [ezx, ezy] = ezilme(tt, [[HOP1, 0.9], [10.4, 0.5], [12.1, 0.35]]);
   const hy = hop(tt);
+  const ao = arkaOlcek(tt, ARKA_S52);
+  const pp0 = popo(tt, ao.a0, ao.sal);
   const sk = sikis(tt);
   const olcek = POPO_BOY * (1 - 0.16 * sk) * (1 + sk * 0.012 * Math.sin(t * 2 * Math.PI * 14));
   const tabakIc = (
@@ -316,9 +320,16 @@ const Sahne: React.FC<{ t: number }> = ({ t }) => {
         <Bardak catal={cY === 'kap'} kasik={kY === 'kap'} />
         <Mikrodalga t={t} acik={kapi(tt)} calis={calis} ic={tabakIc} xr={xr} />
         {kivilcim && <rect x={PENC.x0} y={PENC.y0} width={PENC.x1 - PENC.x0} height={PENC.y1 - PENC.y0} fill="#BFE6FF" opacity={Math.max(0, Math.sin(t * 41)) * 0.18} />}
-        <g transform={`translate(0 ${hy}) translate(${p.x} ${p.y}) scale(${ezx} ${ezy}) translate(${-p.x} ${-p.y})`}>
-          <Cizgi {...p} kalcaEk={<PopoYan t={tt} vurus={VURUS} olcek={olcek} adim={dans(tt)} />} />
-        </g>
+        {ao.yan > 0.001 && (
+          <g transform={`translate(0 ${hy}) translate(${p.x} ${p.y}) scale(${ezx * ao.yan} ${ezy}) translate(${-p.x} ${-p.y})`}>
+            <Cizgi {...p} kalcaEk={<PopoYan t={tt} vurus={VURUS} olcek={olcek} adim={dans(tt)} />} />
+          </g>
+        )}
+        {ao.arka > 0.001 && (
+          <g transform={`translate(0 ${hy})`}>
+            <CizgiArka x={p.x} y={p.y} s={S} sx={-ao.arka} el={elKonum(p)} kalca={pp0.kalca} sal={pp0.sal} salGec={pp0.salGec} don={ao.don} t={tt} vurus={[[-2.05, 0.1], [0.88, 0.22]]} />
+          </g>
+        )}
         {hy < -1 && <ellipse cx={p.x} cy={M.zemin} rx={90 * (1 + hy / 300)} ry={10} fill="#000" opacity={0.18} />}
         {sk > 0.05 && [0, 1].map((i) => (
           <path key={`ter${i}`} d={`M${p.x + 30 + i * 34} ${p.y - 600 + i * 14} q-7 12 0 16 q7 -4 0 -16 z`} fill="#8FD3FF" stroke={INK} strokeWidth={1.5} opacity={sk * (0.7 + 0.3 * Math.sin(t * 6 + i))} transform={`translate(0 ${((t * 40 + i * 20) % 30)})`} />

@@ -13,7 +13,7 @@ import { INK } from '../../kit';
 import { Cizgi, FPS, HEAD, pop, SDefs } from '../ortak';
 import { arkaOlcek, CizgiArka, popo, PopoYan } from '../sessiz/komedi';
 /** Arka görünüm: dolumlarda; döngü sonundaki dolumda popo sallanır (ilk/son saniyeler). */
-const ARKA_S50: [number, number, boolean, number?][] = [[6.55, 7.7, false], [14.75, 15.85, true], [-1.3, -0.25, true]];
+const ARKA_S50: [number, number, boolean, number?][] = [[6.55, 7.7, false], [14.75, 15.85, true], [-1.75, -0.25, true]];
 /** Yan popo vuruşları: dönüş inişleri, masaya popo çarpması, kafein sarsıntısı. */
 const VURUS_YAN: [number, number][] = [[-0.12, 0.12], [4.42, 0.1], [7.82, 0.1], [12.82, 0.1], [20.62, 0.26], [21.97, 0.16], [22.25, 0.1]];
 import { Carpi, Onay, rnd } from '../parca';
@@ -420,7 +420,7 @@ const Sahne: React.FC<{ t: number }> = ({ t }) => {
             <Cizgi {...p} kalcaEk={<PopoYan t={tt} vurus={VURUS_YAN} adim={(() => { const g = govde(tt); return g.seg ? 0.05 * Math.sin((tt - g.seg.a) * g.seg.hz * Math.PI * 4) : 0; })()} />} />
           </g>
         )}
-        {ao.arka > 0.001 && <CizgiArka x={p.x} y={p.y} s={S} sx={ao.arka} el={[hx, hy]} kalca={pp.kalca} sal={pp.sal} don={ao.don} t={tt} vurus={[[6.63, 0.1], [14.83, 0.1], [-1.22, 0.1]]} />}
+        {ao.arka > 0.001 && <CizgiArka x={p.x} y={p.y} s={S} sx={ao.arka} el={[hx, hy]} kalca={pp.kalca} sal={pp.sal} don={ao.don} t={tt} vurus={[[6.63, 0.1], [14.83, 0.1], [-1.66, 0.12], [-0.9, 0.06]]} />}
         {/* bitkiye sıçrayan kahve */}
         {tt > SICRA_A && tt < SICRA_B && (() => {
           const q = pozY(SICRA_A);
