@@ -448,3 +448,43 @@ export const S53K: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+/* ---------------- kısa sürüm (15-18 sn kuralı): eski zamana eşleme + sonda kaydedilecek bilgi ---------------- */
+/** [eskiA, eskiB, yeni süre]: kaynama yakın planı hızlanır, içme kısmı atlanır (el iki uçta da ağızda). */
+const KISA: [number, number, number][] = [[0, 6.2, 6.2], [6.2, 11.0, 3.4], [11.0, 14.35, 3.35], [16.15, 21.6, 5.45]];
+export const S53KK_SURE = KISA.reduce((a, k) => a + k[2], 0);
+export const S53KK_FRAMES = Math.round(S53KK_SURE * FPS);
+export const kisaEski = (tn: number) => {
+  let a0 = 0;
+  for (const [a, b, d] of KISA) {
+    if (tn < a0 + d) return a + ((tn - a0) / d) * (b - a);
+    a0 += d;
+  }
+  return SURE - 1e-6;
+};
+const Bilgi: React.FC<{ t: number }> = ({ t }) => {
+  const tt = dt(t);
+  const o = Math.min(lin(tt, 16.45, 16.75), 1 - lin(tt, 18.75, 18.95));
+  if (o <= 0) return null;
+  const s = 0.9 + 0.1 * io(lin(tt, 16.45, 16.75));
+  return (
+    <svg viewBox="0 0 1080 1920" width="100%" height="100%" style={{ position: 'absolute', inset: 0 }}>
+      <g opacity={o} transform={`translate(540 370) scale(${s}) translate(-540 -520)`}>
+        <rect x={110} y={400} width={860} height={250} rx={34} fill="#FFF8E6" stroke={INK} strokeWidth={5} />
+        <text x={540} y={485} textAnchor="middle" fontFamily={fontDuz} fontWeight={900} fontSize={52} fill="#E8413A">Paper ignites at ~230°C</text>
+        <text x={540} y={560} textAnchor="middle" fontFamily={fontDuz} fontWeight={900} fontSize={52} fill="#1E6FB8">Boiling water stays at 100°C</text>
+        <text x={540} y={620} textAnchor="middle" fontFamily={fontDuz} fontWeight={700} fontSize={34} fill={INK}>Water in the cup = no fire.</text>
+      </g>
+    </svg>
+  );
+};
+export const S53KK: React.FC = () => {
+  const t = kisaEski(useCurrentFrame() / FPS);
+  return (
+    <AbsoluteFill style={{ background: '#0B0D16' }}>
+      <Sahne t={t} />
+      <Yazilar t={t} sure={SURE} liste={YAZILAR} />
+      <Bilgi t={t} />
+    </AbsoluteFill>
+  );
+};
