@@ -1,0 +1,21 @@
+// Cloudflare Workers yayını (2026-12-12). Vercel Hobby takımı kullanım sınırı yüzünden durdurulunca ücretsiz ana yayın yeri.
+// Site tamamen statik: `npm run build` çıktısı (out/) Workers static assets olarak sunulur, bu istekler ücretsiz ve sınırsızdır.
+// Yalnız /video/* ve /v/* yolları Worker'a gider ve R2'deki ucler-videolar kovasından okunur (eski vercel.json rewrite'ının karşılığı).
+// Workers Builds ayarı: build komutu `npm run build`, deploy komutu `npx wrangler deploy`.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "ucler-app",
+  "main": "./cloudflare/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./out",
+    "binding": "ASSETS",
+    "html_handling": "force-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/video/*", "/v/*"]
+  },
+  "r2_buckets": [
+    { "binding": "VIDEOLAR", "bucket_name": "ucler-videolar" }
+  ],
+  "observability": { "enabled": true }
+}
