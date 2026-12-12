@@ -344,9 +344,10 @@ const Matkap: React.FC<{ v: number; deg: number; bukul?: number }> = ({ v, deg, 
       ))}
       <rect x={-300} y={-300} width={1700} height={2500} fill="#FF5A1A" opacity={v * 0.35 + 0.05 * Math.sin(f / 4)} style={{ mixBlendMode: 'screen' }} />
       {/* dev matkap ucu (yüzlü) */}
-      <path d={`M540 -300 Q540 ${700 - bukul * 200} ${540 + bukul * 260} ${800 + bukul * 60}`} stroke={INK} strokeWidth={112} fill="none" />
-      <path d={`M540 -300 Q540 ${700 - bukul * 200} ${540 + bukul * 260} ${800 + bukul * 60}`} stroke="#9AA6BE" strokeWidth={100} fill="none" />
-      <g transform={`translate(${540 + bukul * 300} ${1050 + bukul * 40}) rotate(${-bukul * 55})`}>
+      <path d={`M540 -300 Q540 ${700 - bukul * 100} ${540 + bukul * 260} ${800 + Math.abs(bukul) * 140}`} stroke={INK} strokeWidth={112} fill="none" />
+      <path d={`M540 -300 Q540 ${700 - bukul * 100} ${540 + bukul * 260} ${800 + Math.abs(bukul) * 140}`} stroke="#9AA6BE" strokeWidth={100} fill="none" />
+      {/* uç, gövdenin bittiği noktaya ve oradaki yöne sabit: bükülünce birlikte döner */}
+      <g transform={`translate(${540 + bukul * 260} ${800 + Math.abs(bukul) * 140}) rotate(${(Math.atan2(800 + Math.abs(bukul) * 140 - (700 - bukul * 100), bukul * 260) * 180) / Math.PI - 90}) translate(0 250)`}>
         <circle r={260} fill="#FF7A2A" opacity={v * 0.6} filter="url(#s-glow)" />
         <path d="M-160 -260 h320 l-160 420 z" fill={v > 0.4 ? '#FF6A3A' : '#C9D2E3'} stroke={INK} strokeWidth={8} />
         <path d="M-100 -210 l200 60 M-60 -110 l140 40" stroke={INK} strokeWidth={6} opacity={0.4} />
