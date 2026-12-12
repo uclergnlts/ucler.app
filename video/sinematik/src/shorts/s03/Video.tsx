@@ -10,6 +10,7 @@ import { fontDuz as fontFamily } from '../../fonts';
 import { clamp, INK } from '../../kit';
 import { ap, Cizgi, Kadraj, lerp, makeShort, pop, spring, useAt, useTt, Zerre , T, Sayi } from '../ortak';
 import raw from './words.json';
+import { arkaOlcek, CizgiArka, popo } from '../sessiz/komedi';
 import rawTr from './words-tr.json';
 
 const WORDS = raw as Word[];
@@ -197,6 +198,47 @@ const S1: React.FC = () => {
       <Uzay />
       <Dunya x={540} y={1900} r={900} kas={0.6 + 0.4 * Math.sin(f / 8)} rot={f * 0.05} />
       <Cizgi x={540} y={1010} s={0.95} goz="mutlu" agiz="sirit" kapusonBasta kolSag={[60, 50]} kolSol={[20, 10]} elSag={<g transform="translate(10 -20)"><Kurek s={1.1} r={-25} /></g>} />
+    </Kadraj>
+  );
+};
+
+/** 1K · Komedi (Üçler 12 Ara): açılışta arkası dönük kazıyor, koca popo her kürekte sallanır, toprak omzunun üstünden uçar; sonra döner. */
+const ARKA_S1K: [number, number, boolean, number?][] = [[-1, 1.0, true, 0.07]];
+const KAZ = 0.46; // kürek ritmi (sn)
+const S1K: React.FC = () => {
+  const f = useCurrentFrame();
+  const t = f / 30;
+  const ao = arkaOlcek(t, ARKA_S1K);
+  const pp = popo(t, -1, ao.sal);
+  const faz = (t % KAZ) / KAZ;
+  const kaz = Math.sin(faz * Math.PI * 2);
+  const el: [number, number] = [618 + 18 * kaz, 800 + 70 * kaz];
+  const vurus: [number, number][] = Array.from({ length: 4 }, (_, i) => [i * KAZ + KAZ * 0.75, 0.09] as [number, number]);
+  return (
+    <Kadraj zoom={[1.0, 1.08]} origin={[540, 1000]}>
+      <Uzay />
+      <Dunya x={540} y={1900} r={900} kas={0.6 + 0.4 * Math.sin(f / 8)} rot={f * 0.05} />
+      {ao.yan > 0.001 && (
+        <g transform={`translate(540 0) scale(${ao.yan} 1) translate(-540 0)`}>
+          <Cizgi x={540} y={1010} s={0.95} goz="mutlu" agiz="sirit" kapusonBasta kolSag={[60, 50]} kolSol={[20, 10]} elSag={<g transform="translate(10 -20)"><Kurek s={1.1} r={-25} /></g>} />
+        </g>
+      )}
+      {ao.arka > 0.001 && (
+        <g>
+          {/* kürek: elin altında, toprağa girip çıkar */}
+          <g transform={`translate(${el[0] + 10} ${el[1] + 40}) rotate(${-15 + 20 * kaz})`}><Kurek s={1.0} r={0} /></g>
+          <CizgiArka x={540} y={1010} s={0.95} sx={-ao.arka} el={el} kalca={pp.kalca} sal={pp.sal} salGec={pp.salGec} don={ao.don} t={t} vurus={vurus} />
+          {/* omzun üstünden uçan toprak */}
+          {Array.from({ length: 4 }, (_, i) => {
+            const ts = i * KAZ + KAZ * 0.8;
+            const u = (t - ts) / 0.55;
+            if (u < 0 || u > 1) return null;
+            return [0, 1, 2].map((j) => (
+              <circle key={`tp${i}-${j}`} cx={640 - u * (260 + j * 60)} cy={980 - 420 * u * (1 - u) * 4 * (0.25 + j * 0.05) + u * u * 60} r={14 - j * 3} fill={j === 1 ? '#6B4A36' : '#8C5E3E'} stroke={INK} strokeWidth={3} opacity={1 - u * 0.3} />
+            ));
+          })}
+        </g>
+      )}
     </Kadraj>
   );
 };
@@ -450,6 +492,10 @@ const AYAR: Parameters<typeof makeShort>[0] = {
 const short = makeShort(AYAR);
 
 export const S03 = short.Comp;
+/** Komedi sürümü: açılış ve kapanış S1K (arkası dönük kazma + koca popo). */
+const shortK = makeShort({ ...AYAR, plan: AYAR.plan.map((p) => (p.C === S1 ? { ...p, C: S1K } : p)) });
+export const S03K = shortK.Comp;
+export const S03K_FRAMES = shortK.frames;
 export const S03_FRAMES = short.frames;
 
 /** Türkçe sürüm (Instagram): aynı sahneler, Türkçe ses, çapalar EN kelime -> TR kelime. */
