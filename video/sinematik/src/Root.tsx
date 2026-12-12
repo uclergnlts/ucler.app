@@ -48,6 +48,7 @@ import { S52, S52_FRAMES } from './shorts/s52/Video';
 import { S52K, S52K_FRAMES } from './shorts/s52k/Video';
 import { S53, S53_FRAMES } from './shorts/s53/Video';
 import { S53K, S53K_FRAMES, S53KK, S53KK_FRAMES } from './shorts/s53k/Video';
+import { S49K, S49K_FRAMES } from './shorts/s49k/Video';
 import { S54, S54_FRAMES } from './shorts/s54/Video';
 import { S20, S20_FRAMES } from './shorts/s20/Video';
 import { S21, S21_FRAMES } from './shorts/s21/Video';
@@ -118,6 +119,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="S53" component={S53} durationInFrames={S53_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="S53K" component={S53K} durationInFrames={S53K_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="S53KK" component={S53KK} durationInFrames={S53KK_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="S49K" component={S49K} durationInFrames={S49K_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="S54" component={S54} durationInFrames={S54_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="S20" component={S20} durationInFrames={S20_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="S21" component={S21} durationInFrames={S21_FRAMES} fps={30} width={1080} height={1920} />
