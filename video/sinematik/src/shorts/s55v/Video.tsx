@@ -1,6 +1,6 @@
 /**
  * S-55V (komedi, Üçler 12 Ara 2026 senaryosu "Your Butt Is a 3D Printer"): koca popolu vombat tuvalette ıkınır,
- * küp kaka popo taşınca klozete değil yere düşer (CLUNK + oyun-bloğu sesi), koala oda arkadaşı kapıda donup kalır:
+ * küp kaka popo taşınca klozete değil yere düşer (CLUNK + oyun-bloğu sesi), koca popolu Çizgi kapıda donup kalır:
  * "Bro... why does your butt sound like a video game?". Kamera geri çekilir: bütün ev küplerden. Vombat: "In this economy?
  * I'm building my own house." Sonda freeze frame + kaydedilecek bilgi (Yang vd., Soft Matter 2021: günde 80-100 küp).
  * DÖNGÜ: 15.95 sn'de vombat yeniden ıkınmaya döner (tl = t - 18), freeze 16.1-17.7 arası tl = -0.3'te durur; 18 sn = 0 sn.
@@ -8,8 +8,9 @@
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { fontDuz } from '../../fonts';
-import { FPS } from '../ortak';
-import { io, lin } from '../sessiz/kit';
+import { Cizgi, FPS, SDefs } from '../ortak';
+import { PopoYan } from '../sessiz/komedi';
+import { ik, io, lin } from '../sessiz/kit';
 import AGIZ from './agiz.json';
 
 export const S55V_SURE = 18;
@@ -21,7 +22,7 @@ const FREEZE1 = 17.7;
 const DONUS = 15.95;
 /** Döngü zamanı: açılış (0-3) ve kapanış (15.95-18) aynı ıkınma çekimini paylaşır. */
 const tlOf = (t: number) => (t < DONUS ? t : t < FREEZE0 ? t - 16.4 : t < FREEZE1 ? -0.3 : t - 18);
-const L1 = 6.3; // koala repliği
+const L1 = 6.4; // Çizgi repliği
 const L2 = 13.3; // vombat repliği
 const agiz = (t: number, bas: number, dizi: number[]) => {
   const i = Math.floor((t - bas) * FPS);
@@ -63,7 +64,7 @@ const SEAT_Y = 680;
 const SEAT_X0 = 300;
 const SEAT_X1 = 565;
 const VX = 395; // vombatın oturma noktası
-const KX = 1150; // koala
+const KX = 1150; // Çizgi
 const KUP_X = 205; // düşen küp merkezi x
 
 /* ================================================================ desenler ================================================================ */
@@ -346,70 +347,49 @@ const vPoz = (t: number, tl: number): VPoz => {
   return { ...base, goz: 'duz', bak: [0, 0.1], don, agiz: agiz(t, L2, AGIZ.k2), kol, kirp: t > 14.25 && t < 14.38 ? 1 : 0 };
 };
 
-/* ================================================================ koala ================================================================ */
-const Koala: React.FC<{ x: number; y: number; s: number; t: number; agz: number; firca: boolean; kirp: boolean; kopuk: number }> = ({ x, y, s, t, agz, firca, kirp, kopuk }) => {
-  const nefes = Math.sin(t * 2 * Math.PI * 0.4) * 4;
-  const gx = [-88, 14];
+/* ================================================================ Çizgi (oda arkadaşı) ================================================================ */
+/** Kapıda donup kalan Çizgi: diş fırçası ağızda, koca popo (yan görünüm, sağda: yüzü vombata dönük). */
+const CS = 0.95;
+const CizgiKapi: React.FC<{ t: number; agz: number; firca: boolean; kirp: boolean; kopuk: number }> = ({ t, agz, firca, kirp, kopuk }) => {
+  const mx = KX + 6 * CS;
+  const my = ZEMIN - 512 * CS;
+  const kolSag = ik(KX, ZEMIN, CS, mx + 26 * CS, my + 8 * CS, 1);
+  const agizT: 'acik' | 'o' | 'duz' = agz > 0.45 ? 'acik' : agz > 0.12 ? 'o' : 'duz';
+  const vurus: [number, number][] = [[6.25, 0.2], [6.67, 0.1], [L1 + 1.0, 0.06], [L1 + 2.0, 0.06]];
   return (
-    <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <ellipse cx={0} cy={4} rx={130} ry={18} fill="#000" opacity={0.3} />
-      {/* ayaklar */}
-      <ellipse cx={-50} cy={-14} rx={46} ry={22} fill="#5C6372" stroke={OL} strokeWidth={5} />
-      <ellipse cx={48} cy={-14} rx={46} ry={22} fill="#5C6372" stroke={OL} strokeWidth={5} />
-      {/* gövde */}
-      <ellipse cx={0} cy={-235 + nefes * 0.3} rx={118} ry={205} fill="url(#v-kgri)" stroke={OL} strokeWidth={6} />
-      <ellipse cx={-18} cy={-215} rx={72} ry={145} fill="#ECE8DF" opacity={0.9} />
-      {/* havlu (omuzda) */}
-      <path d="M40 -400 Q100 -420 120 -360 L118 -210 Q96 -196 78 -214 L80 -350 Q62 -380 34 -372 Z" fill="#8FD3E8" stroke={OL} strokeWidth={5} strokeLinejoin="round" />
-      <path d="M86 -240 h30 M86 -226 h30" stroke="#fff" strokeWidth={4} opacity={0.8} />
-      {/* kol: fırçayı tutan el ağızda donmuş */}
-      <path d="M-70 -350 L-140 -300 L-112 -432" stroke={OL} strokeWidth={50} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M-70 -350 L-140 -300 L-112 -432" stroke="#8E95A3" strokeWidth={38} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      {/* baş */}
-      <g transform={`translate(0 ${nefes})`}>
-        {[[-122, -578], [104, -584]].map(([ex, ey], i) => (
-          <g key={i}>
-            <circle cx={ex} cy={ey} r={66} fill="#8E95A3" stroke={OL} strokeWidth={6} />
-            <circle cx={ex + (i ? 6 : -6)} cy={ey + 4} r={44} fill="#EFEBE3" />
-            {Array.from({ length: 7 }).map((_, k) => {
-              const a = (k / 7) * Math.PI * 2 + i;
-              return <circle key={k} cx={ex + Math.cos(a) * 50} cy={ey + Math.sin(a) * 50} r={9} fill="#EFEBE3" />;
-            })}
+    <g>
+      <Cizgi
+        x={KX}
+        y={ZEMIN}
+        s={CS}
+        goz={kirp ? 'kapali' : 'sok'}
+        agiz={agz > 0.05 || !firca ? agizT : 'duz'}
+        kas="kalkik"
+        bakis={[-1, 0.2]}
+        kolSag={kolSag}
+        kolSol={[14, 8]}
+        kalcaEk={
+          <g transform="scale(-1 1)">
+            <PopoYan t={t} vurus={vurus} />
           </g>
-        ))}
-        <ellipse cx={-10} cy={-505} rx={124} ry={104} fill="url(#v-kgri)" stroke={OL} strokeWidth={6} />
-        {/* gözler: dehşet */}
-        {gx.map((ex, i) =>
-          kirp ? (
-            <path key={i} d={`M${ex - 16} -528 h32`} stroke={OL} strokeWidth={6} strokeLinecap="round" />
-          ) : (
-            <g key={i}>
-              <circle cx={ex} cy={-528} r={24} fill="#fff" stroke={OL} strokeWidth={4} />
-              <circle cx={ex - 8} cy={-526} r={5.5} fill="#111" />
+        }
+        elSag={
+          firca ? (
+            <g transform="rotate(-6)">
+              <rect x={-86} y={-7} width={110} height={14} rx={7} fill="#3E8EE8" stroke={OL} strokeWidth={3} />
             </g>
-          ),
-        )}
-        <path d="M-114 -572 q22 -14 44 -4 M-6 -574 q22 -12 42 0" stroke={OL} strokeWidth={6} fill="none" strokeLinecap="round" />
-        {/* burun */}
-        <ellipse cx={-36} cy={-488} rx={34} ry={50} fill="#2E2A2E" stroke={OL} strokeWidth={4} />
-        <ellipse cx={-46} cy={-506} rx={10} ry={16} fill="#fff" opacity={0.25} />
-        {/* ağız + köpük */}
-        <ellipse cx={-38} cy={-424} rx={18 + 6 * agz} ry={5 + 16 * agz} fill="#3A1414" stroke={OL} strokeWidth={4} />
-        {kopuk > 0 &&
-          [[-66, -428, 11], [-58, -412, 9], [-14, -420, 10], [-20, -404, 8], [-40, -404, 9], [-76, -416, 7]].map(([fx, fy, r], i) => (
-            <circle key={i} cx={fx} cy={fy} r={r} fill="#fff" stroke="#B8C6D6" strokeWidth={2} />
+          ) : null
+        }
+      />
+      {kopuk > 0 && (
+        <g>
+          {[[-26, -4, 11], [-12, 10, 9], [16, 4, 10], [26, -8, 8], [0, 14, 9], [-30, 10, 7]].map(([fx, fy, r], i) => (
+            <circle key={i} cx={mx + fx} cy={my + fy} r={r} fill="#fff" stroke="#B8C6D6" strokeWidth={2} />
           ))}
-        {/* yavaşça uzayan köpük damlası */}
-        {kopuk > 0 && <path d={`M-44 -402 q-6 ${20 + 90 * kopuk} 4 ${26 + 100 * kopuk}`} stroke="#fff" strokeWidth={9} fill="none" strokeLinecap="round" />}
-        {kopuk > 0 && <circle cx={-40} cy={-376 + 100 * kopuk} r={8} fill="#fff" />}
-        {firca && (
-          <g transform="rotate(-8 -50 -428)">
-            <rect x={-170} y={-436} width={122} height={14} rx={7} fill="#3E8EE8" stroke={OL} strokeWidth={3} />
-          </g>
-        )}
-      </g>
-      {/* ağızdaki el (kolun ucu) */}
-      <circle cx={-112} cy={-432} r={22} fill="#8E95A3" stroke={OL} strokeWidth={4} />
+          <path d={`M${mx - 4} ${my + 16} q-6 ${20 + 90 * kopuk} 4 ${26 + 100 * kopuk}`} stroke="#fff" strokeWidth={9} fill="none" strokeLinecap="round" />
+          <circle cx={mx} cy={my + 42 + 100 * kopuk} r={8} fill="#fff" />
+        </g>
+      )}
     </g>
   );
 };
@@ -472,7 +452,7 @@ const Banyo: React.FC<{ t: number }> = ({ t }) => {
       </g>
       {/* yan duvar (sağ) + kapı boşluğu */}
       <Blok x={1100} y={0} w={100} h={380} />
-      <rect x={1100} y={380} width={100} height={620} fill="#2A1B10" />
+      <rect x={1100} y={380} width={100} height={620} fill="#A57B52" /><rect x={1100} y={380} width={100} height={620} fill="url(#v-oda)" />
       <path d={`M1100 380 v620 M1200 380 v620`} stroke="#1A0F07" strokeWidth={6} />
     </g>
   );
@@ -653,8 +633,8 @@ type Kam = { z: number; F: [number, number] };
 const K_S0 = (tl: number): Kam => ({ z: 1.36 + 0.03 * tl, F: [440, 560] });
 const K_KUP: Kam = { z: 3.0, F: [KUP_X + 60, 900] };
 const K_ORTA: Kam = { z: 1.3, F: [440, 600] };
-const K_KOALA: Kam = { z: 2.0, F: [KX - 20, 650] };
-const K_IKI: Kam = { z: 1.02, F: [700, 640] };
+const K_KOALA: Kam = { z: 1.9, F: [KX + 20, 640] };
+const K_IKI: Kam = { z: 0.93, F: [725, 640] };
 const K_EV: Kam = { z: 0.275, F: [550, -620] };
 const K_REP: Kam = { z: 1.62, F: [470, 560] };
 const karis = (a: Kam, b: Kam, u: number): Kam => {
@@ -708,13 +688,14 @@ const Sahne: React.FC<{ t: number }> = ({ t }) => {
     const parla = t > D1 && t < 4.4 ? 1 - lin(t, 3.6, 4.4) : 0;
     kup = <Kup x={x} y={y} r={r} sq={Math.max(0, sq)} parla={parla} />;
   }
-  // koala ayrıntıları
-  const firca = t < 6.0;
-  const fircaDus = t >= 6.0 && t < DONUS;
-  const kopuk = lin(t, 6.0, 9.4);
+  // Çizgi ayrıntıları
+  const firca = t < 6.25;
+  const fircaDus = t >= 6.25 && t < DONUS;
+  const kopuk = lin(t, 6.25, 9.4);
   return (
     <svg viewBox="0 0 1080 1920" width="100%" height="100%" style={{ position: 'absolute', inset: 0 }}>
       <Desenler />
+      <SDefs />
       <defs>
         <filter id="v-whip" x="-10%" y="-10%" width="120%" height="120%">
           <feGaussianBlur stdDeviation={`${whip * 26} ${whip * 2}`} />
@@ -771,15 +752,15 @@ const Sahne: React.FC<{ t: number }> = ({ t }) => {
               return <rect key={i} x={KUP_X + yon * (30 + v * u * 1.6) - 7} y={ZEMIN - 14 - 140 * u * (1 - u) * (1 + (i % 3) * 0.5)} width={14} height={14} fill={i % 2 ? '#8A6440' : '#C69C70'} stroke={OL} strokeWidth={2} opacity={1 - u} />;
             })}
           {t > 3.55 && t < 4.2 && <ellipse cx={KUP_X} cy={ZEMIN - 4} rx={40 + 160 * lin(t, 3.55, 4.2)} ry={10 + 20 * lin(t, 3.55, 4.2)} fill="#E8DCC2" opacity={0.5 * (1 - lin(t, 3.55, 4.2))} />}
-          {/* koala */}
-          {t > 5.6 && t < 12.8 && <Koala x={KX} y={ZEMIN} s={0.95} t={t} agz={agiz(t, L1, AGIZ.k1)} firca={firca} kirp={t > 8.95 && t < 9.1} kopuk={kopuk} />}
+          {/* Çizgi */}
+          {t > 5.6 && t < 12.8 && <CizgiKapi t={t} agz={agiz(t, L1, AGIZ.k1)} firca={firca} kirp={t > 9.22 && t < 9.36} kopuk={kopuk} />}
           {fircaDus && (() => {
-            const u = Math.min(1, (t - 6.0) / 0.38);
-            const x = KX - 100 - 40 * u;
-            const y = lerp(ZEMIN - 410, ZEMIN - 8, u * u);
-            const sek = t > 6.38 ? Math.max(0, Math.sin((t - 6.38) * 18) * Math.exp(-(t - 6.38) * 8)) * 30 : 0;
+            const u = Math.min(1, (t - 6.25) / 0.38);
+            const x = KX - 40 - 60 * u;
+            const y = lerp(ZEMIN - 500, ZEMIN - 8, u * u);
+            const sek = t > 6.63 ? Math.max(0, Math.sin((t - 6.63) * 18) * Math.exp(-(t - 6.63) * 8)) * 30 : 0;
             return (
-              <g transform={`translate(${x} ${y - sek}) rotate(${-8 + 180 * u + (t > 6.38 ? 0 : 0)})`}>
+              <g transform={`translate(${x} ${y - sek}) rotate(${-8 + 180 * u + 0})`}>
                 <rect x={-60} y={-7} width={122} height={14} rx={7} fill="#3E8EE8" stroke={OL} strokeWidth={3} />
                 <rect x={44} y={-16} width={18} height={10} fill="#fff" stroke={OL} strokeWidth={2} />
               </g>
