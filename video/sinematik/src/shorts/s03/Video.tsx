@@ -10,7 +10,8 @@ import { fontDuz as fontFamily } from '../../fonts';
 import { clamp, INK } from '../../kit';
 import { ap, Cizgi, Kadraj, lerp, makeShort, pop, spring, useAt, useTt, Zerre , T, Sayi } from '../ortak';
 import raw from './words.json';
-import { arkaOlcek, CizgiArka, popo } from '../sessiz/komedi';
+import { arkaOlcek, CizgiArka, popo, PopoYan } from '../sessiz/komedi';
+import rawK from './words-k.json';
 import rawTr from './words-tr.json';
 
 const WORDS = raw as Word[];
@@ -39,7 +40,7 @@ const Uzay: React.FC = () => {
 };
 
 /** Yerküre: okyanus, kıtalar, yüz (kaş kaldırır). */
-const Dunya: React.FC<{ x: number; y: number; r: number; kas?: number; rot?: number }> = ({ x, y, r, kas = 0, rot = 0 }) => (
+const Dunya: React.FC<{ x: number; y: number; r: number; kas?: number; rot?: number; bak?: [number, number]; kizar?: number }> = ({ x, y, r, kas = 0, rot = 0, bak = [0, 0], kizar = 0 }) => (
   <g transform={`translate(${x} ${y})`}>
     <circle r={r * 1.08} fill="#5FA8FF" opacity={0.25} filter="url(#s-glow)" />
     <clipPath id="dunya-k">
@@ -57,8 +58,10 @@ const Dunya: React.FC<{ x: number; y: number; r: number; kas?: number; rot?: num
     <g transform={`translate(0 ${-r * 0.62}) scale(0.7)`}>
     <ellipse cx={-r * 0.25} cy={r * 0.05} rx={r * 0.08} ry={r * 0.11} fill="#fff" />
     <ellipse cx={r * 0.25} cy={r * 0.05} rx={r * 0.08} ry={r * 0.11} fill="#fff" />
-    <circle cx={-r * 0.25} cy={-r * 0.0} r={r * 0.04} fill={INK} />
-    <circle cx={r * 0.25} cy={-r * 0.0} r={r * 0.04} fill={INK} />
+    <circle cx={-r * 0.25 + bak[0] * r * 0.035} cy={bak[1] * r * 0.06} r={r * 0.04} fill={INK} />
+    <circle cx={r * 0.25 + bak[0] * r * 0.035} cy={bak[1] * r * 0.06} r={r * 0.04} fill={INK} />
+    {kizar > 0.01 && <ellipse cx={-r * 0.38} cy={r * 0.2} rx={r * 0.08} ry={r * 0.04} fill="#FF7A9A" opacity={kizar * 0.8} />}
+    {kizar > 0.01 && <ellipse cx={r * 0.38} cy={r * 0.2} rx={r * 0.08} ry={r * 0.04} fill="#FF7A9A" opacity={kizar * 0.8} />}
     <path d={`M${-r * 0.35} ${-r * (0.18 + kas * 0.08)} q${r * 0.1} ${-r * 0.06} ${r * 0.2} 0 M${r * 0.15} ${-r * (0.18 + kas * 0.08)} q${r * 0.1} ${-r * 0.06} ${r * 0.2} 0`} stroke="#fff" strokeWidth={r * 0.035} fill="none" strokeLinecap="round" />
     <path d={`M${-r * 0.1} ${r * 0.3} h${r * 0.2}`} stroke="#fff" strokeWidth={r * 0.035} strokeLinecap="round" />
     </g>
@@ -217,7 +220,7 @@ const S1K: React.FC = () => {
   return (
     <Kadraj zoom={[1.0, 1.08]} origin={[540, 1000]}>
       <Uzay />
-      <Dunya x={540} y={1900} r={900} kas={0.6 + 0.4 * Math.sin(f / 8)} rot={f * 0.05} />
+      <Dunya x={540} y={1900} r={900} kas={0.6 + 0.4 * Math.sin(f / 8)} rot={f * 0.05} bak={t < 0.35 ? [0, -1] : t < 1.1 ? [-1, 0.3] : [0, 0]} kizar={Math.min(ap(t, 0.3, 0.2), 1 - ap(t, 1.1, 0.3))} />
       {ao.yan > 0.001 && (
         <g transform={`translate(540 0) scale(${ao.yan} 1) translate(-540 0)`}>
           <Cizgi x={540} y={1010} s={0.95} goz="mutlu" agiz="sirit" kapusonBasta kolSag={[60, 50]} kolSol={[20, 10]} elSag={<g transform="translate(10 -20)"><Kurek s={1.1} r={-25} /></g>} />
@@ -454,6 +457,143 @@ const S10: React.FC = () => {
   );
 };
 
+/* ---------------- komedi sahneleri (S03K) ---------------- */
+
+/** 7K · 180°C: köşedeki Çizgi'nin popo cebi tüter, popoya buz torbası bastırır. */
+const S7K: React.FC = () => {
+  const t = useTt();
+  const f = useCurrentFrame();
+  const deg = useAt('180');
+  const v = ap(t, deg - 0.6, 1.0);
+  const sicak = ap(t, deg - 0.2, 0.3);
+  const buz = ap(t, deg + 0.35, 0.25);
+  const CX = 350;
+  const CY = 1905;
+  const CS = 0.62;
+  const bx = CX - 58 * CS * 0.8 - 20;
+  const by = CY - 250 * CS - 10;
+  return (
+    <Kadraj zoom={[1.0, 1.1]} origin={[540, 1100]} shakeAt={[deg]} shake={8}>
+      <Matkap v={v} deg={deg} />
+      <g>
+        {/* popo cebinden duman */}
+        {[0, 1, 2, 3, 4].map((i) => {
+          const p = ((f / 22 + i / 5) % 1);
+          return <circle key={`pd${i}`} cx={bx - 30 - p * 40 + Math.sin(p * 7 + i) * 14} cy={by - 20 - p * 260} r={14 + p * 36} fill="#D9DCE3" opacity={(1 - p) * 0.55 * sicak * (1 - buz * 0.7)} />;
+        })}
+        <Cizgi x={CX} y={CY} s={CS} goz={buz > 0.5 ? 'mutlu' : 'sok'} agiz={buz > 0.5 ? 'o' : 'kocaman'} kas="kalkik" bakis={[1, -0.2]} kolSag={[30, 20]} kolSol={[lerp(10, 150, buz), lerp(10, -60, buz)]}
+          kalcaEk={<PopoYan t={t} vurus={[[deg, 0.2], [deg + 0.55, 0.14]]} />} />
+        {/* buz torbası */}
+        <g opacity={buz} transform={`translate(${bx - 18} ${by + 10}) rotate(-20)`}>
+          <rect x={-46} y={-34} width={92} height={68} rx={24} fill="#8FD3FF" stroke={INK} strokeWidth={6} />
+          <path d="M-20 -14 h14 M8 6 h16 M-24 14 h10" stroke="#fff" strokeWidth={6} strokeLinecap="round" />
+        </g>
+        {/* ısı çizgileri */}
+        {sicak > 0 && buz < 1 && [0, 1, 2].map((i) => (
+          <path key={`is${i}`} d={`M${bx - 70 + i * 24} ${by - 70} q-10 -16 0 -32 q10 -16 0 -32`} stroke="#FF7A2A" strokeWidth={6} fill="none" strokeLinecap="round" opacity={(1 - buz) * (0.5 + 0.5 * Math.sin(f / 3 + i))} />
+        ))}
+      </g>
+    </Kadraj>
+  );
+};
+
+/** 9K · kapağa oturan Çizgi kalkmak ister, kapak popoya yapışık kalkar, sonra "plop" diye düşer. */
+const S9K: React.FC = () => {
+  const t = useTt();
+  const f = useCurrentFrame();
+  const kalk = ap(t, 0.5, 0.4); // oturur halde kalkmaya çalışır, kapak popoya yapışık yükselir
+  const birak = ap(t, 1.15, 0.06); // kapak kopar
+  const dus = ap(t, 1.15, 0.18); // kapak yere düşer
+  const titre = kalk * (1 - birak) * Math.sin(f * 1.7) * 5;
+  const yuk = kalk * 130 * (1 - birak);
+  const cY = birak < 0.5 ? 1500 - yuk : 1520 - Math.max(0, Math.sin(Math.PI * Math.min(1, (t - 1.15) / 0.35))) * 90;
+  const capY = birak < 0.5 ? 1520 - yuk : lerp(1520 - 130, 1520, dus) - (t > 1.33 && t < 1.7 ? Math.abs(Math.sin((t - 1.33) * 26)) * 14 * (1.7 - t) : 0);
+  return (
+    <Kadraj zoom={[1.05, 1.12]} origin={[540, 1250]}>
+      <Arktik ufuk={1250} />
+      {kalk > 0.05 && <ellipse cx={540} cy={1525} rx={200 * Math.min(1, kalk * 1.4) * (1 - dus * 0.0)} ry={46} fill="#1A0E08" opacity={0.9 * (1 - dus)} />}
+      <g transform={`translate(${540 + titre} ${capY})`}>
+        <ellipse rx={260} ry={70} fill="#6B4A36" stroke={INK} strokeWidth={8} />
+        <ellipse rx={220} ry={56} fill="#8C5E3E" />
+        {Array.from({ length: 8 }, (_, i) => (
+          <circle key={i} cx={Math.cos((i / 8) * Math.PI * 2) * 180} cy={Math.sin((i / 8) * Math.PI * 2) * 44} r={10} fill="#4A3020" />
+        ))}
+        <path d="M-120 -10 q60 -20 120 0 q60 20 120 0" stroke="#B07850" strokeWidth={8} fill="none" />
+      </g>
+      {kalk > 0.3 && birak < 1 && [0, 1, 2, 3].map((i) => (
+        <path key={`vk${i}`} d={`M${330 + i * 140} ${capY + 70} q10 24 0 48`} stroke="#fff" strokeWidth={6} fill="none" strokeLinecap="round" opacity={0.6} />
+      ))}
+      {birak > 0 && t < 1.75 && (
+        <g transform={`translate(800 1330) scale(${pop(t, 1.15)}) rotate(-10)`}>
+          <text textAnchor="middle" fontFamily={fontFamily} fontWeight={900} fontSize={110} fill="#FFD54A" stroke={INK} strokeWidth={10} paintOrder="stroke">PLOP!</text>
+        </g>
+      )}
+      <g transform={`translate(${titre} 0)`}>
+        <Cizgi x={560} y={cY} s={0.85} oturan={birak < 0.5} goz={birak > 0.5 ? 'sok' : kalk > 0.1 ? 'sikis' : 'yari'} agiz={birak > 0.5 ? 'kocaman' : kalk > 0.1 ? 'eksi' : 'duz'} kas={kalk > 0.1 ? 'kalkik' : 'duz'} kapusonBasta kolSol={[30 + kalk * 60, 30]} kolSag={[30 + kalk * 60, 30]} />
+      </g>
+    </Kadraj>
+  );
+};
+
+/** 10K · sonda minik Çizgi kuyuya popo üstü düşer, sıkışır, bacakları havada çırpınır. */
+const S10K: React.FC = () => {
+  const t = useTt();
+  const f = useCurrentFrame();
+  const u = ap(t, 0, 1.4);
+  const R = 760;
+  const atis = ap(t, 0.9, 0.5);
+  const atla = ap(t, 1.45, 0.35);
+  const sikis = t > 1.8;
+  return (
+    <Kadraj zoom={[lerp(3.2, 1.0, 1), 1.0]} origin={[540, 1100]}>
+      <Uzay />
+      <g transform={`translate(540 1250) scale(${lerp(2.6, 1, u)}) translate(0 ${lerp(R * 0.9, 0, u)})`}>
+        <circle r={R * 1.05} fill="#5FA8FF" opacity={0.2} filter="url(#s-glow)" />
+        <circle r={R} fill="#7A4A2E" />
+        <circle r={R * 0.84} fill="#B5532B" />
+        <circle r={R * 0.55} fill="#E8862F" />
+        <circle r={R * 0.19} fill="#FFE07A" />
+        <circle r={R * 0.3} fill="#FFE07A" opacity={0.4} filter="url(#s-glow)" />
+        <path d={`M${-R} 0 A${R} ${R} 0 0 1 0 ${-R}`} fill="none" stroke="#2E6FD6" strokeWidth={10} />
+        <path d={`M0 ${-R} v${R * 0.0019 * 10}`} stroke="#FFD54A" strokeWidth={4} />
+        <path d={`M0 ${-R} V${-R * 0.0} `} stroke="#fff" strokeWidth={3} strokeDasharray="10 14" opacity={0.35 * u} />
+      </g>
+      <g opacity={ap(t, 0.9, 0.4)}>
+        <path d="M720 430 Q620 470 560 480" stroke="#FFD54A" strokeWidth={8} fill="none" strokeLinecap="round" />
+        <path d="M560 480 l26 -26 M560 480 l34 8" stroke="#FFD54A" strokeWidth={8} strokeLinecap="round" />
+        <text x={730} y={440} fontFamily={fontFamily} fontWeight={800} fontSize={54} fill="#FFD54A" stroke={INK} strokeWidth={6} paintOrder="stroke">12 km</text>
+        <text x={540} y={1300} textAnchor="middle" fontFamily={fontFamily} fontWeight={800} fontSize={58} fill="#fff" stroke={INK} strokeWidth={6} paintOrder="stroke">
+          <T en="6,371 km" tr="6.371 km" />
+        </text>
+        <text x={540} y={1720} textAnchor="middle" fontFamily={fontFamily} fontWeight={800} fontSize={150} fill="#FFD54A" stroke={INK} strokeWidth={10} paintOrder="stroke" opacity={ap(t, 1.6, 0.3)}>
+          <T en="0.2%" tr="%0,2" />
+        </text>
+      </g>
+      <g opacity={u}>
+        {!sikis ? (
+          <g transform={`translate(${lerp(0, 70, atla)} ${-Math.sin(Math.PI * atla) * 60 + atla * 10})`}>
+            <Cizgi x={470} y={490} s={0.22} goz="mutlu" agiz="sirit" kapusonBasta kolSag={[lerp(40, 150, atis), 20]} golge={false} kalcaEk={<PopoYan t={t} />} />
+          </g>
+        ) : (
+          <g transform="translate(540 492) scale(2.4) translate(0 -2)">
+            {/* kuyuya sıkışmış koca popo + çırpınan bacaklar */}
+            <ellipse cx={0} cy={4} rx={26} ry={12} fill="#1E2A4E" stroke={INK} strokeWidth={2} />
+            <path d="M0 -2 V12" stroke="#0A0F1E" strokeWidth={2} />
+            {[-1, 1].map((k) => (
+              <path key={k} d={`M${k * 8} -4 l${k * (10 + Math.sin(f * 0.9 + k) * 6)} -26`} stroke="#2A3350" strokeWidth={7} strokeLinecap="round" />
+            ))}
+            {[-1, 1].map((k) => (
+              <circle key={`a${k}`} cx={k * (18 + Math.sin(f * 0.9 + k) * 6)} cy={-32} r={5} fill="#11131C" />
+            ))}
+            <text x={34} y={-34} fontFamily={fontFamily} fontWeight={900} fontSize={20} fill="#FFD54A" stroke={INK} strokeWidth={3} paintOrder="stroke">?!</text>
+          </g>
+        )}
+        <circle cx={lerp(500, 540, atis)} cy={lerp(400, 700, atis * atis)} r={5} fill="#E7C88E" opacity={atis > 0 && atis < 1 ? 1 : 0} />
+      </g>
+    </Kadraj>
+  );
+};
+
 const AYAR: Parameters<typeof makeShort>[0] = {
   kod: 's03',
   words: WORDS,
@@ -493,7 +633,30 @@ const short = makeShort(AYAR);
 
 export const S03 = short.Comp;
 /** Komedi sürümü: açılış ve kapanış S1K (arkası dönük kazma + koca popo). */
-const shortK = makeShort({ ...AYAR, plan: AYAR.plan.map((p) => (p.C === S1 ? { ...p, C: S1K } : p)) });
+const K_DEGIS = new Map<React.FC, React.FC>([[S1, S1K], [S7, S7K], [S9, S9K], [S10, S10K]]);
+const WORDS_K = rawK as Word[];
+const shortK = makeShort({
+  ...AYAR,
+  kod: 's03k',
+  words: WORDS_K,
+  voiceLen: WORDS_K[WORDS_K.length - 1].e + 0.05,
+  plan: AYAR.plan.map((p) => ({ ...p, C: K_DEGIS.get(p.C) ?? p.C })),
+  muzik: ['music-happy', 0.05],
+  cues: [
+    ['k03/kazma', "Let's", 0.1, 0.45],
+    ['k03/whoosh', 'The', -0.1, 0.25],
+    ['k03/metal', 'In', 0.05, 0.35],
+    ['k03/matkap', 'they', 0, 0.22],
+    ['k03/takvim', '19', -0.1, 0.3],
+    ['k03/ding', '12', 0.2, 0.3],
+    ['k03/cizir', '180', -0.1, 0.4],
+    ['k03/buz', '180', 0.45, 0.4],
+    ['k03/kirilma', 'go', -0.4, 0.35],
+    ['k03/plop', "It's", 1.15, 0.5],
+    ['k03/whoosh', "That's", -0.1, 0.3],
+    ['k03/sikis', 'percent.', -0.2, 0.45],
+  ],
+});
 export const S03K = shortK.Comp;
 export const S03K_FRAMES = shortK.frames;
 export const S03_FRAMES = short.frames;
