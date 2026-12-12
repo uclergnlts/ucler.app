@@ -185,9 +185,12 @@ const Vombat: React.FC<{ x: number; y: number; s: number; t: number; p: VPoz }> 
   const j = 0.03 * Math.sin(t * 2 * Math.PI * 0.7) + yay(t, p.jig) + p.titre * 0.02 * Math.sin(t * 61);
   const j2 = 0.03 * Math.sin(t * 2 * Math.PI * 0.7 + 1.1) + yay(t, p.jig, 0.9);
   const sq = p.squash;
-  const nf = 1 - 0.55 * p.don; // burun öne çıkıklığı (kameraya dönünce azalır)
-  const noseX = 208 - 40 * p.don;
-  const eyeX = 128 - 22 * p.don;
+  const noseX = lerp(208, 105, p.don);
+  const eyeX = lerp(128, 160, p.don);
+  const eyeX2 = 50;
+  const eyeY = lerp(-420, -412, p.don);
+  const mX = lerp(182, 105, p.don);
+  const gozR = lerp(10, 13, p.don);
   const kafaRot = -3 * p.strain + 2 * Math.sin(t * 1.3) * (1 - p.strain);
   const kol = p.kol;
   // kol: dizden şapkaya
@@ -201,7 +204,7 @@ const Vombat: React.FC<{ x: number; y: number; s: number; t: number; p: VPoz }> 
       return <path key={k} d={`M${gx - 13} ${gy} q13 6 26 0`} stroke={OL} strokeWidth={5} fill="none" strokeLinecap="round" />;
     if (g === 'sikis') return <path key={k} d={`M${gx - 15} ${gy - 9} l22 9 l-22 9`} stroke={OL} strokeWidth={6} fill="none" strokeLinecap="round" strokeLinejoin="round" />;
     if (g === 'rahat') return <path key={k} d={`M${gx - 14} ${gy + 3} q14 -14 28 0`} stroke={OL} strokeWidth={6} fill="none" strokeLinecap="round" />;
-    const r = g === 'sok' ? 13 : 10;
+    const r = g === 'sok' ? gozR + 3 : gozR;
     return (
       <g key={k}>
         <ellipse cx={gx} cy={gy} rx={r} ry={r * 1.12} fill="#fff" stroke={OL} strokeWidth={3} />
@@ -271,38 +274,49 @@ const Vombat: React.FC<{ x: number; y: number; s: number; t: number; p: VPoz }> 
         <path d="M4 -440 Q0 -468 12 -476 Q26 -468 28 -448 Z" fill="#6B4B38" />
         <path d="M-30 -380 Q-28 -470 80 -478 Q200 -482 236 -410 Q252 -370 236 -338 Q210 -300 120 -298 Q0 -300 -30 -380 Z" fill="url(#v-fur)" stroke={OL} strokeWidth={6} strokeLinejoin="round" />
         <path d="M-26 -380 Q-24 -466 80 -474 Q198 -478 232 -410 Q248 -370 232 -340 Q208 -304 120 -302 Q2 -304 -26 -380 Z" fill="#FF3B2F" opacity={redO} />
-        {/* yanak (ıkınınca şişer) */}
-        <ellipse cx={150 - 20 * p.don} cy={-348} rx={46 * (1 + 0.3 * p.strain)} ry={36 * (1 + 0.2 * p.strain)} fill={F2} opacity={0.8} />
-        {/* ağız burnu */}
-        <ellipse cx={176 - 26 * p.don} cy={-332} rx={56 * nf + 10} ry={24} fill={F2} opacity={0.85} />
-        {/* vombatın kocaman, köşeli, tüysüz burnu */}
-        <path d={`M${noseX - 44 - 10 * p.don} -424 Q${noseX - 46 - 10 * p.don} -446 ${noseX - 20} -448 H${noseX + 22 + 6 * p.don} Q${noseX + 44 + 6 * p.don} -446 ${noseX + 42 + 6 * p.don} -416 L${noseX + 38 + 6 * p.don} -378 Q${noseX + 34} -362 ${noseX + 12} -362 H${noseX - 26} Q${noseX - 44 - 10 * p.don} -364 ${noseX - 44 - 10 * p.don} -384 Z`} fill="#3A3236" stroke={OL} strokeWidth={4} strokeLinejoin="round" />
-        <path d={`M${noseX - 30} -436 Q${noseX} -444 ${noseX + 26} -436`} stroke="#fff" strokeWidth={6} fill="none" opacity={0.28} strokeLinecap="round" />
-        {[0, 1, 2, 3].map((i) => (
-          <circle key={i} cx={noseX - 26 + i * 16} cy={-410 + (i % 2) * 6} r={2} fill="#5A5055" />
-        ))}
-        <ellipse cx={noseX + 20 - 22 * p.don} cy={-378} rx={8} ry={5} fill="#0D0A0B" />
-        {p.don > 0.3 && <ellipse cx={noseX - 22} cy={-378} rx={8} ry={5} fill="#0D0A0B" />}
+        {/* yanaklar (ıkınınca şişer); önden bakınca iki yanak */}
+        <ellipse cx={lerp(150, 172, p.don)} cy={-350} rx={46 * (1 + 0.3 * p.strain)} ry={36 * (1 + 0.2 * p.strain)} fill={F2} opacity={0.8} />
+        {p.don > 0.3 && <ellipse cx={38} cy={-350} rx={40} ry={32} fill={F2} opacity={0.8 * lin(p.don, 0.3, 0.8)} />}
+        {/* çene */}
+        <ellipse cx={lerp(176, 105, p.don)} cy={-332} rx={lerp(66, 60, p.don)} ry={24} fill={F2} opacity={0.85} />
+        {/* vombatın kocaman, köşeli, tüysüz burnu (önden bakınca ortada, biraz daha küçük) */}
+        <g transform={`translate(${noseX} -405) scale(${lerp(1, 0.82, p.don)}) translate(${-noseX} 405)`}>
+          <path d={`M${noseX - 44} -424 Q${noseX - 46} -446 ${noseX - 20} -448 H${noseX + 22} Q${noseX + 44} -446 ${noseX + 42} -416 L${noseX + 38} -378 Q${noseX + 34} -362 ${noseX + 12} -362 H${noseX - 26} Q${noseX - 44} -364 ${noseX - 44} -384 Z`} fill="#3A3236" stroke={OL} strokeWidth={4} strokeLinejoin="round" />
+          <path d={`M${noseX - 30} -436 Q${noseX} -444 ${noseX + 26} -436`} stroke="#fff" strokeWidth={6} fill="none" opacity={0.28} strokeLinecap="round" />
+          {[0, 1, 2, 3].map((i) => (
+            <circle key={i} cx={noseX - 26 + i * 16} cy={-410 + (i % 2) * 6} r={2} fill="#5A5055" />
+          ))}
+          {p.don > 0.5 ? (
+            <g>
+              <ellipse cx={noseX - 16} cy={-378} rx={8} ry={5} fill="#0D0A0B" />
+              <ellipse cx={noseX + 16} cy={-378} rx={8} ry={5} fill="#0D0A0B" />
+            </g>
+          ) : (
+            <ellipse cx={noseX + 20} cy={-378} rx={8} ry={5} fill="#0D0A0B" />
+          )}
+        </g>
         {/* ağız */}
         {p.dis ? (
           <g>
-            <rect x={160 - 24 * p.don} y={-350} width={50} height={22} rx={8} fill="#fff" stroke={OL} strokeWidth={4} />
-            <path d={`M${168 - 24 * p.don} -339 h34 M${177 - 24 * p.don} -350 v22 M${193 - 24 * p.don} -350 v22`} stroke={OL} strokeWidth={2.5} />
+            <rect x={mX - 22} y={-350} width={50} height={22} rx={8} fill="#fff" stroke={OL} strokeWidth={4} />
+            <path d={`M${mX - 14} -339 h34 M${mX - 5} -350 v22 M${mX + 11} -350 v22`} stroke={OL} strokeWidth={2.5} />
           </g>
         ) : p.agiz > 0.06 ? (
-          <ellipse cx={182 - 24 * p.don} cy={-338} rx={16 + 6 * p.agiz} ry={4 + 18 * p.agiz} fill="#3A1414" stroke={OL} strokeWidth={4} />
+          <ellipse cx={mX} cy={-336} rx={16 + 6 * p.agiz} ry={4 + 18 * p.agiz} fill="#3A1414" stroke={OL} strokeWidth={4} />
         ) : (
-          <path d={`M${166 - 24 * p.don} -340 h32`} stroke={OL} strokeWidth={5} strokeLinecap="round" />
+          <path d={`M${mX - 16} -338 h32`} stroke={OL} strokeWidth={5} strokeLinecap="round" />
         )}
         {/* gözler + kaşlar */}
-        {p.don > 0.3 && gozCiz(eyeX - 56, -420, 1)}
-        {gozCiz(eyeX, -420, 0)}
-        {p.goz === 'sikis' ? (
-          <path d={`M${eyeX - 26} -452 l40 12`} stroke={OL} strokeWidth={7} strokeLinecap="round" />
-        ) : p.goz === 'duz' ? (
-          <path d={`M${eyeX - 22} -446 h36`} stroke={OL} strokeWidth={6} strokeLinecap="round" />
-        ) : (
-          <path d={`M${eyeX - 20} -450 q18 -10 36 0`} stroke={OL} strokeWidth={6} fill="none" strokeLinecap="round" />
+        {p.don > 0.3 && gozCiz(eyeX2, eyeY, 1)}
+        {gozCiz(eyeX, eyeY, 0)}
+        {[eyeX, ...(p.don > 0.3 ? [eyeX2] : [])].map((ex, i) =>
+          p.goz === 'sikis' ? (
+            <path key={i} d={i ? `M${ex + 22} -452 l-40 12` : `M${ex - 26} -452 l40 12`} stroke={OL} strokeWidth={7} strokeLinecap="round" />
+          ) : p.goz === 'duz' ? (
+            <path key={i} d={`M${ex - 20} ${eyeY - 26} h40`} stroke={OL} strokeWidth={6} strokeLinecap="round" />
+          ) : (
+            <path key={i} d={`M${ex - 20} ${eyeY - 30} q18 -10 36 0`} stroke={OL} strokeWidth={6} fill="none" strokeLinecap="round" />
+          ),
         )}
         {/* öfke damarı */}
         {p.strain > 0.55 && (
@@ -753,7 +767,7 @@ const Sahne: React.FC<{ t: number }> = ({ t }) => {
             })}
           {t > 3.55 && t < 4.2 && <ellipse cx={KUP_X} cy={ZEMIN - 4} rx={40 + 160 * lin(t, 3.55, 4.2)} ry={10 + 20 * lin(t, 3.55, 4.2)} fill="#E8DCC2" opacity={0.5 * (1 - lin(t, 3.55, 4.2))} />}
           {/* Çizgi */}
-          {t > 5.6 && t < 12.8 && <CizgiKapi t={t} agz={agiz(t, L1, AGIZ.k1)} firca={firca} kirp={t > 9.22 && t < 9.36} kopuk={kopuk} />}
+          {t > 5.6 && t < DONUS && <CizgiKapi t={t} agz={agiz(t, L1, AGIZ.k1)} firca={firca} kirp={t > 9.22 && t < 9.36} kopuk={kopuk} />}
           {fircaDus && (() => {
             const u = Math.min(1, (t - 6.25) / 0.38);
             const x = KX - 40 - 60 * u;
