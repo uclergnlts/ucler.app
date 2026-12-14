@@ -2,11 +2,11 @@
 
 **13 Aralık 2026** · [Instagram @uclerapp](https://www.instagram.com/uclerapp/) · [YouTube @uclerapp](https://www.youtube.com/@uclerapp/shorts)
 
-**İlk deneme için öneri** · Çizgi’nin 12 İngilizce bilim animasyonunda iki açılışı karşılaştır. Altısında soruyu sor, altısında sonucu hemen göster. Yedinci gün Instagram’da takipçi olmayan kaç hesaba ulaştığını, YouTube’da ilk saniyeleri geçen izleme sayısını ayrı ayrı değerlendir.
+**16 saniyelik seri için öneri** · Çizgi’nin 12 İngilizce bilim animasyonunda iki açılışı karşılaştır. Altısında soruyu sor, altısında sonucu hemen göster. Yedinci gün Instagram’da takipçi olmayan kaç hesaba ulaştığını, YouTube’da ilk saniyeleri geçen izleme sayısını ayrı ayrı değerlendir.
 
 Bu belge sosyal medya için bir deneme önerisidir. Uygulamadaki ders videoları için [üretim kuralları](README.md) ve [proje kararları](../docs/KARARLAR.md) geçerliliğini korur.
 
-[Instagram](#instagram) · [YouTube](#youtube) · [Karşılaştırmalar](#karşılaştırmalar) · [Kurgu](#kurgu) · [Yayın planı](#yayın-planı) · [Ölçüm](#ölçüm) · [Veri eki](#veri-eki) · [Kaynaklar](#kaynaklar)
+[Instagram](#instagram) · [YouTube](#youtube) · [Karşılaştırmalar](#karşılaştırmalar) · [Kısa açılış denemesi](#çizgi-için-kısa-açılış-denemesi) · [Kurgu](#kurgu) · [Yayın planı](#yayın-planı) · [Ölçüm](#ölçüm) · [Veri eki](#veri-eki) · [Kaynaklar](#kaynaklar)
 
 ## Instagram
 
@@ -137,6 +137,38 @@ Katlar, hesap sahibinin paylaştığı tarama özetinden aktarıldı. Ham rapor 
 - Sailors Poured Oil on a Stormy Sea. Then What?
 - A Balloon Inflates Itself in Your Kitchen. Then What?
 - What's Actually at the Center of Our Galaxy?
+
+## Çizgi için kısa açılış denemesi
+
+**14 Aralık 2026 · [Patlamış mısır](https://www.youtube.com/shorts/Sut06UXhv_Q) · İngilizce Shorts**
+
+**İlk karede olayı göster.** Mevcut videoda Çizgi sırtı dönük, tencereyi karıştırıyor. Patlamayı ve yüzündeki tepkiyi başa alarak daha fazla kişinin izlemeye devam edip etmediğini sınayalım. İlk saniyeleri geçenler ortalama olarak videonun yaklaşık tamamını izledi. İzleyicilerin hangi karede ayrıldığı henüz bilinmiyor.
+
+13 Aralık tablosundaki 115 görüntüleme ilk okumaydı. Video, yayından 14 saat 20 dakika sonra 734 görüntülemeye ulaştı. İki yükseliş arasında yaklaşık 300 görüntülemede bir duraklama görüldü. İlk duraklamada mevcut videoyu silme veya yeniden yükleme.
+
+### 12 saniyelik örnek kurgu
+
+| Zaman | Çizgi ve kamera | Ses veya İngilizce yazı |
+| --- | --- | --- |
+| 0–0,5 sn | Tek mısır tanesi patlar, Çizgi’nin yüzüne çarpar. | Hareketle aynı karede kısa bir patlama sesi. |
+| 0,5–1 sn | Çizgi’nin gözleri büyür. Kamera şaşkın yüzüne yaklaşır. | Kısa bir sessizlik. |
+| 1–2 sn | Çizgi elindeki patlamamış taneye bakar. | “Why did it explode?” |
+| 2–5 sn | Kamera tanenin kesitine girer. İçerideki suyun buhara dönüşümünü göster. | “Water inside turns to steam.” |
+| 5–8 sn | Sert kabuk buharı tutarken basınç göstergesi yükselir. | “Pressure builds up.” |
+| 8–10 sn | Kabuk çatlar, nişasta kabarır. Çizgi mısır yığınının altında kalır. | “The starch puffs up!” |
+| 10–12 sn | Çizgi başını çıkarır. Son bir tane yüzüne doğru uçar. Hareketi ilk kareye bağla. | Müzik döngüde kesilmesin. |
+
+### Sonraki videolarda kontrol
+
+- [ ] Çizgi’nin özgün görünümünü ve belirgin mimiklerini koru. İlk yarım saniyede ses kapalıyken bile olay anlaşılabilsin.
+- [ ] Kamera, göz hareketi ve nesne aynı ayrıntıya yönelsin. Bilimsel kesitte tek bir mekanizmayı göster.
+- [ ] Finaldeki espriyi konudan çıkar. Son kareyi ilk kareyle art arda oynatıp hareketin devamlılığını kontrol et.
+- [ ] Benzer süreli yeni bir videoda açılışı değiştir. 10–12 saniyelik bu grubu [16 saniyelik yayın planından](#yayın-planı) ayrı değerlendir. Aynı turda hem süreyi hem açılışı değiştirme.
+- [ ] 24. saatte ilk ölçümü al. 48. saatte tutma grafiği hazırsa ilk belirgin düşüşü sahneyle eşleştir. 72. saatte ve 7. günde yeniden ölç.
+
+**Deneme hedefleri** · İzlemeye devam oranı en az %65, ortalama izleme yüzdesi en az %110, toplam görüntüleme başına beğeni en az %3. Bu sayılar ekip içi hedeflerdir. YouTube bu oranlara ulaşan videolara dağıtım garantisi vermiyor.
+
+Önce izlemeye devam oranını, ardından aktif izlenmeyi ve ortalama izleme yüzdesini karşılaştır. Son ölçü ilk saniyeleri geçen izlemelere dayanır. %100’ü aşması her izleyicinin sona ulaştığını göstermez. Aynı yayın yaşındaki benzer videoları karşılaştır. [YouTube’un ölçüm tanımları](https://support.google.com/youtube/answer/12220281?hl=en)
 
 ## Kurgu
 
