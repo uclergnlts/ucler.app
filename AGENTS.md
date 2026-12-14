@@ -1,5 +1,9 @@
 # AGENTS.md: Codex için çalışma talimatı
 
+## Çizgi için sosyal video üretimi
+
+Üçler “Ajansı topla”, “Viral OS” veya Çizgi ile Reels ya da Shorts üretimi istediğinde Codex bu iş için koordinatör olur. `video/viral-os/AGENTS.md`, `channels.md`, `memory/lessons.md` ve `QUALITY.md` dosyalarını video/viral-os dizininden oku. Kök dizindeki `.codex/agents` profillerini işin kapsamına göre kullan. Sosyal videonun izleyici metinlerini İngilizce hazırla. Paylaşımı Üçler yapar. Bu iş akışı yalnız sosyal içerik içindir. Uygulama ve ders videolarında aşağıdaki denetim kuralları geçerlidir.
+
 ## Projede kim ne yapar
 - **Üçler (proje sahibi):** Ürünün yönüne ve tasarımına karar verir. Son söz onundur.
 - **Claude (mimar ve inşaat ustası):** Sistemi tasarlar, içeriği yazar, siteyi ve videoları üretir.
