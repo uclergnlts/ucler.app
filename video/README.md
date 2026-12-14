@@ -1,5 +1,9 @@
 # Videolar
 
+**Çizgi · Reels ve Shorts** · Sosyal medya videoları için [açılış denemesi, sahne planı ve yayın öncesi kontrol listesi](REELS-SHORTS-2026-12-13.md#çizgi-için-kısa-açılış-denemesi).
+
+## Uygulamadaki ders videoları
+
 Videolar dikey 9:16 (1080×1920) ve 1-3 dakikadır (ilk 10 kimya videosu 45-60 saniye). Her video tek başına durur ve bir soruyla biter. Kuralların tamamı `docs/KARARLAR.md` dosyasında. Görsel stil ve hareket kuralları `STIL.md` dosyasında (KIM-01 standardı).
 
 ## Klasörler
