@@ -43,6 +43,7 @@ import { S49, S49_FRAMES } from './shorts/s49/Video';
 import { S50, S50_FRAMES } from './shorts/s50/Video';
 import { S51, S51_FRAMES } from './shorts/s51/Video';
 import { O3Storyboard } from './shorts/o3sb/Storyboard';
+import { O3, O3_FRAMES } from './shorts/o3/Video';
 import { S52, S52_FRAMES } from './shorts/s52/Video';
 import { S53, S53_FRAMES } from './shorts/s53/Video';
 import { S54, S54_FRAMES } from './shorts/s54/Video';
@@ -108,6 +109,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="S50" component={S50} durationInFrames={S50_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="S51" component={S51} durationInFrames={S51_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="O3SB" component={O3Storyboard} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ k: 0 }} />
+    <Composition id="O3" component={O3} durationInFrames={O3_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="S52" component={S52} durationInFrames={S52_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="S53" component={S53} durationInFrames={S53_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="S54" component={S54} durationInFrames={S54_FRAMES} fps={30} width={1080} height={1920} />

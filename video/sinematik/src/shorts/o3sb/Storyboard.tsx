@@ -10,21 +10,21 @@ import { INK } from '../../kit';
 import { Cizgi, SDefs } from '../ortak';
 import { ik, Poz } from '../sessiz/kit';
 
-const TEZGAH_UST = 1318; // tezgâh yüzeyinin arka kenarı (Çizgi bunun arkasında)
-const SISE = { x: 640, taban: 1425, gov: 230, gw: 112, boyun: 62, bw: 36 };
-const AGIZ: [number, number] = [SISE.x, SISE.taban - SISE.gov - SISE.boyun];
-const CX = 380;
-const CY = 1640;
+export const TEZGAH_UST = 1318; // tezgâh yüzeyinin arka kenarı (Çizgi bunun arkasında)
+export const SISE = { x: 640, taban: 1425, gov: 230, gw: 112, boyun: 62, bw: 36 };
+export const AGIZ: [number, number] = [SISE.x, SISE.taban - SISE.gov - SISE.boyun];
+export const CX = 380;
+export const CY = 1640;
 
-const Arka: React.FC<{ ad: string }> = ({ ad }) => (
+export const Arka: React.FC<{ ad: string }> = ({ ad }) => (
   <Img src={staticFile(`o3/${ad}.png`)} style={{ position: 'absolute', left: 0, top: 0, width: 1080, height: 1940, objectFit: 'cover' }} />
 );
 
-const Baslik: React.FC<{ s: string; y?: number; renk?: string }> = ({ s, y = 330, renk = '#FFF4DC' }) => (
+export const Baslik: React.FC<{ s: string; y?: number; renk?: string }> = ({ s, y = 330, renk = '#FFF4DC' }) => (
   <div style={{ position: 'absolute', left: 60, right: 60, top: y, textAlign: 'center', fontFamily: fontDuz, fontSize: 92, lineHeight: 1.05, color: renk, WebkitTextStroke: `10px ${INK}`, paintOrder: 'stroke fill', letterSpacing: 1, whiteSpace: 'pre-line' }}>{s}</div>
 );
 
-const Sise: React.FC<{ kopuk?: number; seviye?: number }> = ({ kopuk = 0, seviye = 0.45 }) => {
+export const Sise: React.FC<{ kopuk?: number; seviye?: number }> = ({ kopuk = 0, seviye = 0.45 }) => {
   const { x, taban, gov, gw, boyun, bw } = SISE;
   const ust = taban - gov;
   const svY = taban - gov * seviye;
@@ -50,7 +50,7 @@ const Sise: React.FC<{ kopuk?: number; seviye?: number }> = ({ kopuk = 0, seviye
 };
 
 /** Balon: (x,y) ağız/düğüm noktası. tip: 'sarkik' (boş, yana sarkar), 'dolu' (yukarı), 'bagli' (düğüm altta, gövde yukarıda). */
-const Balon: React.FC<{ x: number; y: number; tip: 'sarkik' | 'dolu' | 'bagli' | 'yerde'; b?: number; karbonat?: boolean }> = ({ x, y, tip, b = 1, karbonat }) => {
+export const Balon: React.FC<{ x: number; y: number; tip: 'sarkik' | 'dolu' | 'bagli' | 'yerde'; b?: number; karbonat?: boolean }> = ({ x, y, tip, b = 1, karbonat }) => {
   const renk = '#E8413A';
   if (tip === 'sarkik')
     return (
@@ -85,10 +85,10 @@ const Balon: React.FC<{ x: number; y: number; tip: 'sarkik' | 'dolu' | 'bagli' |
 
 
 /* ---------------- detaylar ---------------- */
-const r1 = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+export const r1 = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
 /** Pencereden gelen ışık huzmesi + havadaki toz. */
-const Isik: React.FC = () => (
+export const Isik: React.FC = () => (
   <g>
     <defs>
       <linearGradient id="huzme" x1="0" y1="0" x2="1" y2="1">
@@ -104,7 +104,7 @@ const Isik: React.FC = () => (
 );
 
 /** Tezgâhtaki eşyalar: karbonat kutusu, kaşık, dökülmüş toz, huni, balon paketi. */
-const Esyalar: React.FC<{ kutu?: boolean; kasik?: boolean; huni?: boolean; paket?: boolean; kopukGol?: boolean; bosBalon?: boolean }> = ({ kutu = true, kasik = true, huni = false, paket = false, kopukGol = false, bosBalon = false }) => (
+export const Esyalar: React.FC<{ kutu?: boolean; kasik?: boolean; huni?: boolean; paket?: boolean; kopukGol?: boolean; bosBalon?: boolean }> = ({ kutu = true, kasik = true, huni = false, paket = false, kopukGol = false, bosBalon = false }) => (
   <g>
     {kutu && (
       <g transform="translate(790 1418)">
@@ -160,7 +160,7 @@ const Esyalar: React.FC<{ kutu?: boolean; kasik?: boolean; huni?: boolean; paket
 );
 
 /** Şişe camındaki buğu damlaları ve yansıma. */
-const Bugu: React.FC = () => (
+export const Bugu: React.FC = () => (
   <g>
     {Array.from({ length: 16 }, (_, i) => {
       const x = SISE.x - SISE.gw / 2 + 10 + r1(i + 80) * (SISE.gw - 20);
@@ -173,7 +173,7 @@ const Bugu: React.FC = () => (
 );
 
 /** Köpük taşması + fışkıran damlacıklar + hareket çizgileri (K3). */
-const Tasma: React.FC = () => {
+export const Tasma: React.FC = () => {
   const [ax, ay] = AGIZ;
   return (
     <g>
@@ -195,12 +195,12 @@ const Tasma: React.FC = () => {
 };
 
 /** Ter damlası (Çizgi'nin başı yanında). */
-const Ter: React.FC<{ x: number; y: number }> = ({ x, y }) => (
+export const Ter: React.FC<{ x: number; y: number }> = ({ x, y }) => (
   <path d={`M${x} ${y} q10 16 0 24 q-10 -8 0 -24z`} fill="#8FD3FF" stroke={INK} strokeWidth={2} />
 );
 
 /** CO₂ molekülü simgesi: siyah C, iki yanda kırmızı O. */
-const Molekul: React.FC<{ x: number; y: number; s?: number }> = ({ x, y, s = 1 }) => (
+export const Molekul: React.FC<{ x: number; y: number; s?: number }> = ({ x, y, s = 1 }) => (
   <g transform={`translate(${x} ${y}) scale(${s})`}>
     <circle cx={-26} cy={0} r={15} fill="#E8413A" stroke={INK} strokeWidth={3} />
     <circle cx={26} cy={0} r={15} fill="#E8413A" stroke={INK} strokeWidth={3} />
@@ -209,14 +209,14 @@ const Molekul: React.FC<{ x: number; y: number; s?: number }> = ({ x, y, s = 1 }
   </g>
 );
 
-const poz = (o: Partial<Poz> & { sag?: [number, number]; sol?: [number, number] }, x = CX, y = CY, s = 1): Poz => ({
+export const poz = (o: Partial<Poz> & { sag?: [number, number]; sol?: [number, number] }, x = CX, y = CY, s = 1): Poz => ({
   x, y, s, golge: false,
   kolSag: o.sag ? ik(x, y, s, o.sag[0], o.sag[1], 1) : undefined,
   kolSol: o.sol ? ik(x, y, s, o.sol[0], o.sol[1], -1) : undefined,
   ...o,
 });
 
-const CizgiArkada: React.FC<{ p: Poz }> = ({ p }) => (
+export const CizgiArkada: React.FC<{ p: Poz }> = ({ p }) => (
   <g>
     <defs>
       <clipPath id="tezgah-arkasi"><rect x={0} y={0} width={1080} height={TEZGAH_UST + 6} /></clipPath>
@@ -225,7 +225,7 @@ const CizgiArkada: React.FC<{ p: Poz }> = ({ p }) => (
   </g>
 );
 
-const Kabarcik: React.FC = () => (
+export const Kabarcik: React.FC = () => (
   <g>
     {Array.from({ length: 26 }, (_, i) => {
       const x = 200 + ((i * 263) % 680);
@@ -262,7 +262,7 @@ const Kabarcik: React.FC = () => (
   </g>
 );
 
-const Tebesir: React.FC = () => (
+export const Tebesir: React.FC = () => (
   <g fontFamily={fontDuz} fill="#F4EEDD" textAnchor="middle">
     <text x={540} y={640} fontSize={86}>1 TBSP</text>
     <text x={540} y={730} fontSize={52} opacity={0.85}>≈ 14 g baking soda</text>
