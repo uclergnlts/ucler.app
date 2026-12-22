@@ -12,9 +12,10 @@ import { FPS, OFF } from '../ortak';
 import { Cizgi } from './cizgi7';
 import { KavanozD, SirkeSise, YumurtaD } from './esya7';
 import { MutfakCan } from './fon7';
-import { ik, lin, Poz, yumusat } from '../sessiz/kit';
+import { basKonum, ik, lin, Poz, yumusat } from '../sessiz/kit';
 import { KREM, r1, SARI } from '../y7sb/parcalar';
 import { Etiket7, GeriSarKatman, io, Katmanlar, kolKaris, ob, Sahne, Sunucu7, tepe, Toz, Vurgu, Zemin } from './ortak7';
+import { AcilisVurgu, donarak, Kedi, YuzYumurta, zipla7 } from './kedi7';
 import WORDS from './o8-words.json';
 
 const words = WORDS as Word[];
@@ -72,7 +73,7 @@ const cizgiPoz = (P: number): Poz => {
     const yuksek = kol(450, 930, 1);
     const ust = io(lin(P, 17.9, 18.3));
     const splat = P > 18.95;
-    return { ...b, kolSag: P < 17.6 ? kolKaris(alcak, DUZ, io(lin(P, 16.5, 16.85))) : kolKaris(kol(TABAK[0] - 90, 1190, 1), yuksek, ust), bakis: P > 18.5 ? [0.3, 1] : [1, 0.6], goz: splat ? 'sikis' : 'mutlu', agiz: splat ? 'eksi' : 'sirit', kas: splat ? 'uzgun' : 'kalkik', egim: splat ? 4 : 0 };
+    return { ...b, kolSag: P < 17.6 ? kolKaris(alcak, DUZ, io(lin(P, 16.5, 16.85))) : kolKaris(kol(TABAK[0] - 90, 1190, 1), yuksek, ust), bakis: P > 18.5 ? [0.2, -1] : [1, 0.6], bas: splat ? Math.sin(P * 34) * 7 * (1 - lin(P, 18.95, 19.4)) : 0, y: CZ.y + (splat ? 46 * (1 - ob(lin(P, 18.95, 19.35))) : 0), goz: splat ? 'sikis' : 'mutlu', agiz: splat ? 'eksi' : 'sirit', kas: splat ? 'uzgun' : 'kalkik', egim: splat ? 4 : 0 };
   }
   const silk = P < 20.6 ? Math.sin(P * 30) * 14 : 0;
   const ustte2 = io(lin(P, 20.6, 21.2));
@@ -105,6 +106,7 @@ const Mutfak: React.FC<{ T: number; P?: number }> = ({ T, P }) => {
   const zY = zipla ? (t < 17.9 ? zipY(t) : null) : null;
   const yuksekU = t >= 18.5 && t < C.son ? lin(t, 18.5, 18.95) : 0;
   const splat = t >= 18.95 && t < 21.0;
+  const zY0 = zY;
   return (
     <Sahne ad="y7/mw-mutfak" u={lin(T, 0, 22)} ox={520} oy={1100}>
       <MutfakCan t={T} />
@@ -129,6 +131,9 @@ const Mutfak: React.FC<{ T: number; P?: number }> = ({ T, P }) => {
           {cevir > 0 && <path d={`M-90 -50 h180 v${150 * (1 - cevir)} h-180 Z`} fill="#FFF4DC" stroke={INK} strokeWidth={4} transform={`scale(1 ${1 - cevir})`} />}
         </g>
       )}
+      {/* kedi mikrodalganın üstünde: zıplayan yumurtayı izler, kafaya düşünce güler */}
+      <Kedi x={655} y={742 - zipla7(t, [2.6, 19.0], 80, 0.36)} t={T} s={0.95} hal={(t >= 18.55 && t < 19.2) || (t >= 10.75 && t < C.isik + 0.3) ? 'sok' : t >= 19.2 && t < 20.9 ? 'mutlu' : 'otur'}
+        bakis={elde ? [-1, 0.6] : zY0 !== null ? [-0.5, (zY0 - 900) / 330] : yuksekU > 0 ? [-1, -0.8] : [-0.4, 0.9]} />
       {/* tabak (zıplama) */}
       {zipla && <ellipse cx={TABAK[0]} cy={TABAK[1]} rx={165} ry={34} fill="#F4F0FA" stroke={INK} strokeWidth={5} />}
       {zipla && <g fill="none"><ellipse cx={TABAK[0]} cy={TABAK[1] - 3} rx={150} ry={27} stroke="#3B7FB5" strokeWidth={5} /><ellipse cx={TABAK[0]} cy={TABAK[1] + 2} rx={104} ry={17} fill="#DAD2EA" stroke="#B4A8CC" strokeWidth={3} /><path d={`M${TABAK[0] - 142} ${TABAK[1] - 4} Q${TABAK[0] - 110} ${TABAK[1] - 24} ${TABAK[0] - 40} ${TABAK[1] - 28}`} stroke="#fff" strokeWidth={6} strokeLinecap="round" />{Array.from({ length: 14 }, (_, i) => { const a = (i / 14) * 6.28; return <circle key={i} cx={TABAK[0] + Math.cos(a) * 128} cy={TABAK[1] - 1 + Math.sin(a) * 22} r={3.6} fill="#E8734A" />; })}</g>}
@@ -150,19 +155,17 @@ const Mutfak: React.FC<{ T: number; P?: number }> = ({ T, P }) => {
         ) :
         zipla && (t < 16.45 || (t >= 17.9 && t < 18.5)) ? <Yumurta x={0} y={60} s={0.85} ciplak={1} /> : undefined} />
       {/* yüksekten düşen yumurta */}
-      {yuksekU > 0 && yuksekU < 1 && <Yumurta x={450} y={980 + (AYAK[1] - 40 - 980) * yuksekU * yuksekU} ciplak={1} />}
-      {splat && (
-        <g opacity={1 - lin(t, 20.5, 21.0)}>
-          {Array.from({ length: 9 }, (_, i) => {
-            const a = Math.PI + (i / 8) * Math.PI;
-            const d = 60 + r1(i + 30) * 90;
-            return <ellipse key={i} cx={390 + Math.cos(a) * d} cy={AYAK[1] - 10 + Math.sin(a) * d * 0.4} rx={34} ry={19} fill={i % 3 ? '#FFF3D6' : '#FFB52E'} stroke={INK} strokeWidth={2.5} />;
-          })}
-          <Vurgu x={400} y={AYAK[1] - 20} u={lin(t, 18.95, 19.4)} r={150} n={14} renk="#FFD54A" />
-          <ellipse cx={400} cy={AYAK[1] - 8} rx={190} ry={34} fill="#FFB52E" opacity={0.85} stroke={INK} strokeWidth={3} />
-          
-        </g>
-      )}
+      {yuksekU > 0 && yuksekU < 1 && <Yumurta x={450 + (CZ.x + 10 - 450) * yuksekU} y={930 - 60 * yuksekU - 1250 * yuksekU * (1 - yuksekU)} ciplak={1} />}
+      {splat && (() => {
+        const [bx, by] = basKonum(p), a = t - 18.95;
+        return (
+          <g>
+            <YuzYumurta x={bx} y={by} s={CZ.s} t={a} o={1 - lin(t, 20.5, 21.0)} />
+            {Array.from({ length: 16 }, (_, i) => { const u = lin(a, 0, 0.75), q = -Math.PI * (0.05 + 0.9 * r1(i + 30)), v = 260 + r1(i + 31) * 300, x = bx + Math.cos(q) * v * u, y = by - 90 + Math.sin(q) * v * u + 760 * u * u; return u < 1 ? <ellipse key={i} cx={x} cy={y} rx={12 + r1(i + 32) * 17} ry={9 + r1(i + 33) * 10} fill={i % 3 ? '#FBF6EA' : '#FFC23A'} stroke={INK} strokeWidth={3} transform={`rotate(${u * 300 + i * 40} ${x} ${y})`} opacity={1 - lin(u, 0.8, 1)} /> : null; })}
+            <Vurgu x={bx} y={by - 60} u={lin(t, 18.95, 19.4)} r={210} n={16} renk="#FFD54A" />
+          </g>
+        );
+      })()}
     </Sahne>
   );
 };
@@ -275,7 +278,7 @@ const BASLIK: [number, number, string, number][] = [
 ];
 const KUCUK: [number, number, string][] = [[C.son + 0.2, 22, "DON'T EAT IT"]];
 const EFEKT: [string, number, number][] = [
-  ['y7/boing', 0.2, 0.55],
+  ['y7/splat2', 0, 0.6],
   ['y7/geri-sar', C.geri, 0.55],
   ['y7/blup', 1.42, 0.5],
   ['y7/fisirti', 2.6, 0.4], ['y7/saat-tik', C.saat + 0.2, 0.3],
@@ -293,10 +296,10 @@ export const Y7O8: React.FC = () => {
   const T = f / FPS - OFF;
   let sahne: React.ReactNode;
   let geri = 0;
-  if (T < C.geri) sahne = <Mutfak T={Math.max(0, T)} P={16.58 + Math.max(0, T) * 1.35} />;
+  if (T < C.geri) sahne = <Mutfak T={Math.max(0, T)} P={18.99 + donarak(T) * 0.8} />;
   else if (T < C.mutfak) {
     geri = lin(T, C.geri, C.mutfak);
-    sahne = <Mutfak T={T} P={geri < 0.5 ? 17.1 - geri * 1.1 : 0.8} />;
+    sahne = <Mutfak T={T} P={geri < 0.5 ? 19.1 - geri * 1.2 : 0.8} />;
   } else if (T < C.kabuk) sahne = <Mutfak T={T} />;
   else if (T < C.takvim) sahne = <Kabuk T={T} />;
   else if (T < C.zar) sahne = <Mutfak T={T} />;
@@ -305,6 +308,7 @@ export const Y7O8: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: '#0B0D16' }}>
       {sahne}
+      <AcilisVurgu f={f} cx={300} cy={950} r={560} />
       {geri > 0 && geri < 1 && <GeriSarKatman f={f} />}
       <Katmanlar T={T} f={f} words={words} ses="shorts/y7/o8/ses.mp3" sesSure={SES} baslik={BASLIK} efekt={EFEKT} kucuk={KUCUK}
         yer={[[C.mutfak, C.kabuk, 430, 40], [C.kabuk, C.takvim, 40, 290], [C.takvim, C.zar, 430, 40], [C.zar, C.zipla, 40, 290], [C.zipla, 23, 430, 40]]} kesimler={[C.mutfak, C.kabuk, C.takvim, C.zar, C.zipla, C.son]} />

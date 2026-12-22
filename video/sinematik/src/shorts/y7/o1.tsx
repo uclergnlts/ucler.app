@@ -13,8 +13,9 @@ import { FPS, OFF, SDefs } from '../ortak';
 import { Cizgi } from './cizgi7';
 import { H2OD, Tanim7 } from './esya7';
 import { Fayans, IcCan, MutfakCan } from './fon7';
-import { ik, lin, Poz, yumusat } from '../sessiz/kit';
+import { basKonum, ik, lin, Poz, yumusat } from '../sessiz/kit';
 import { Baslik, KREM, MERCAN, r1, SARI } from '../y7sb/parcalar';
+import { AcilisVurgu, Kedi, zipla7 } from './kedi7';
 import WORDS from './o1-words.json';
 
 const words = WORDS as Word[];
@@ -200,10 +201,10 @@ const OnGosterim: React.FC<{ t: number }> = ({ t }) => (
     <rect x={0} y={0} width={1080} height={1920} fill="#FF6A2A" opacity={0.16 + 0.06 * Math.sin(t * 30)} />
     <IcCan t={t + 3} ter={0.9} />
     <Kase t={t + 3} don={t * 2} kaynar={1} buhar={1} />
-    {Array.from({ length: 16 }, (_, i) => {
+    {Array.from({ length: 28 }, (_, i) => {
       const a = r1(i + 70) * Math.PI * 2;
       const d = 120 + r1(i + 71) * 320;
-      return <H2OD key={i} x={551 + Math.cos(a) * d * 1.2 + Math.sin(t * 40 + i) * 10} y={1050 + Math.sin(a) * d * 0.8 + Math.cos(t * 37 + i) * 10} aci={t * 900 + i * 40} s={1.15} sicak />;
+      return <H2OD key={i} x={551 + Math.cos(a) * d * 1.2 + Math.sin(t * 40 + i) * 10} y={1050 + Math.sin(a) * d * 0.8 + Math.cos(t * 37 + i) * 10} aci={t * 900 + i * 40} s={1.2 + r1(i + 72) * 0.8} sicak />;
     })}
     {Array.from({ length: 10 }, (_, i) => {
       const yy = 1330 - ((t * 900 + i * 90) % 700);
@@ -213,12 +214,19 @@ const OnGosterim: React.FC<{ t: number }> = ({ t }) => (
 );
 
 /* ---------------- S2 / S7 / S8: mutfak ---------------- */
+const KEDI: [number, number] = [935, 742];
 const Mutfak: React.FC<{ T: number }> = ({ T }) => {
   const acik = T < 0.95 ? 0 : 1;
   const kapak = T >= C.kapak && T < C.son;
   const p = mutfakPozY(T);
   const ates = tepe(T, 0.95, 1.2, 1.95, 2.15);
   const ding = T > C.son && T < C.son + 0.6;
+  // "ding": kedi irkilip Çizgi'nin kafasına sıçrar, döngüden önce yerine döner
+  const git = lin(T, C.son + 0.02, C.son + 0.42), donus = lin(T, SES - 0.02, SES + 0.34);
+  const ucus = git > 0 && donus < 1;
+  const [hx, hy] = basKonum(p);
+  const kk = io(git) * (1 - io(donus));
+  const kediX = KEDI[0] + (hx - KEDI[0]) * kk, kediY = KEDI[1] + (hy - 104 - KEDI[1]) * kk - 230 * (Math.sin(git * Math.PI) + Math.sin(donus * Math.PI));
   // S7 büyüteç
   const bu = kapak ? io(lin(T, C.kapak + 0.45, C.kapak + 0.85)) : 0;
   const u = kapak ? lin(T, C.kapak, C.son) : T < C.ic ? lin(T, C.mutfak, C.ic) : lin(T, C.son, SES + 0.8) ;
@@ -232,6 +240,8 @@ const Mutfak: React.FC<{ T: number }> = ({ T }) => {
       <text x={970} y={823} textAnchor="middle" fontFamily={fontDuz} fontSize={30} fill={acik ? '#7CF0A0' : '#3E6B4C'}>
         {acik ? `0:${String(Math.max(0, 30 - Math.floor((T - 0.95) * 1.2))).padStart(2, '0')}` : '0:30'}
       </text>
+      {/* kedi sıcak mikrodalganın üstünde uyuklar */}
+      {!ucus && <Kedi x={KEDI[0]} y={KEDI[1] - zipla7(T, [24.0], 70)} t={T} s={0.95} hal={T > 23.9 && T < C.son ? 'sok' : T < C.ic && T > 1.0 && T < 1.9 ? 'otur' : 'uyku'} bakis={[-0.9, 0.5]} />}
       {/* düğme parlaması */}
       <circle cx={BUTON[0]} cy={BUTON[1]} r={30} fill="#7CF0A0" opacity={tepe(T, 1.05, 1.12, 1.25, 1.5) * 0.7} />
       {/* çalışırken mikrodalga titreşim çizgileri */}
@@ -250,6 +260,7 @@ const Mutfak: React.FC<{ T: number }> = ({ T }) => {
         </g>
       )}
       {bu > 0 && <Buyutec T={T} u={bu} />}
+      {ucus && <Kedi x={kediX} y={kediY} t={T} s={0.95} hal={git < 1 || donus > 0 ? 'sok' : 'mutlu'} bakis={[0, 0.6]} aci={git < 1 ? -18 * Math.sin(git * Math.PI) : 4 * Math.sin(T * 11)} golge={false} />}
     </Sahne>
   );
 };
@@ -574,7 +585,7 @@ const EFEKT: [string, number, number][] = [
   ['whoosh', C.kapak - 0.08, 0.12],
   ['y7/buyutec', C.kapak + 0.45, 0.5],
   ['y7/sekme', 24.1, 0.45],
-  ['y7/mw-ding', C.son, 0.55],
+  ['y7/mw-ding', C.son, 0.55], ['y7/vii', C.son + 0.05, 0.3], ['y7/boing', C.son + 0.42, 0.45],
 ];
 
 export const Y7O1: React.FC = () => {
@@ -600,6 +611,7 @@ export const Y7O1: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: '#0B0D16' }}>
       {sahne}
+      <AcilisVurgu f={f} cx={551} cy={1050} bit={C.geri} />
       {geri > 0 && (
         <AbsoluteFill>
           {Array.from({ length: 24 }, (_, i) => <div key={i} style={{ position: 'absolute', left: 0, right: 0, top: ((i * 80 + f * 37) % 1920), height: 6, background: 'rgba(255,255,255,0.18)' }} />)}

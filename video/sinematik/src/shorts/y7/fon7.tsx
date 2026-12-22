@@ -100,14 +100,8 @@ export const RampaCan: React.FC<{ t: number }> = ({ t }) => (
       return <g key={i} transform={`translate(${x} ${y}) rotate(${Math.sin(t * 3 + i * 0.7) * 7})`}><path d="M-28 0 H28 L0 62 Z" fill={['#E8413A', '#FFF4DC', '#3BA7B5', '#FFC46B'][i % 4]} stroke={INK} strokeWidth={4} strokeLinejoin="round" /><path d="M-16 7 L-3 40" stroke="#fff" strokeWidth={4} opacity={0.45} strokeLinecap="round" /></g>;
     })}
     </g>
-    {/* masanın altındaki dolap çekmeceleri ve uyuyan kedi */}
+    {/* masanın altındaki dolap çekmeceleri */}
     {[[420, 640], [670, 890]].map(([a, b]) => <g key={a}><rect x={a} y={1452} width={b - a} height={296} rx={10} fill="#241A48" stroke="#3E2F6A" strokeWidth={5} /><path d={`M${a} 1612 H${b}`} stroke="#3E2F6A" strokeWidth={5} /><path d={`M${(a + b) / 2 - 34} 1650 h68`} stroke={INK} strokeWidth={13} strokeLinecap="round" /><path d={`M${(a + b) / 2 - 34} 1649 h68`} stroke="#A9683A" strokeWidth={7} strokeLinecap="round" /></g>)}
-    <g transform={`translate(880 1816) scale(1 ${1 + 0.025 * Math.sin(t * 2.6)})`}>
-      <ellipse cx={0} cy={4} rx={140} ry={16} fill="#000" opacity={0.4} />
-      <path d={`M100 -14 q74 6 ${66 + 8 * Math.sin(t * 2)} -${46 + 16 * Math.sin(t * 2)}`} stroke={INK} strokeWidth={33} fill="none" strokeLinecap="round" /><path d={`M100 -14 q74 6 ${66 + 8 * Math.sin(t * 2)} -${46 + 16 * Math.sin(t * 2)}`} stroke="#E08A3E" strokeWidth={23} fill="none" strokeLinecap="round" />
-      <path d="M-86 0 Q-100 -92 10 -98 Q118 -96 122 0 Z" fill="#E08A3E" stroke={INK} strokeWidth={6} strokeLinejoin="round" /><path d="M-6 -94 q10 22 -2 40 M34 -94 q12 22 2 42 M72 -82 q12 18 6 36" stroke="#A8541C" strokeWidth={10} fill="none" strokeLinecap="round" />
-      <path d="M-134 -10 Q-142 -50 -128 -82 L-104 -64 Q-90 -68 -76 -64 L-52 -82 Q-40 -46 -50 -10 Q-92 14 -134 -10 Z" fill="#F0A050" stroke={INK} strokeWidth={6} strokeLinejoin="round" /><path d="M-90 -62 v15 M-103 -60 l3 12 M-77 -60 l-3 12" stroke="#A8541C" strokeWidth={6} strokeLinecap="round" /><path d="M-120 -34 q9 9 18 0 M-78 -34 q9 9 18 0 M-96 -18 q6 6 6 0 q0 6 6 0" stroke={INK} strokeWidth={5} fill="none" strokeLinecap="round" /><path d="M-94 -24 h8 l-4 5 Z" fill="#E86A6A" stroke={INK} strokeWidth={2} />
-    </g>
     {/* pencereden giren ışık tozu */}
     {Array.from({ length: 12 }, (_, i) => { const ph = (t * 0.09 + r1(i + 31)) % 1; return <circle key={i} cx={1040 - ph * 420} cy={480 + r1(i + 32) * 420 + ph * 160} r={3 + r1(i + 33) * 3} fill="#FFF4C4" opacity={0.7 * Math.sin(ph * Math.PI)} />; })}
   </g>

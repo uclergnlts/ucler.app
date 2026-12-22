@@ -12,9 +12,10 @@ import { FPS, OFF } from '../ortak';
 import { Cizgi } from './cizgi7';
 import { Kova } from './esya7';
 import { GolCan, GuverteCan } from './fon7';
-import { ik, lin } from '../sessiz/kit';
+import { basKonum, ik, lin } from '../sessiz/kit';
 import { KREM, r1, SARI } from '../y7sb/parcalar';
 import { Etiket7, GeriSarKatman, io, Katmanlar, kolKaris, ob, Sahne, Sunucu7, tepe, Vurgu } from './ortak7';
+import { AcilisVurgu, donarak, Kedi, zipla7 } from './kedi7';
 import WORDS from './o2-words.json';
 
 const words = WORDS as Word[];
@@ -40,15 +41,29 @@ const Simsek: React.FC<{ t: number; anlar: number[] }> = ({ t, anlar }) => {
 };
 
 /** Kayık + içinde Çizgi + kova. */
-const Kayik: React.FC<{ x: number; y: number; t: number; dok: number; aci: number }> = ({ x, y, t, dok, aci }) => {
+const Balik: React.FC<{ s?: number }> = ({ s = 1 }) => (
+  <g transform={`scale(${s})`}><path d="M38 0 L78 -28 Q68 0 78 28 Z" fill="#E8703A" stroke={INK} strokeWidth={5} strokeLinejoin="round" /><path d="M-62 0 Q-26 -40 42 -4 V4 Q-26 40 -62 0 Z" fill="#FF9A4E" stroke={INK} strokeWidth={5} strokeLinejoin="round" /><path d="M-18 -21 Q-6 0 -18 21 M4 -17 Q14 0 4 17" stroke="#fff" strokeWidth={7} fill="none" /><circle cx={-38} cy={-5} r={8} fill="#fff" stroke={INK} strokeWidth={3} /><circle cx={-40} cy={-5} r={3.5} fill={INK} /><path d="M-6 -26 Q4 -46 20 -24" fill="#E8703A" stroke={INK} strokeWidth={4} /></g>
+);
+const CARP = 18.75; // balığın yüze çarptığı an
+const Kayik: React.FC<{ x: number; y: number; t: number; dok: number; aci: number; olay?: boolean }> = ({ x, y, t, dok, aci, olay }) => {
   const s = 0.84;
   const fy = y - 30;
   const kova = ik(x, fy, s, x + 150, fy - 470 * s + 40 * (1 - dok), 1);
   const kolS = kolKaris(DUZ, kova, Math.min(1, dok + 0.3));
+  const a = olay ? t - CARP : -9;
+  const gelir = a > -0.5 && a <= 0, carpti = a > 0 && a < 0.75;
+  const egim = a > 0 ? -15 * Math.exp(-a * 3) * Math.cos(a * 9) : 0;
+  const [bx, by] = basKonum({ x, y: fy, s, egim: 0 } as never);
+  const kx = x - 122, ky = y - 74;
+  // balık: sağdan yay çizer, yüze yapışır, sonra kedinin ağzına düşer
+  const u1 = lin(a, -0.5, 0), u2 = lin(a, 0.55, 0.95);
+  const balik = a > -0.5 && u2 < 1 ? (u1 < 1 ? [x + 520 - (520 - 30) * u1, y + 60 + (by - y - 60) * u1 - 300 * Math.sin(u1 * Math.PI), -50 + 60 * u1] : [bx + 26 + (kx - bx - 26) * u2, by + 6 + (ky - 70 - by) * u2 - 120 * Math.sin(u2 * Math.PI), 10 + Math.sin(t * 50) * 9 - 300 * u2]) : null;
+  const yedi = a >= 0.95 && a < 3.2;
   return (
     <g transform={`rotate(${aci} ${x} ${y})`}>
-      <Cizgi x={x} y={fy} s={s} goz="acik" agiz={dok > 0.5 ? 'sirit' : 'o'} kas="kalkik" bakis={[1, 0.6]} kolSag={kolS} kolSol={[30, 40]}
+      <Cizgi x={x} y={fy} s={s} goz={carpti ? 'sikis' : gelir ? 'sok' : 'acik'} agiz={carpti ? 'eksi' : dok > 0.5 ? 'sirit' : 'o'} kas={carpti ? 'uzgun' : 'kalkik'} bakis={gelir ? [1, -0.4] : [1, 0.6]} egim={egim} kolSag={kolS} kolSol={carpti ? [100, 30] : [30, 40]}
         elSag={<g transform={`rotate(${-70 * dok})`}><Kova renk={YAG} dok={dok} /></g>} />
+      <Kedi x={kx} y={ky + 22 - zipla7(a, [0.75], 60)} t={t} s={0.66} hal={a > -0.5 && a < 0.75 ? 'sok' : a >= 0.75 && a < 3.2 ? 'mutlu' : 'otur'} bakis={[0.9, -0.1]} golge={false} agizda={yedi ? <g transform="translate(8 4) rotate(12)"><Balik s={0.85} /></g> : undefined} />
       <path d={`M${x - 220} ${y - 70} Q${x - 200} ${y + 40} ${x} ${y + 40} Q${x + 200} ${y + 40} ${x + 230} ${y - 80} Z`} fill="url(#e7-tekne)" stroke={INK} strokeWidth={6} strokeLinejoin="round" />
       {/* tahtalar, çiviler, küpeşte, halat ve fener */}
       <path d={`M${x - 211} ${y - 34} Q${x} ${y + 8} ${x + 219} ${y - 44} M${x - 196} ${y - 4} Q${x} ${y + 26} ${x + 202} ${y - 12}`} stroke="#3E2010" strokeWidth={4.5} fill="none" />
@@ -57,6 +72,9 @@ const Kayik: React.FC<{ x: number; y: number; t: number; dok: number; aci: numbe
       <path d={`M${x - 226} ${y - 74} Q${x} ${y - 28} ${x + 236} ${y - 84}`} stroke={INK} strokeWidth={19} fill="none" strokeLinecap="round" /><path d={`M${x - 226} ${y - 74} Q${x} ${y - 28} ${x + 236} ${y - 84}`} stroke="#D08C52" strokeWidth={11} fill="none" strokeLinecap="round" /><path d={`M${x - 214} ${y - 76} Q${x} ${y - 32} ${x + 220} ${y - 86}`} stroke="#FFD29A" strokeWidth={3} fill="none" />
       <path d={`M${x - 176} ${y - 60} q-14 40 6 50 q20 -10 8 -46 M${x - 160} ${y - 58} q-12 32 4 40 q16 -8 8 -38`} stroke="#E8C890" strokeWidth={6} fill="none" strokeLinecap="round" />
       <g transform={`translate(${x - 196} ${y - 80}) rotate(${-aci * 1.6 + Math.sin(t * 3) * 5})`}><path d="M0 0 V-120 M0 -118 q-2 -16 -26 -12" stroke={INK} strokeWidth={9} fill="none" strokeLinecap="round" /><circle cx={-26} cy={-96} r={56} fill="#FFC46B" opacity={0.28 + 0.06 * Math.sin(t * 17)} /><rect x={-41} y={-118} width={30} height={42} rx={8} fill="#FFE9A8" stroke={INK} strokeWidth={5} /><path d={`M-26 -82 q-9 -12 0 -${20 + 3 * Math.sin(t * 15)} q9 12 0 20`} fill="#FF8A2E" /><path d="M-44 -118 h36 M-44 -76 h36" stroke="#8A4A26" strokeWidth={7} strokeLinecap="round" /></g>
+      {balik && <g transform={`translate(${balik[0]} ${balik[1]}) rotate(${balik[2]})`}><Balik s={1.5} /></g>}
+      {olay && <Vurgu x={bx} y={by} u={lin(a, 0, 0.4)} r={130} n={13} />}
+      {a > 0 && a < 0.6 && Array.from({ length: 12 }, (_, i) => { const q = r1(i + 400) * 6.28, v = 120 + r1(i + 401) * 170, u = a / 0.6; return <circle key={`s${i}`} cx={bx + Math.cos(q) * v * u} cy={by + Math.sin(q) * v * u + 260 * u * u} r={6 + r1(i + 402) * 8} fill="#CDEBFF" stroke={INK} strokeWidth={2.5} opacity={1 - u} />; })}
       {dok > 0.4 && Array.from({ length: 6 }, (_, i) => {
         const ph = (t * 2 + i / 6) % 1;
         return <g key={i} opacity={1 - ph * 0.4}><ellipse cx={x + 206 + ph * 44} cy={fy - 470 * s + 70 + ph * 270} rx={8 + 3 * Math.sin(i * 3)} ry={15} fill={YAG} stroke="#9A6A10" strokeWidth={2.5} /><circle cx={x + 203 + ph * 44} cy={fy - 470 * s + 64 + ph * 270} r={3} fill="#fff" /></g>;
@@ -107,7 +125,7 @@ const Firtina: React.FC<{ T: number; P?: number; buyuk?: boolean }> = ({ T, P, b
           <ellipse cx={kx + 260} cy={1415} rx={80 + 420 * leke} ry={22 + 60 * leke} fill="none" stroke="#FF9AD8" strokeWidth={4} opacity={0.5} />
         </g>
       )}
-      <Kayik x={kx} y={1400 + bob} t={t} dok={dok} aci={Math.sin(t * 1.7) * 6} />
+      <Kayik x={kx} y={1400 + bob} t={t} dok={dok} aci={Math.sin(t * 1.7) * 6} olay={buyuk} />
       <path d={`M-20 1540 ${Array.from({ length: 24 }, (_, i) => `L${i * 48} ${1540 + Math.sin(i * 48 / 90 - t * 2.6) * 22}`).join(' ')} L1100 1920 L-20 1920 Z`} fill="#1C1438" opacity={0.94} />
       {/* ön dalgaların sırtları, köpük ve şimşek yansımaları */}
       {[1548, 1640, 1720, 1800, 1876].map((y, k) => {
@@ -299,14 +317,14 @@ const BASLIK: [number, number, string, number][] = [
   [C.buyuk + 0.1, C.son, 'FEWER\nBREAKING WAVES', 160],
 ];
 const EFEKT: [string, number, number][] = [
-  ['y7/gok', 0.05, 0.5],
+  ['y7/gok', 0.05, 0.5], ['y7/splat', 0.03, 0.55],
   ['y7/geri-sar', C.geri, 0.55],
   ['y7/dalga', 1.0, 0.35], ['y7/damla', 1.6, 0.4], ['y7/gok', 2.2, 0.4],
   ['whoosh', C.guverte - 0.08, 0.12], ['y7/gicirti', C.guverte + 0.1, 0.4], ['y7/damla', 3.9, 0.4], ['y7/damla', 4.6, 0.35],
   ['whoosh', C.film - 0.08, 0.12], ['y7/damla', 5.9, 0.5], ['y7/tislama', 6.1, 0.2],
   ['whoosh', C.dalgacik - 0.08, 0.12], ['y7/ruzgar', C.dalgacik + 0.1, 0.35],
   ['whoosh', C.gol - 0.08, 0.12], ['y7/damla', 14.55, 0.45], ['y7/ting', 16.2, 0.4],
-  ['whoosh', C.buyuk - 0.08, 0.12], ['y7/gok', 17.5, 0.45], ['y7/dalga', 18.2, 0.4],
+  ['whoosh', C.buyuk - 0.08, 0.12], ['y7/gok', 17.5, 0.45], ['y7/dalga', 18.1, 0.4], ['y7/splat', 18.75, 0.55], ['chomp', 19.7, 0.35],
   ['y7/gok', 21.9, 0.4],
 ];
 
@@ -315,10 +333,10 @@ export const Y7O2: React.FC = () => {
   const T = f / FPS - OFF;
   let sahne: React.ReactNode;
   let geri = 0;
-  if (T < C.geri) sahne = <Firtina T={Math.max(0, T)} P={20.5 + Math.max(0, T)} buyuk />;
+  if (T < C.geri) sahne = <Firtina T={Math.max(0, T)} P={18.72 + donarak(T, 0.2)} buyuk />;
   else if (T < C.firtina) {
     geri = lin(T, C.geri, C.firtina);
-    sahne = <Firtina T={T} P={geri < 0.5 ? 21 - geri * 2 : 0.8} buyuk={geri < 0.5} />;
+    sahne = <Firtina T={T} P={geri < 0.5 ? 18.9 - geri * 2 : 0.8} buyuk={geri < 0.5} />;
   } else if (T < C.guverte) sahne = <Firtina T={T} />;
   else if (T < C.film) sahne = <Guverte T={T} />;
   else if (T < C.dalgacik) sahne = <Film T={T} />;
@@ -329,6 +347,7 @@ export const Y7O2: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: '#0B0D16' }}>
       {sahne}
+      <AcilisVurgu f={f} cx={440} cy={960} r={560} />
       {geri > 0 && geri < 1 && <GeriSarKatman f={f} />}
       <Katmanlar T={T} f={f} words={words} ses="shorts/y7/o2/ses.mp3" sesSure={SES} baslik={BASLIK} efekt={EFEKT}
         kesimler={[C.firtina, C.guverte, C.film, C.dalgacik, C.gol, C.buyuk, C.son]} yer={[[C.guverte, C.film, 440, 40], [C.film, C.buyuk, 40, 290]]} ortam={[['y7/yagmur', 0, C.film, 0.2], ['y7/yagmur', C.buyuk, 24, 0.2]]} />

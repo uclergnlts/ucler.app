@@ -16,6 +16,7 @@ import { MutfakCan } from './fon7';
 import { ik, lin, Poz, yumusat } from '../sessiz/kit';
 import { KREM, r1, SARI } from '../y7sb/parcalar';
 import { Etiket7, GeriSarKatman, io, Katmanlar, kolKaris, ob, Sahne, Sunucu7, tepe, Toz, Vurgu, Zemin } from './ortak7';
+import { AcilisVurgu, donarak, Kedi } from './kedi7';
 import WORDS from './o9-words.json';
 
 const words = WORDS as Word[];
@@ -98,6 +99,8 @@ const Mutfak: React.FC<{ T: number; P?: number; fiskiye?: boolean }> = ({ T, P, 
       {Array.from({ length: 7 }, (_, i) => <path key={i} d={`M${TAHTA[0] - 120 + i * 22} ${TAHTA[1] - 26} q8 -14 16 0`} stroke="#F4EAD0" strokeWidth={8} fill="none" />)}
       {/* her vuruşta sıçrayan soğan parçaları ve özsu */}
       {Array.from({ length: 12 }, (_, i) => { const ph = (t * 1.3 + r1(i + 210)) % 1, a = -Math.PI * (0.2 + 0.6 * r1(i + 211)), v = 130 + r1(i + 212) * 120, x = TAHTA[0] + 10 + Math.cos(a) * v * ph, y = TAHTA[1] - 60 + Math.sin(a) * v * ph + 190 * ph * ph; return i % 3 ? <path key={`p${i}`} d="M-9 3 Q0 -9 9 3" stroke={i % 2 ? '#FFFDF2' : '#CFE0A0'} strokeWidth={6} fill="none" strokeLinecap="round" transform={`translate(${x} ${y}) rotate(${ph * 400})`} opacity={1 - ph} /> : <circle key={`p${i}`} cx={x} cy={y} r={4.5} fill="#E8FFD8" stroke="#8FB060" strokeWidth={1.5} opacity={1 - ph} />; })}
+      {/* kedi mikrodalganın üstünde: Çizgi'yle ağlar, gözlük sırası gelince o da takar */}
+      <Kedi x={700} y={742} t={T} s={0.95} hal={yas > 0.5 ? 'aglar' : gozluk ? 'mutlu' : 'otur'} gozluk={t >= C.gozluk} bakis={[-0.5, 0.9]} />
       {/* yükselen gaz */}
       {Array.from({ length: 6 }, (_, i) => {
         const ph = (t * 0.5 + i / 6) % 1;
@@ -235,6 +238,27 @@ const Gaz: React.FC<{ T: number }> = ({ T }) => {
 
 /* ---------- yüz yakın: alarm ve fıskiye ---------- */
 const YUZ = { x: 540, s: 3.2, y: 2566 };
+/** Gözyaşı seli: kareyi alttan doldurur, kedi soğan kabuğundan kayıkla geçer. */
+const Sel: React.FC<{ T: number; u: number }> = ({ T, u }) => {
+  if (u <= 0) return null;
+  const y0 = 1960 - 610 * io(u);
+  const Y = (x: number, k: number) => y0 + k * 34 + Math.sin(x / 105 + T * (3.4 - k * 0.7) + k) * (20 - k * 4);
+  const dalga = (k: number) => `M-20 ${Y(-20, k)} ${Array.from({ length: 38 }, (_, i) => `L${i * 30} ${Y(i * 30, k)}`).join(' ')} L1110 1930 L-20 1930 Z`;
+  const kx = 1230 - 560 * io(lin(u, 0.25, 1)) - 60 * Math.sin(T * 0.8);
+  return (
+    <g>
+      <path d={dalga(0)} fill="#3E98E8" opacity={0.72} />
+      <g transform={`translate(${kx} ${Y(kx, 0) + 20}) rotate(${Math.sin(T * 3.4) * 7})`}>
+        <Kedi x={0} y={-6} t={T} s={1.35} hal="sok" bakis={[-0.9, -0.5]} golge={false} />
+        <path d="M-150 -34 Q0 26 150 -34 Q138 92 0 94 Q-138 92 -150 -34 Z" fill="#D9903F" stroke={INK} strokeWidth={8} strokeLinejoin="round" />
+        <path d="M-112 6 Q-84 66 -22 80 M112 6 Q84 66 22 80 M-52 20 Q-40 60 0 82 M52 20 Q40 60 0 82" stroke="#8A4A1C" strokeWidth={6} fill="none" strokeLinecap="round" />
+      </g>
+      <path d={dalga(1)} fill="#5BB4FF" opacity={0.6} />
+      <path d={Array.from({ length: 38 }, (_, i) => `${i ? 'L' : 'M'}${i * 30} ${Y(i * 30, 0)}`).join(' ')} stroke="#E4F6FF" strokeWidth={9} fill="none" strokeLinecap="round" />
+      {Array.from({ length: 16 }, (_, i) => { const x = r1(i + 970) * 1080, ph = (T * 0.5 + r1(i + 971)) % 1; return <circle key={i} cx={x} cy={1920 - ph * (1920 - y0 - 50)} r={6 + r1(i + 972) * 11} fill="none" stroke="#E4F6FF" strokeWidth={4} opacity={0.7 * Math.sin(ph * Math.PI)} />; })}
+    </g>
+  );
+};
 const Yuz: React.FC<{ T: number; fiskiye?: boolean }> = ({ T, fiskiye }) => {
   const alarm = T >= 11.25 && T < 12.8;
   const yas = fiskiye ? 1.9 : T < 12.75 ? lin(T, 12.0, 12.7) * 0.9 : 1 + lin(T, 12.75, 13.2);
@@ -262,6 +286,7 @@ const Yuz: React.FC<{ T: number; fiskiye?: boolean }> = ({ T, fiskiye }) => {
       ))}
       {alarm && <rect x={0} y={0} width={1080} height={1920} fill="#FF2A2A" opacity={Math.floor(T * 8) % 2 ? 0.12 : 0} />}
       {yas > 0 && <Gozyasi x={YUZ.x} y={YUZ.y} s={YUZ.s} b={0.85} t={T} g={yas} />}
+      <Sel T={T} u={lin(T, 12.95, 14.3)} />
     </Sahne>
   );
 };
@@ -351,7 +376,7 @@ const EFEKT: [string, number, number][] = [
   ['y7/bicak-kirt', 0.9, 0.5], ['y7/bicak-kirt', 1.35, 0.5], ['y7/bicak-kirt', 1.8, 0.5],
   ['whoosh', C.hucre - 0.08, 0.12], ['y7/sik', 2.9, 0.5], ['y7/hucre-kir', 3.3, 0.5],
   ['whoosh', C.gaz - 0.08, 0.12], ['y7/puf', 7.1, 0.5], ['y7/tislama', 7.6, 0.25],
-  ['whoosh', C.goz - 0.08, 0.12], ['y7/alarm', 11.25, 0.35], ['y7/fiskiye', 12.75, 0.55], ['y7/wah', 13.3, 0.25],
+  ['whoosh', C.goz - 0.08, 0.12], ['y7/alarm', 11.25, 0.35], ['y7/fiskiye', 12.75, 0.55], ['y7/dalga', 13.0, 0.45], ['y7/wah', 13.3, 0.25],
   ['whoosh', C.sor - 0.08, 0.12], ['y7/saat-tik', C.sor + 0.3, 0.35],
   ['whoosh', C.kiyas - 0.08, 0.12], ['y7/sik', C.kiyas + 0.5, 0.45], ['y7/hucre-kir', C.kiyas + 0.6, 0.3],
   ['y7/buzdolabi', C.soguk + 0.05, 0.45],
@@ -364,7 +389,7 @@ export const Y7O9: React.FC = () => {
   const T = f / FPS - OFF;
   let sahne: React.ReactNode;
   let geri = 0;
-  if (T < C.geri) sahne = <Yuz T={13.2 + Math.max(0, T)} fiskiye />;
+  if (T < C.geri) sahne = <Yuz T={13.95 + donarak(T, 0.3)} fiskiye />;
   else if (T < C.mutfak) {
     geri = lin(T, C.geri, C.mutfak);
     sahne = <Mutfak T={T} P={C.mutfak + (C.cikar + 1.4 - C.mutfak) * (1 - io(geri))} fiskiye={geri < 0.5} />;
@@ -378,6 +403,7 @@ export const Y7O9: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: '#0B0D16' }}>
       {sahne}
+      <AcilisVurgu f={f} cx={540} cy={820} r={500} />
       {geri > 0 && geri < 1 && <GeriSarKatman f={f} />}
       <Katmanlar T={T} f={f} words={words} ses="shorts/y7/o9/ses.mp3" sesSure={SES} baslik={BASLIK} efekt={EFEKT}
         yer={[[C.mutfak, C.hucre, 430, 40], [C.hucre, C.goz, 40, 290], [C.sor, C.gozluk, 40, 290], [C.gozluk, 26, 430, 40]]} plaka={[[0, C.geri], [C.goz, C.sor]]} kesimler={[C.mutfak, C.hucre, C.gaz, C.goz, C.sor, C.kiyas, C.soguk, C.gozluk]} />

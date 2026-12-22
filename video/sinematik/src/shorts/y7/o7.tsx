@@ -15,6 +15,7 @@ import { RampaCan } from './fon7';
 import { ik, lin, Poz, yumusat } from '../sessiz/kit';
 import { KREM, r1, SARI } from '../y7sb/parcalar';
 import { GeriSarKatman, io, Katmanlar, kolKaris, ob, Sahne, Sunucu7, tepe, Toz, Vurgu, Zemin } from './ortak7';
+import { AcilisVurgu, Kedi } from './kedi7';
 import WORDS from './o7-words.json';
 
 const words = WORDS as Word[];
@@ -167,6 +168,13 @@ const Mutfak: React.FC<{ T: number; P?: number; yavas?: boolean }> = ({ T, P, ya
         return v ? <path key={`h${i}`} d={`M${k.x - 74} ${k.y - 34} l${-74} ${k.x < 800 ? -40 : 0} M${k.x - 78} ${k.y + 2} l${-100} ${k.x < 800 ? -54 : 0}`} stroke="#fff" strokeWidth={5} opacity={0.5 * Math.min(1, Math.abs(Math.sin(k.aci / 57.3 * 0.3)) + 0.3)} strokeLinecap="round" /> : null;
       })}
       {ks.map((k, i) => <KutuUc key={i} k={k} />)}
+      {(() => {
+        const u = t >= 5.75 && t < C.mit ? lin(t, 5.75, 6.5) : 0, q = u * u;
+        const x0 = TOP[0] + EN[0] * 0.55, y0 = TOP[1] + EN[1] * 0.55, x1 = ALT[0] + EN[0] * 0.2 - 200, y1 = ALT[1] + EN[1] * 0.2 - 108;
+        const kay = u > 0 && u < 1;
+        const yavasla = t >= 4.9 && t < 5.75;
+        return <Kedi x={x0 + (x1 - x0) * q} y={y0 + (y1 - y0) * q} t={T} s={0.86} aci={kay ? 28 + 5 * Math.sin(t * 30) : 0} hal={kay || yavasla ? 'sok' : u >= 1 || (t >= 17.3 && t < C.son) ? 'mutlu' : 'otur'} bakis={[0.9, 0.7]} golge={!kay} />;
+      })()}
       <Vurgu x={BITIS} y={MASA_Y - 70} u={t < C.rontgen ? lin(t, 5.33, 5.85) : 0} r={150} n={14} renk={SARI} />
       {bitisFlas > 0 && <rect x={0} y={0} width={1080} height={1920} fill="#fff" opacity={bitisFlas * 0.35} />}
       {kazanan && (
@@ -341,7 +349,7 @@ const EFEKT: [string, number, number][] = [
   ['whoosh', C.bol - 0.08, 0.12],
   ['y7/bip', 2.5, 0.4], ['y7/bip', 2.95, 0.4], ['y7/bip', 3.4, 0.4], ['y7/bip-go', 3.85, 0.45],
   ['y7/kutu-yuvarlan', R1, 0.55],
-  ['y7/kutu-carp', 5.35, 0.4], ['y7/tezahurat', 5.45, 0.35], ['ding', 5.45, 0.2],
+  ['y7/kutu-carp', 5.35, 0.4], ['y7/tezahurat', 5.45, 0.35], ['ding', 5.45, 0.2], ['y7/vii', 5.75, 0.4], ['y7/boing', 6.45, 0.4],
   ['whoosh', C.rontgen - 0.08, 0.12], ['y7/vin', C.rontgen + 0.3, 0.35],
   ['whoosh', C.dolu - 0.08, 0.12], ['y7/vin', C.dolu + 0.3, 0.3],
   ['whoosh', C.mit - 0.08, 0.12], ['y7/terazi', C.mit + 0.3, 0.45],
@@ -366,6 +374,7 @@ export const Y7O7: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: '#0B0D16' }}>
       {sahne}
+      <AcilisVurgu f={f} cx={790} cy={1080} r={560} />
       {geri > 0 && geri < 1 && <GeriSarKatman f={f} />}
       <Katmanlar T={T} f={f} words={words} ses="shorts/y7/o7/ses.mp3" sesSure={SES} baslik={BASLIK} efekt={EFEKT}
         yer={[[C.mutfak, C.bol, 400, 40], [C.go, C.rontgen, 400, 40], [C.rontgen, C.mit, 40, 290], [C.mit, 22, 400, 40]]} kesimler={[C.mutfak, C.bol, C.go, C.rontgen, C.dolu, C.mit, C.son]} />

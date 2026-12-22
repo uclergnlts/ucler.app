@@ -90,14 +90,16 @@ const Ayakkabi: React.FC<{ x: number; y: number }> = ({ x, y }) => (
   </g>
 );
 
-export type Cizgi7Props = CizgiProps & { elTipSag?: ElTip; elTipSol?: ElTip };
+export type Cizgi7Props = CizgiProps & { elTipSag?: ElTip; elTipSol?: ElTip; /** patlamadan sonra kararmış kazak */ yanik?: boolean };
 
 export const Cizgi: React.FC<Cizgi7Props> = (props) => (props.onluk || props.oturan || props.kapusonBasta ? <Sade {...props} /> : <Ayrintili {...props} />);
 
 const Ayrintili: React.FC<Cizgi7Props> = ({
   x, y, s = 1, goz = 'acik', agiz = 'gulus', kas = 'duz', kolSol = [12, 10], kolSag = [12, 10], bacak = 0, egim = 0, bas = 0,
-  bakis = [0, 0], isik = 1, elSag, elSol, nefes = true, renk = HOOD, golge = true, kalcaEk, elTipSag, elTipSol,
+  bakis = [0, 0], isik = 1, elSag, elSol, nefes = true, renk: renk0 = HOOD, golge = true, kalcaEk, elTipSag, elTipSol, yanik,
 }) => {
+  const renk = yanik ? '#6A5638' : renk0;
+  const koyuK = yanik ? '#3A2E2A' : HOOD_D;
   const f = useCurrentFrame();
   const br = nefes ? 1 + Math.sin(f / 9) * 0.008 : 1;
   const blink = goz === 'acik' && f % 96 > 92;
@@ -126,7 +128,7 @@ const Ayrintili: React.FC<Cizgi7Props> = ({
     return (
       <g>
         <El x={q.h[0]} y={q.h[1]} yon={q.yon} tip={t} ayna={side} kat="alt" />
-        <Uzuv p={[q.o, q.d, bil]} w={40} renk={renk} koyu={HOOD_D} acik={ISIK_SARI} />
+        <Uzuv p={[q.o, q.d, bil]} w={40} renk={renk} koyu={koyuK} acik={yanik ? '#A08A5E' : ISIK_SARI} />
         {/* dirsek ve omuz kıvrımları */}
         <g stroke="#8F6C06" strokeWidth={3.4} fill="none" strokeLinecap="round" opacity={0.75}>
           {[-1, 0, 1].map((k) => {
@@ -137,7 +139,7 @@ const Ayrintili: React.FC<Cizgi7Props> = ({
         </g>
         {/* ribanalı manşet */}
         <path d={yol([m0, m1])} stroke={INK} strokeWidth={49} />
-        <path d={yol([mans(31), mans(19)])} stroke={HOOD_D} strokeWidth={42} />
+        <path d={yol([mans(31), mans(19)])} stroke={koyuK} strokeWidth={42} />
         {[-14, -7, 0, 7, 14].map((k) => <path key={k} d={`M${m0[0] - uy * k + ux * 3} ${m0[1] + ux * k + uy * 3} L${m1[0] - uy * k - ux * 3} ${m1[1] + ux * k - uy * 3}`} stroke="#8F6C06" strokeWidth={2.4} strokeLinecap="round" />)}
         {el && <g transform={`translate(${q.h[0]} ${q.h[1]})`}>{el}</g>}
         <El x={q.h[0]} y={q.h[1]} yon={q.yon} tip={t} ayna={side} kat="ust" />
@@ -221,10 +223,10 @@ const Ayrintili: React.FC<Cizgi7Props> = ({
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
       <defs>
-        <linearGradient id="c7-govde" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stopColor="#FFDC4E" /><stop offset="0.5" stopColor={renk} /><stop offset="1" stopColor="#D59F0A" /></linearGradient>
+        <linearGradient id="c7-govde" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stopColor={yanik ? '#8A7144' : '#FFDC4E'} /><stop offset="0.5" stopColor={renk} /><stop offset="1" stopColor={yanik ? '#33282A' : '#D59F0A'} /></linearGradient>
         <radialGradient id="c7-bas" cx="0.34" cy="0.26" r="0.85"><stop offset="0" stopColor="#3B4570" /><stop offset="0.5" stopColor="#222942" /><stop offset="1" stopColor="#12162A" /></radialGradient>
         <radialGradient id="c7-goz" cx="0.4" cy="0.35" r="0.75"><stop offset="0.6" stopColor="#fff" /><stop offset="1" stopColor="#C6D2EE" /></radialGradient>
-        <linearGradient id="c7-kap" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0" stopColor="#FFE06A" /><stop offset="0.55" stopColor="#E9B616" /><stop offset="1" stopColor="#B98A08" /></linearGradient>
+        <linearGradient id="c7-kap" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0" stopColor={yanik ? '#86703F' : '#FFE06A'} /><stop offset="0.55" stopColor={yanik ? '#574632' : '#E9B616'} /><stop offset="1" stopColor={yanik ? '#2E2428' : '#B98A08'} /></linearGradient>
       </defs>
       {golge && <ellipse cx={0} cy={6} rx={120} ry={20} fill="#000" opacity={0.35} />}
       <g transform={`scale(1 ${br})`} filter={isik > 0 ? 'url(#s-rim)' : undefined}>
@@ -235,17 +237,17 @@ const Ayrintili: React.FC<Cizgi7Props> = ({
           {Kolu(L, -1, elSol, elTipSol)}
           {/* gövde */}
           <path d={`M-62 ${shY + 30} q0 -42 40 -42 h44 q40 0 40 42 L70 ${hipY + 26} q0 22 -22 22 h-96 q-22 0 -22 -22 Z`} fill="url(#c7-govde)" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
-          <path d={`M66 ${shY + 60} Q44 ${shY + 130} 62 ${hipY + 6} L69 ${hipY + 6} Z`} fill={HOOD_D} opacity={0.65} />
+          <path d={`M66 ${shY + 60} Q44 ${shY + 130} 62 ${hipY + 6} L69 ${hipY + 6} Z`} fill={koyuK} opacity={0.65} />
           <path d={`M-52 ${shY + 34} q-6 60 -8 118`} stroke="#FFF0A8" strokeWidth={6} fill="none" strokeLinecap="round" opacity={0.55} />
           {/* kumaş kıvrımları */}
           <path d={`M-58 ${shY + 52} q20 8 28 26 M-60 ${shY + 74} q12 4 18 14 M58 ${shY + 50} q-20 10 -26 28 M62 ${shY + 76} q-12 4 -17 15 M-64 ${hipY - 20} q14 -4 22 -16 M66 ${hipY - 22} q-14 -2 -22 -14 M-20 ${hipY - 78} q18 8 40 1`} stroke="#A67E08" strokeWidth={3.6} fill="none" strokeLinecap="round" opacity={0.75} />
           {/* kol evi dikişleri */}
           <path d={`M-46 ${shY - 4} q-10 24 -6 56 M46 ${shY - 4} q10 24 6 56`} stroke="#A67E08" strokeWidth={2.4} strokeDasharray="6 5" fill="none" />
           {/* kanguru cep */}
-          <path d={`M-32 ${hipY - 66} h64 q3 22 18 36 l-3 28 h-94 l-3 -28 q15 -14 18 -36 z`} fill="#DDA912" stroke="#A67E08" strokeWidth={3} strokeLinejoin="round" />
+          <path d={`M-32 ${hipY - 66} h64 q3 22 18 36 l-3 28 h-94 l-3 -28 q15 -14 18 -36 z`} fill={yanik ? '#4E3F30' : '#DDA912'} stroke="#A67E08" strokeWidth={3} strokeLinejoin="round" />
           <path d={`M-26 ${hipY - 59} h52 M-31 ${hipY - 58} q-3 18 -14 28 M31 ${hipY - 58} q3 18 14 28`} stroke="#FFF0A8" strokeWidth={2} strokeDasharray="6 5" fill="none" opacity={0.85} />
           {/* ribanalı etek */}
-          <path d={`M-68 ${hipY + 8} Q0 ${hipY + 16} 69 ${hipY + 8} L70 ${hipY + 28} q0 20 -22 20 h-96 q-22 0 -22 -20 Z`} fill={HOOD_D} stroke={INK} strokeWidth={3.5} strokeLinejoin="round" />
+          <path d={`M-68 ${hipY + 8} Q0 ${hipY + 16} 69 ${hipY + 8} L70 ${hipY + 28} q0 20 -22 20 h-96 q-22 0 -22 -20 Z`} fill={koyuK} stroke={INK} strokeWidth={3.5} strokeLinejoin="round" />
           {Array.from({ length: 13 }, (_, i) => <path key={i} d={`M${-60 + i * 10} ${hipY + 17} v24`} stroke="#8F6C06" strokeWidth={2.4} strokeLinecap="round" />)}
           {/* bağcıklar */}
           {[-1, 1].map((k) => {
