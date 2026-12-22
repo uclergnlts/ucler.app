@@ -51,6 +51,7 @@ import { Y7O7, Y7_O7_FRAMES } from './shorts/y7/o7';
 import { Y7O5, Y7_O5_FRAMES } from './shorts/y7/o5';
 import { Y7O9, Y7_O9_FRAMES } from './shorts/y7/o9';
 import { Y7O8, Y7_O8_FRAMES } from './shorts/y7/o8';
+import { Y7O2, Y7_O2_FRAMES } from './shorts/y7/o2';
 import { S52, S52_FRAMES } from './shorts/s52/Video';
 import { S53, S53_FRAMES } from './shorts/s53/Video';
 import { S54, S54_FRAMES } from './shorts/s54/Video';
@@ -124,6 +125,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Y7O5" component={Y7O5} durationInFrames={Y7_O5_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="Y7O9" component={Y7O9} durationInFrames={Y7_O9_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="Y7O8" component={Y7O8} durationInFrames={Y7_O8_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="Y7O2" component={Y7O2} durationInFrames={Y7_O2_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="O3" component={O3} durationInFrames={O3_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="S52" component={S52} durationInFrames={S52_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="S53" component={S53} durationInFrames={S53_FRAMES} fps={30} width={1080} height={1920} />
