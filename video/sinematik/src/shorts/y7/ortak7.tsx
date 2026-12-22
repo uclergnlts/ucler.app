@@ -15,10 +15,10 @@ export const tepe = (t: number, a: number, b: number, c: number, d: number) => i
 export const karis = (a: number, b: number, u: number) => a + (b - a) * u;
 export const kolKaris = (a: [number, number], b: [number, number], u: number): [number, number] => [karis(a[0], b[0], u), karis(a[1], b[1], u)];
 
-export const Sahne: React.FC<{ ad: string; u: number; ox: number; oy: number; z0?: number; karart?: number; sars?: number; children?: React.ReactNode; on?: React.ReactNode }> = ({ ad, u, ox, oy, z0 = 1, karart = 0, sars = 0, children, on }) => (
+export const Sahne: React.FC<{ ad: string; u: number; ox: number; oy: number; z0?: number; karart?: number; sars?: number; ayna?: boolean; children?: React.ReactNode; on?: React.ReactNode }> = ({ ad, u, ox, oy, z0 = 1, karart = 0, sars = 0, ayna = false, children, on }) => (
   <AbsoluteFill>
     <div style={{ position: 'absolute', inset: 0, transform: `translate(${sars * Math.sin(u * 400)}px, ${sars * Math.cos(u * 330)}px) scale(${z0 * (1 + 0.035 * io(u))})`, transformOrigin: `${ox}px ${oy}px` }}>
-      {ad ? <Img src={staticFile(`${ad}.png`)} style={{ position: 'absolute', left: 0, top: -8, width: 1080, height: 1936, objectFit: 'cover' }} /> : <div style={{ position: 'absolute', inset: 0, background: '#22184A' }} />}
+      {ad ? <Img src={staticFile(`${ad}.png`)} style={{ position: 'absolute', left: 0, top: -8, width: 1080, height: 1936, objectFit: 'cover', transform: ayna ? 'scaleX(-1)' : undefined }} /> : <div style={{ position: 'absolute', inset: 0, background: '#22184A' }} />}
       {karart > 0 && <div style={{ position: 'absolute', inset: 0, background: `rgba(14,10,30,${karart})` }} />}
       <svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}>
         <SDefs />
