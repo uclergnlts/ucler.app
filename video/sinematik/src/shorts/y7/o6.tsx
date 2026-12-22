@@ -8,9 +8,12 @@ import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import type { Word } from '../../captions';
 import { fontDuz } from '../../fonts';
 import { INK } from '../../kit';
-import { Cizgi, FPS, OFF } from '../ortak';
+import { FPS, OFF } from '../ortak';
+import { Cizgi } from './cizgi7';
+import { BardakD, KapakD, KapakOn } from './esya7';
+import { OcakCan } from './fon7';
 import { ik, lin, Poz, yumusat } from '../sessiz/kit';
-import { Bardak, Damla, Kapak, KREM, MERCAN, r1, SARI } from '../y7sb/parcalar';
+import { Damla, KREM, MERCAN, r1, SARI } from '../y7sb/parcalar';
 import { CanliAlev, Etiket7, GeriSarKatman, io, Katmanlar, kolKaris, ob, Sahne, Sunucu7, tepe, Toz, Vurgu, Zemin } from './ortak7';
 import WORDS from './o6-words.json';
 
@@ -120,6 +123,7 @@ const Mutfak: React.FC<{ T: number; P?: number; donuk?: boolean }> = ({ T, P, do
   const saat = t >= C.bekle && t < C.son;
   return (
     <Sahne ad="y7/ocak-temiz" u={lin(T, C.mutfak, C.son + 1.2)} ox={500} oy={1200} sars={t > 11.1 && t < 11.9 ? 8 * (1 - lin(t, 11.1, 11.9)) : 0}>
+      <OcakCan t={T} gaz={t >= 16.05 && t < C.son + 0.5 ? 1 - lin(t, 16.05, 16.25) : 1} yag={kapali ? 0 : 1} />
       <Toz t={T} x0={200} x1={900} y0={780} y1={1250} renk={alevO > 0.2 ? '#FFB066' : '#FFE9BF'} />
       {/* ateşin duvara ışığı */}
       <ellipse cx={TAVA[0]} cy={TAVA[1] - 200} rx={420} ry={360} fill="#FF7A2A" opacity={0.12 * alevO + 0.05 * alevO * Math.sin(T * 13)} />
@@ -135,7 +139,7 @@ const Mutfak: React.FC<{ T: number; P?: number; donuk?: boolean }> = ({ T, P, do
       <path d={`M${KANCA[0]} ${KANCA[1] - 10} v18 q0 14 12 14`} stroke="#2A2A33" strokeWidth={6} fill="none" strokeLinecap="round" />
       {/* düğme */}
       <g transform={`translate(${DUGME[0]} ${DUGME[1]}) rotate(${dugAci})`}>
-        <circle cx={0} cy={0} r={24} fill="#3A2A3A" stroke={INK} strokeWidth={4} />
+        <circle cx={3} cy={4} r={29} fill="#120818" opacity={0.5} /><circle r={26} fill="#5A3E52" stroke={INK} strokeWidth={4} /><circle r={17} fill="#3A2A3A" stroke="#8A6A80" strokeWidth={2.5} />{Array.from({ length: 12 }, (_, i) => <path key={i} d="M20 0 h4" stroke={INK} strokeWidth={3} transform={`rotate(${i * 30})`} />)}
         <rect x={-4} y={-22} width={8} height={20} rx={3} fill={SARI} />
       </g>
       {/* alevler (kapak kayarken kapağın sağında kalanlar) */}
@@ -155,14 +159,10 @@ const Mutfak: React.FC<{ T: number; P?: number; donuk?: boolean }> = ({ T, P, do
       {/* kapak */}
       {kp.asili ? (
         <g transform={`translate(${KANCA[0] + 12} ${KANCA[1] + 86}) rotate(${Math.sin(T * 1.5) * 2})`}>
-          <circle cx={0} cy={0} r={72} fill="#B8BECC" stroke={INK} strokeWidth={5} />
-          <circle cx={0} cy={0} r={52} fill="none" stroke="#fff" strokeWidth={4} opacity={0.35} />
-          <path d="M-40 -40 q30 -22 60 -8" stroke="#fff" strokeWidth={7} fill="none" opacity={0.5} strokeLinecap="round" />
-          <circle cx={0} cy={0} r={18} fill="#2A2A33" stroke={INK} strokeWidth={4} />
-          <circle cx={0} cy={-68} r={9} fill="#2A2A33" />
+          <KapakOn r={72} />
         </g>
       ) : (
-        <Kapak x={kp.x} y={kp.y} w={118} aci={kp.aci} />
+        <KapakD x={kp.x} y={kp.y} w={118} aci={kp.aci} />
       )}
       {/* O2 okları geri seker */}
       {t >= 18.0 && t < 19.9 && [0, 1, 2].map((i) => {
@@ -178,7 +178,7 @@ const Mutfak: React.FC<{ T: number; P?: number; donuk?: boolean }> = ({ T, P, do
         );
       })}
       {/* ocak kenarındaki bardak */}
-      {gl && <Bardak x={gl[0]} y={gl[1]} s={0.55} dolu={0.2} />}
+      {gl && <BardakD x={gl[0]} y={gl[1]} s={0.55} dolu={0.2} />}
       {/* fırlatılan su (ağır çekim) */}
       {atis && Array.from({ length: 12 }, (_, i) => {
         const u = lin(t, 3.1 + i * 0.03, 3.95 + i * 0.02);
@@ -203,6 +203,10 @@ const Mutfak: React.FC<{ T: number; P?: number; donuk?: boolean }> = ({ T, P, do
             return <circle key={`i${i}`} cx={TAVA[0] + Math.cos(a) * d} cy={topY + Math.sin(a) * d * 0.8} r={topR * (0.2 + r1(i + 41) * 0.12)} fill="#FFD25E" />;
           })}
           <circle cx={TAVA[0]} cy={topY} r={topR * 0.22} fill="#FFF4C4" />
+          {/* kıvrılan alev dilleri, is ve kıvılcım */}
+          {Array.from({ length: 15 }, (_, i) => { const a = (i / 15) * 6.28 + Math.sin(T * 2 + i) * 0.15, d = topR * 0.98, L = topR * (0.2 + 0.1 * Math.sin(T * 13 + i * 2)); return <path key={`dil${i}`} d={`M${-topR * 0.24} 14 C${-topR * 0.24} ${-L * 0.7} ${-topR * 0.04} ${-L * 0.6} ${topR * 0.1 * Math.sin(T * 9 + i)} ${-L} C${topR * 0.16} ${-L * 0.7} ${topR * 0.24} ${-L * 0.4} ${topR * 0.24} 14 Z`} fill={i % 2 ? '#FF6A2A' : '#FFA53A'} transform={`translate(${TAVA[0] + Math.cos(a) * d} ${topY + Math.sin(a) * d * 0.8}) rotate(${(a * 180) / Math.PI + 90})`} />; })}
+          {Array.from({ length: 7 }, (_, i) => { const a = i * 0.9 + T * 1.2, d = topR * (0.35 + 0.07 * i); return <path key={`kv${i}`} d={`M${TAVA[0] + Math.cos(a) * d} ${topY + Math.sin(a) * d * 0.8} q${topR * 0.2} ${-topR * 0.16} ${topR * 0.3} ${topR * 0.05} q${-topR * 0.03} ${topR * 0.15} ${-topR * 0.15} ${topR * 0.09}`} stroke={i % 2 ? '#FFF0A8' : '#D8401E'} strokeWidth={9} fill="none" strokeLinecap="round" opacity={0.7} />; })}
+          {Array.from({ length: 8 }, (_, i) => { const ph = (T * 0.6 + i / 8) % 1; return <circle key={`is${i}`} cx={TAVA[0] + (r1(i + 55) - 0.5) * topR * 1.6} cy={topY - topR * (0.8 + ph)} r={26 + 46 * ph} fill="#2E2138" opacity={0.45 * (1 - ph)} />; })}
           {Array.from({ length: 22 }, (_, i) => {
             const u = lin(t, 10.9 + r1(i + 70) * 0.3, 12.2 + r1(i + 71) * 0.6);
             const a = -Math.PI / 2 + (r1(i + 72) - 0.5) * 2.4;
@@ -217,7 +221,7 @@ const Mutfak: React.FC<{ T: number; P?: number; donuk?: boolean }> = ({ T, P, do
       {is > 0 && <rect x={0} y={0} width={1080} height={1920} fill="#FF8A2E" opacity={tepe(t, 11.0, 11.3, 11.6, 12.6) * 0.35} />}
       <Zemin y={1780} />
       <ellipse cx={p.x} cy={CZ.y + 6} rx={170} ry={24} fill="#000" opacity={0.4} />
-      <Cizgi {...p} elSag={elBardak ? <g transform="rotate(0)"><Bardak x={10} y={70} s={0.55} aci={atis ? -95 * io(lin(t, 3.0, 3.3)) : 0} dolu={atis && t > 3.15 ? 0.1 : 0.75} /></g> : undefined} />
+      <Cizgi {...p} elSag={elBardak ? <g transform="rotate(0)"><BardakD x={10} y={70} s={0.55} aci={atis ? -95 * io(lin(t, 3.0, 3.3)) : 0} dolu={t > 3.15 && t < C.sor ? 0.08 : 0.75} /></g> : undefined} />
       {/* kömür kaşlar + duman */}
       {t >= 11.4 && t < C.sor && (
         <g>
@@ -231,7 +235,7 @@ const Mutfak: React.FC<{ T: number; P?: number; donuk?: boolean }> = ({ T, P, do
       {/* saat */}
       {saat && (
         <g transform={`translate(830 720) scale(${ob(lin(t, C.bekle + 0.2, C.bekle + 0.5))})`}>
-          <circle cx={0} cy={0} r={70} fill="#FFF4DC" stroke={INK} strokeWidth={6} />
+          <circle cx={5} cy={7} r={80} fill="#120818" opacity={0.45} /><path d="M-52 58 l-16 24 M52 58 l16 24" stroke={INK} strokeWidth={13} strokeLinecap="round" />{[-1, 1].map((g) => <path key={g} d={`M${g * 22} -78 q${g * 12} -30 ${g * 42} 2 Z`} fill="#D8A03A" stroke={INK} strokeWidth={5} strokeLinejoin="round" transform={`rotate(${Math.sin(t * 40) * 2})`} />)}<circle r={80} fill="#D8483A" stroke={INK} strokeWidth={6} /><circle r={66} fill="#FFF4DC" stroke={INK} strokeWidth={4} />{Array.from({ length: 12 }, (_, i) => <path key={i} d={`M0 -59 v${i % 3 ? 6 : 11}`} stroke={INK} strokeWidth={i % 3 ? 3 : 5} strokeLinecap="round" transform={`rotate(${i * 30})`} />)}<path d="M-66 -22 A70 70 0 0 1 -24 -66" stroke="#FFB0A0" strokeWidth={5} fill="none" strokeLinecap="round" />
           <path d={`M0 0 L${Math.sin(t * 6) * 52} ${-Math.cos(t * 6) * 52}`} stroke={INK} strokeWidth={6} strokeLinecap="round" />
           <path d={`M0 0 L${Math.sin(t * 0.5) * 34} ${-Math.cos(t * 0.5) * 34}`} stroke={INK} strokeWidth={8} strokeLinecap="round" />
           <path d="M-14 -82 h28" stroke={INK} strokeWidth={8} strokeLinecap="round" />
@@ -273,14 +277,20 @@ const Kesit: React.FC<{ T: number }> = ({ T }) => {
         {/* sap, gövde, kenar kalınlığı */}
         <path d="M950 850 L1110 800 V860 L955 915 Z" fill="#2A2A33" stroke={INK} strokeWidth={6} />
         <path d="M80 800 H980 L925 1235 Q530 1300 135 1235 Z" fill="#3A3A46" stroke={INK} strokeWidth={8} />
-        <path d="M96 806 H964" stroke="#8A8FA0" strokeWidth={10} strokeLinecap="round" />
+        <path d="M116 850 L158 1200 M108 1000 l12 100" stroke="#6E7288" strokeWidth={9} strokeLinecap="round" opacity={0.8} /><path d="M150 1226 Q530 1284 910 1226" stroke="#FF8A3A" strokeWidth={9} fill="none" strokeLinecap="round" opacity={0.75} />
+        <circle cx={986} cy={866} r={9} fill="#D5DAE4" stroke={INK} strokeWidth={4} /><circle cx={1024} cy={856} r={9} fill="#D5DAE4" stroke={INK} strokeWidth={4} /><path d="M1000 842 L1100 812" stroke="#6E7288" strokeWidth={8} strokeLinecap="round" />
+        <path d="M80 800 H980" stroke={INK} strokeWidth={30} strokeLinecap="round" /><path d="M84 800 H976" stroke="#5A5E72" strokeWidth={19} strokeLinecap="round" /><path d="M96 795 H964" stroke="#C3CAD8" strokeWidth={5} strokeLinecap="round" />
         <path d={`M112 ${ust} ${yuzey} L948 ${ust} L902 ${dip} Q530 ${dip + 42} 158 ${dip} Z`} fill="url(#o6-yag)" />
         <path d={`M120 ${ust} ${yuzey}`} stroke="#FFF0A8" strokeWidth={9} fill="none" />
+        {/* ısınan yağın dönen akıntıları */}
+        {[0, 1, 2, 3].map((k) => <path key={`ak${k}`} d={`M${250 + k * 180} ${dip - 40} q-54 -130 0 -230 q46 -52 78 4 q26 120 -20 200`} stroke="#FFE08A" strokeWidth={6} fill="none" strokeLinecap="round" strokeDasharray="46 34" strokeDashoffset={-T * 130} opacity={0.4} />)}
+        <path d={`M150 ${ust + 34} Q530 ${ust + 58} 910 ${ust + 34}`} stroke="#FFF6D0" strokeWidth={6} fill="none" opacity={0.45} />
         <path d="M170 930 q-4 120 22 220" stroke="#FFF0A8" strokeWidth={15} fill="none" strokeLinecap="round" opacity={0.6} />
         {Array.from({ length: 16 }, (_, i) => { const ph = (T * (0.3 + r1(i + 31) * 0.4) + r1(i + 32)) % 1; return <circle key={i} cx={200 + r1(i + 33) * 660} cy={dip - ph * 320} r={4 + r1(i + 34) * 7} fill="#FFF0A8" opacity={0.5 * Math.sin(ph * Math.PI)} />; })}
         {/* ocak alevi altta */}
         {Array.from({ length: 11 }, (_, i) => <path key={i} d={`M${200 + i * 66} 1345 q${-18 + Math.sin(T * 15 + i) * 6} ${-40 - Math.sin(T * 19 + i) * 12} 0 -76 q22 40 0 76 Z`} fill={i % 2 ? '#5BB8FF' : '#8FD3FF'} opacity={0.9} />)}
-        <path d="M150 1352 H910" stroke="#2A2A33" strokeWidth={20} strokeLinecap="round" />
+        {Array.from({ length: 11 }, (_, i) => <path key={`g${i}`} d={`M${202 + i * 66} 1342 q${-7 + Math.sin(T * 17 + i) * 3} -20 0 -36 q9 18 0 36 Z`} fill="#F0FBFF" />)}
+        <path d="M150 1352 H910" stroke={INK} strokeWidth={30} strokeLinecap="round" /><path d="M150 1352 H910" stroke="#4A4658" strokeWidth={20} strokeLinecap="round" /><path d="M160 1347 H900" stroke="#8E8AA2" strokeWidth={4} strokeLinecap="round" />{Array.from({ length: 11 }, (_, i) => <circle key={`d${i}`} cx={200 + i * 66} cy={1351} r={5} fill={INK} />)}
         {/* damlalar: düşer, batar, dipte buhara patlar */}
         <g clipPath="url(#o6-ic)">
         {Array.from({ length: N }, (_, i) => {
@@ -297,7 +307,9 @@ const Kesit: React.FC<{ T: number }> = ({ T }) => {
             <g key={i}>
               {dus >= 1 && bat < 0.25 && <ellipse cx={x} cy={ust} rx={30 + 200 * bat} ry={8 + 26 * bat} fill="none" stroke="#FFF0A8" strokeWidth={7} opacity={1 - bat * 4} />}
               {bat > 0.05 && bat < 0.95 && [0, 1].map((k) => <circle key={k} cx={x + (k ? 16 : -14)} cy={y - 60 - k * 26 - Math.sin(T * 9 + k) * 8} r={6} fill="#FFF0A8" opacity={0.8} />)}
-              <Damla x={x + Math.sin(T * 7 + i) * 8 * bat} y={y} r={r * (T > 6.5 ? 1 + 0.14 * Math.sin(T * 44) : 1)} />
+              <Damla x={x + Math.sin(T * 7 + i) * 8 * bat} y={y} r={r * 1.35 * (T > 6.5 ? 1 + 0.14 * Math.sin(T * 44) : 1)} />
+              {/* damlanın yüzü: önce şaşkın, ısındıkça panikte */}
+              <g transform={`translate(${x + Math.sin(T * 7 + i) * 8 * bat} ${y - 5})`}><path d="M-13 -9 q-3 9 1 17" stroke="#fff" strokeWidth={4} fill="none" strokeLinecap="round" /><circle cx={-5} cy={0} r={3.6} fill={INK} /><circle cx={6} cy={0} r={3.6} fill={INK} /><ellipse cx={0.5} cy={9} rx={3} ry={T > 6.2 ? 5 : 2.4} fill={INK} /></g>
             </g>
           );
           const yuk = Math.pow(lin(T, 6.95 + ge * 0.7, 7.95 + ge * 0.7), 1.6);

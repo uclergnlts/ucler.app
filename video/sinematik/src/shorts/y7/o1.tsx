@@ -9,9 +9,12 @@ import { Caption } from '../../components/Caption';
 import type { Word } from '../../captions';
 import { fontDuz } from '../../fonts';
 import { INK } from '../../kit';
-import { Cizgi, FPS, OFF, SDefs } from '../ortak';
+import { FPS, OFF, SDefs } from '../ortak';
+import { Cizgi } from './cizgi7';
+import { H2OD, Tanim7 } from './esya7';
+import { Fayans, IcCan, MutfakCan } from './fon7';
 import { ik, lin, Poz, yumusat } from '../sessiz/kit';
-import { Baslik, H2O, KREM, MERCAN, r1, SARI } from '../y7sb/parcalar';
+import { Baslik, KREM, MERCAN, r1, SARI } from '../y7sb/parcalar';
 import WORDS from './o1-words.json';
 
 const words = WORDS as Word[];
@@ -34,6 +37,7 @@ const Sahne: React.FC<{ ad: string; u: number; ox: number; oy: number; z0?: numb
       {karart > 0 && <div style={{ position: 'absolute', inset: 0, background: `rgba(14,10,30,${karart})` }} />}
       <svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}>
         <SDefs />
+        <Tanim7 />
         {children}
       </svg>
     </div>
@@ -80,14 +84,23 @@ const Kase: React.FC<{ t: number; don?: number; kaynar?: number; buhar?: number 
         const px = x + Math.cos(a) * 250, py = y + 76 + Math.sin(a) * 82;
         return <ellipse key={i} cx={px} cy={py} rx={16} ry={7} fill="#E9B27A" opacity={Math.sin(a) > -0.2 ? 0.9 : 0.35} />;
       })}
-      <ellipse cx={x} cy={y + 62} rx={120} ry={22} fill="#000" opacity={0.25} />
-      <path d={`M${x - 104} ${y - 14} Q${x - 96} ${y + 64} ${x} ${y + 66} Q${x + 96} ${y + 64} ${x + 104} ${y - 14} Z`} fill="#E8D2B8" stroke={INK} strokeWidth={4} />
-      <path d={`M${x - 70} ${y + 30} Q${x - 30} ${y + 50} ${x + 10} ${y + 46}`} stroke="#fff" strokeWidth={6} opacity={0.35} fill="none" strokeLinecap="round" />
-      <ellipse cx={x} cy={y - 14} rx={104} ry={24} fill="#F3E2CC" stroke={INK} strokeWidth={4} />
-      <ellipse cx={x} cy={y - 10} rx={90} ry={17} fill="#E0812E" />
-      {Array.from({ length: 9 }, (_, i) => {
+      <ellipse cx={x + 6} cy={y + 64} rx={124} ry={22} fill="#1A0E22" opacity={0.35} />
+      <path d={`M${x - 44} ${y + 56} h88 l-8 16 h-72 Z`} fill="#C79A78" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+      <path d={`M${x - 104} ${y - 14} Q${x - 96} ${y + 64} ${x} ${y + 66} Q${x + 96} ${y + 64} ${x + 104} ${y - 14} Z`} fill="url(#e7-seramik)" stroke={INK} strokeWidth={4} />
+      {/* çini desen bandı */}
+      <path d={`M${x - 99} ${y + 12} Q${x} ${y + 44} ${x + 99} ${y + 12}`} stroke="#3B7FB5" strokeWidth={5} fill="none" />
+      <path d={`M${x - 88} ${y + 31} Q${x} ${y + 62} ${x + 88} ${y + 31}`} stroke="#3B7FB5" strokeWidth={3} fill="none" />
+      {Array.from({ length: 9 }, (_, i) => { const u = (i - 4) / 4.4; return <circle key={`c${i}`} cx={x + u * 90} cy={y + 37 - u * u * 16} r={4} fill="#E8734A" />; })}
+      <path d={`M${x - 86} ${y + 8} Q${x - 78} ${y + 42} ${x - 46} ${y + 54}`} stroke="#fff" strokeWidth={9} opacity={0.7} fill="none" strokeLinecap="round" />
+      <ellipse cx={x} cy={y - 14} rx={104} ry={24} fill="#FBEEDC" stroke={INK} strokeWidth={4} />
+      <ellipse cx={x} cy={y - 10} rx={91} ry={17} fill="url(#e7-corba)" stroke="#9A4A16" strokeWidth={2} />
+      <path d={`M${x - 72} ${y - 15} Q${x - 30} ${y - 25} ${x + 20} ${y - 23}`} stroke="#FFE0A0" strokeWidth={4} fill="none" strokeLinecap="round" opacity={0.85} />
+      {/* havuç, bezelye ve maydanoz yüzer */}
+      {[[-52, -8, '#FF7A2E', 10], [-18, -4, '#7CC45A', 6], [10, -12, '#FF7A2E', 9], [38, -6, '#7CC45A', 6], [60, -11, '#FFD25E', 7], [-34, -16, '#7CC45A', 5]].map(([dx, dy, r, b], i) => <g key={`s${i}`} transform={`translate(${x + (dx as number) + Math.sin(t * 2 + i) * 4} ${y + (dy as number) + Math.sin(t * 6 + i * 2) * 2 * (0.3 + kaynar)})`}><ellipse rx={b as number} ry={(b as number) * 0.55} fill={r as string} stroke="#7A3A12" strokeWidth={2} /><ellipse cx={-2} cy={-1.5} rx={(b as number) * 0.35} ry={1.6} fill="#fff" opacity={0.7} /></g>)}
+      {Array.from({ length: 12 }, (_, i) => {
         const ph = (t * (1.4 + kaynar * 3) + r1(i + 40)) % 1;
-        return <circle key={i} cx={x - 70 + r1(i + 41) * 140} cy={y - 12 + (r1(i + 42) - 0.5) * 18} r={(3 + r1(i + 43) * 6) * (0.3 + kaynar) * Math.sin(ph * Math.PI)} fill="#FFC27A" stroke="#B85A1C" strokeWidth={1.5} />;
+        const r = (3 + r1(i + 43) * 7) * (0.3 + kaynar) * Math.sin(ph * Math.PI);
+        return <g key={i}><circle cx={x - 70 + r1(i + 41) * 140} cy={y - 12 + (r1(i + 42) - 0.5) * 18} r={r} fill="#FFC27A" stroke="#B85A1C" strokeWidth={1.5} /><circle cx={x - 70 + r1(i + 41) * 140 - r * 0.3} cy={y - 12 + (r1(i + 42) - 0.5) * 18 - r * 0.3} r={r * 0.3} fill="#fff" /></g>;
       })}
       {buhar > 0 && <Buhar x={x} y={y - 30} t={t} s={0.8 + kaynar * 0.6} o={buhar} />}
     </g>
@@ -141,19 +154,7 @@ const mutfakPoz = (T: number): Poz => {
 const mutfakPozY = yumusat(mutfakPoz, 0);
 
 /** Zemin şeridi ve Çizgi'nin gölgesi (arka planda zemin görünmediği için). */
-const Zemin: React.FC = () => (
-  <g>
-    <defs>
-      <linearGradient id="y7-zemin" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#1C1430" stopOpacity={0} />
-        <stop offset="0.25" stopColor="#1C1430" stopOpacity={0.85} />
-        <stop offset="1" stopColor="#120C22" stopOpacity={1} />
-      </linearGradient>
-    </defs>
-    <rect x={0} y={1760} width={1080} height={160} fill="url(#y7-zemin)" />
-    <path d="M0 1806 H1080" stroke="#3A2A5C" strokeWidth={4} opacity={0.6} />
-  </g>
-);
+const Zemin: React.FC = () => <Fayans y={1760} />;
 
 /** Mikrodalga camının içindeki dönen tabak + ışık (mutfak görünümü). */
 const CamIci: React.FC<{ t: number; acik: number }> = ({ t, acik }) => (
@@ -197,11 +198,12 @@ const SoruIsaret: React.FC<{ t: number; a: number; x: number; y: number; r: numb
 const OnGosterim: React.FC<{ t: number }> = ({ t }) => (
   <Sahne ad="y7/mw-ic" u={0.5} ox={551} oy={1300} z0={1.12}>
     <rect x={0} y={0} width={1080} height={1920} fill="#FF6A2A" opacity={0.16 + 0.06 * Math.sin(t * 30)} />
+    <IcCan t={t + 3} ter={0.9} />
     <Kase t={t + 3} don={t * 2} kaynar={1} buhar={1} />
     {Array.from({ length: 16 }, (_, i) => {
       const a = r1(i + 70) * Math.PI * 2;
       const d = 120 + r1(i + 71) * 320;
-      return <H2O key={i} x={551 + Math.cos(a) * d * 1.2 + Math.sin(t * 40 + i) * 10} y={1050 + Math.sin(a) * d * 0.8 + Math.cos(t * 37 + i) * 10} aci={t * 900 + i * 40} s={1.15} sicak />;
+      return <H2OD key={i} x={551 + Math.cos(a) * d * 1.2 + Math.sin(t * 40 + i) * 10} y={1050 + Math.sin(a) * d * 0.8 + Math.cos(t * 37 + i) * 10} aci={t * 900 + i * 40} s={1.15} sicak />;
     })}
     {Array.from({ length: 10 }, (_, i) => {
       const yy = 1330 - ((t * 900 + i * 90) % 700);
@@ -222,6 +224,7 @@ const Mutfak: React.FC<{ T: number }> = ({ T }) => {
   const u = kapak ? lin(T, C.kapak, C.son) : T < C.ic ? lin(T, C.mutfak, C.ic) : lin(T, C.son, SES + 0.8) ;
   return (
     <Sahne ad="y7/mw-mutfak" u={u} ox={kapak ? 700 : 760} oy={kapak ? 960 : 1100} z0={kapak ? 1.0 : 1.0}>
+      <MutfakCan t={T} />
       <Toz t={T} x0={80} x1={1000} y0={260} y1={1300} />
       <CamIci t={T} acik={acik} />
       {/* ekran: süre */}
@@ -270,12 +273,13 @@ const Buyutec: React.FC<{ T: number; u: number }> = ({ T, u }) => {
         <clipPath id="y7-buyutec"><circle cx={cx} cy={cy} r={R} /></clipPath>
         <pattern id="y7-ag" x={ag - 35} y={0} width={70} height={36} patternUnits="userSpaceOnUse">
           <rect width={70} height={36} fill="#3B3150" />
-          <circle cx={35} cy={18} r={7} fill="#FFB25C" opacity={0.9} />
+          <path d="M0 0 H70 M0 36 H70" stroke="#5C5078" strokeWidth={3} /><circle cx={35} cy={19} r={9} fill="#120C22" /><circle cx={35} cy={18} r={7} fill="#FFB25C" opacity={0.95} /><path d="M12 6 h9 M50 30 h9" stroke="#8A7CAA" strokeWidth={3} strokeLinecap="round" />
         </pattern>
       </defs>
       <path d={`M${cx + R * 0.66} ${cy + R * 0.76} L${KAPAK_C[0] - 30} ${KAPAK_C[1] - 70}`} stroke={KREM} strokeWidth={6} strokeDasharray="14 12" opacity={u} />
       <circle cx={KAPAK_C[0] - 30} cy={KAPAK_C[1] - 70} r={28} fill="none" stroke={KREM} strokeWidth={6} opacity={u} />
-      <circle cx={cx} cy={cy} r={R + 14} fill={INK} />
+      <path d={`M${cx + R * 0.74} ${cy + R * 0.74} l118 118`} stroke={INK} strokeWidth={62} strokeLinecap="round" /><path d={`M${cx + R * 0.78} ${cy + R * 0.78} l106 106`} stroke="#A9683A" strokeWidth={44} strokeLinecap="round" /><path d={`M${cx + R * 0.86} ${cy + R * 0.8} l80 80`} stroke="#EBAF6C" strokeWidth={8} strokeLinecap="round" />
+      <circle cx={cx + 6} cy={cy + 10} r={R + 20} fill="#120818" opacity={0.45} /><circle cx={cx} cy={cy} r={R + 20} fill={INK} /><circle cx={cx} cy={cy} r={R + 10} fill="none" stroke="#D9A05A" strokeWidth={11} />
       <g clipPath="url(#y7-buyutec)">
         <rect x={cx - R} y={cy - R} width={R + 10} height={R * 2} fill="#3A1A20" />
         <rect x={ag} y={cy - R} width={R} height={R * 2} fill="#2A2442" />
@@ -306,7 +310,7 @@ const Buyutec: React.FC<{ T: number; u: number }> = ({ T, u }) => {
         </g>
       </g>
       <circle cx={cx} cy={cy} r={R} fill="none" stroke={KREM} strokeWidth={10} />
-      <circle cx={cx - R * 0.42} cy={cy - R * 0.48} r={R * 0.16} fill="#fff" opacity={0.08} />
+      <path d={`M${cx - R * 0.86} ${cy - R * 0.2} A${R * 0.88} ${R * 0.88} 0 0 1 ${cx - R * 0.36} ${cy - R * 0.8}`} stroke="#fff" strokeWidth={13} fill="none" strokeLinecap="round" opacity={0.4} />
     </g>
   );
 };
@@ -385,12 +389,16 @@ const Magnetron: React.FC<{ T: number }> = ({ T }) => {
   const isi = 0.6 + 0.4 * Math.sin(T * 16);
   return (
     <Sahne ad="y7/mw-ic" u={lin(T, C.ic, C.alan)} ox={600} oy={1000}>
+      <IcCan t={T} ter={0.35 + 0.5 * lin(T, 4.4, 5.8)} />
       <Toz t={T} x0={160} x1={960} y0={320} y1={1500} />
       {/* x-ışını görünümünde magnetron (sağ duvarın arkasında) */}
       <g opacity={n}>
         <rect x={MAG[0] - 70} y={MAG[1] - 110} width={140} height={220} rx={16} fill="#3A2A44" stroke={KREM} strokeWidth={5} strokeDasharray="12 8" />
         {Array.from({ length: 6 }, (_, i) => <rect key={i} x={MAG[0] - 60} y={MAG[1] - 96 + i * 34} width={120} height={14} rx={4} fill="#5A4664" />)}
-        <circle cx={MAG[0]} cy={MAG[1]} r={44} fill={MERCAN} opacity={0.5 + 0.4 * isi} />
+        {[-88, 88].map((d) => <g key={d}><rect x={MAG[0] - 56} y={MAG[1] + d - 13} width={112} height={26} rx={6} fill={d < 0 ? '#C8483A' : '#3B7FB5'} stroke={INK} strokeWidth={4} /><text x={MAG[0]} y={MAG[1] + d + 9} textAnchor="middle" fontFamily={fontDuz} fontSize={24} fill="#fff">{d < 0 ? 'N' : 'S'}</text></g>)}
+        <circle cx={MAG[0]} cy={MAG[1]} r={56} fill="#C8743A" stroke={INK} strokeWidth={5} />{Array.from({ length: 8 }, (_, i) => <circle key={`o${i}`} cx={MAG[0] + Math.cos(i * 0.785) * 43} cy={MAG[1] + Math.sin(i * 0.785) * 43} r={9} fill="#3A1A20" stroke="#FFC98A" strokeWidth={2} />)}
+        {Array.from({ length: 6 }, (_, i) => { const a = T * 9 + i * 1.047; return <circle key={`e${i}`} cx={MAG[0] + Math.cos(a) * 30} cy={MAG[1] + Math.sin(a) * 30} r={5} fill="#8FE3FF" stroke={INK} strokeWidth={1.5} />; })}
+        <circle cx={MAG[0]} cy={MAG[1]} r={24} fill={MERCAN} opacity={0.5 + 0.4 * isi} />
         <circle cx={MAG[0]} cy={MAG[1]} r={22} fill={SARI} />
         <circle cx={MAG[0]} cy={MAG[1]} r={90 + 20 * isi} fill={SARI} opacity={0.12} />
         {/* dalga kılavuzu -> mika levha */}
@@ -434,6 +442,10 @@ const Molekuller: React.FC<{ T: number }> = ({ T }) => {
       <rect x={110} y={440} width={860} height={900} rx={60} fill="url(#y7-corba-g)" stroke={KREM} strokeWidth={8} />
       <g clipPath="url(#y7-corba)">
         <rect x={110} y={440} width={860} height={900} fill="#FF3A1A" opacity={isi * 0.35 * (0.8 + 0.2 * Math.sin(T * 20))} />
+        {/* konveksiyon akıntıları ve kabarcıklar */}
+        {[0, 1, 2, 3].map((k) => <path key={`ak${k}`} d={`M${190 + k * 220} 1300 q-90 -260 0 -520 q60 -150 130 -20 q60 300 -30 520`} stroke="#FFE2A0" strokeWidth={8} fill="none" strokeLinecap="round" strokeDasharray="60 50" strokeDashoffset={-T * (50 + 160 * isi)} opacity={0.28} />)}
+        {Array.from({ length: 22 }, (_, i) => { const ph = (T * (0.18 + 0.5 * isi) + r1(i + 260)) % 1, r = 6 + r1(i + 261) * 13; const x = 150 + r1(i + 262) * 780, y = 1330 - ph * 880; return <g key={`kb${i}`} opacity={(0.4 + 0.4 * isi) * Math.sin(ph * Math.PI)}><circle cx={x} cy={y} r={r} fill="#FFF0D0" fillOpacity={0.25} stroke="#FFF0D0" strokeWidth={3} /><circle cx={x - r * 0.35} cy={y - r * 0.35} r={r * 0.24} fill="#fff" /></g>; })}
+        <path d={`M110 470 ${Array.from({ length: 22 }, (_, i) => `L${110 + i * 41} ${474 + Math.sin(i * 0.9 + T * (3 + 9 * isi)) * (5 + 7 * isi)}`).join(' ')} V430 H110 Z`} fill="#FFF0D0" opacity={0.35} />
         {Array.from({ length: 16 }, (_, i) => {
           const gx = 250 + (i % 4) * 195, gy = 560 + Math.floor(i / 4) * 195;
           const gecik = r1(i + 120) * 0.25; // biraz geriden gelir
@@ -441,10 +453,10 @@ const Molekuller: React.FC<{ T: number }> = ({ T }) => {
           const hedef = 90 + 90 * f; // dipol alana hizalanır: H ucu alan yönüne bakar
           const sallan = kaos * (Math.sin(T * 31 + i * 2.1) * 40 + Math.sin(T * 47 + i) * 25);
           const jx = kaos * Math.sin(T * 53 + i * 3) * 16, jy = kaos * Math.cos(T * 41 + i * 5) * 16;
-          return <H2O key={i} x={gx + jx} y={gy + jy} aci={hedef + sallan} s={1.75} sicak={isi > 0.35} />;
+          return <H2OD key={i} x={gx + jx} y={gy + jy} aci={hedef + sallan} s={1.75} sicak={isi > 0.35} />;
         })}
         {/* yağ halkaları ve sebze parçaları */}
-        {Array.from({ length: 7 }, (_, i) => <g key={`s${i}`} transform={`translate(${170 + r1(i + 230) * 740} ${500 + r1(i + 231) * 780}) rotate(${T * 20 + i * 50})`} opacity={0.4}>{i % 2 ? <rect x={-30} y={-22} width={60} height={44} rx={12} fill="#FF7A2E" stroke="#A8481C" strokeWidth={5} /> : <ellipse rx={44} ry={36} fill="none" stroke="#FFE0A0" strokeWidth={6} />}</g>).reverse()}
+        {Array.from({ length: 7 }, (_, i) => <g key={`s${i}`} transform={`translate(${170 + r1(i + 230) * 740} ${500 + r1(i + 231) * 780}) rotate(${T * 20 + i * 50})`} opacity={0.4}>{i % 2 ? <g><circle r={33} fill="#FF7A2E" stroke="#A8481C" strokeWidth={5} /><circle r={16} fill="#FFA35A" />{[0, 60, 120, 180, 240, 300].map((q) => <path key={q} d="M18 0 h9" stroke="#C8541C" strokeWidth={4} transform={`rotate(${q})`} strokeLinecap="round" />)}</g> : <g><path d="M0 34 V0 M0 10 Q-34 4 -30 -20 Q-8 -20 0 0 Q8 -26 32 -18 Q32 8 0 14" fill="#6FB04A" stroke="#2E5A1E" strokeWidth={5} strokeLinejoin="round" /></g>}</g>).reverse()}
         {/* çarpışma kıvılcımları */}
         {kaos > 0 && Array.from({ length: 10 }, (_, i) => {
           const ph = (T * 3 + r1(i + 150)) % 1;
@@ -492,14 +504,25 @@ const Patates: React.FC<{ T: number }> = ({ T }) => {
         </radialGradient>
         <clipPath id="y7-pat-c"><ellipse cx={cx} cy={cy} rx={rx} ry={ry} /></clipPath>
       </defs>
-      <ellipse cx={cx} cy={cy + ry + 70} rx={300} ry={40} fill="#000" opacity={0.25} />
+      {/* patatesin oturduğu porselen tabak (fondaki kâseyi örter) */}
+      <ellipse cx={cx + 8} cy={1392} rx={318} ry={78} fill="#1A0E22" opacity={0.45} />
+      <ellipse cx={cx} cy={1372} rx={312} ry={80} fill="url(#e7-seramik)" stroke={INK} strokeWidth={6} /><ellipse cx={cx} cy={1366} rx={284} ry={66} fill="none" stroke="#3B7FB5" strokeWidth={6} />
+      <ellipse cx={cx} cy={1360} rx={222} ry={48} fill="#D9BC9C" stroke="#A88468" strokeWidth={4} /><path d={`M${cx - 292} 1360 Q${cx - 240} 1312 ${cx - 120} 1302`} stroke="#fff" strokeWidth={8} fill="none" strokeLinecap="round" opacity={0.8} />
+      <ellipse cx={cx + 10} cy={1330} rx={190} ry={34} fill="#3A1E18" opacity={0.5} />
       <g transform={`rotate(${Math.sin(t * 0.8) * 3} ${cx} ${cy})`}>
-        <ellipse cx={cx} cy={cy} rx={rx + 14} ry={ry + 14} fill="#9A6A3A" stroke={INK} strokeWidth={6} />
+        <ellipse cx={cx + 8} cy={cy + 14} rx={rx + 30} ry={ry + 28} fill="#6E4422" stroke={INK} strokeWidth={6} />
+        {Array.from({ length: 34 }, (_, i) => { const a = (i / 34) * 6.28; return <path key={`kb${i}`} d={`M${cx + 8 + Math.cos(a) * (rx + 22)} ${cy + 14 + Math.sin(a) * (ry + 20)} l${Math.cos(a + 1.4) * 14} ${Math.sin(a + 1.4) * 12}`} stroke="#A87444" strokeWidth={4} strokeLinecap="round" />; })}
+        <ellipse cx={cx} cy={cy} rx={rx + 14} ry={ry + 14} fill="#B07C46" stroke={INK} strokeWidth={5} /><ellipse cx={cx} cy={cy} rx={rx + 7} ry={ry + 7} fill="none" stroke="#E8BE84" strokeWidth={4} strokeDasharray="22 9" />
         <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="url(#y7-pat)" />
         <g clipPath="url(#y7-pat-c)" opacity={0.5}>
           {Array.from({ length: 30 }, (_, i) => <circle key={i} cx={cx - rx + r1(i + 170) * rx * 2} cy={cy - ry + r1(i + 171) * ry * 2} r={6 + r1(i + 172) * 10} fill="#fff" opacity={0.25} />)}
+          {/* nişasta hücreleri ve ısınan kenarda titreyen kabarcıklar */}
+          {Array.from({ length: 46 }, (_, i) => { const a = i * 2.4, d = Math.sqrt((i + 0.5) / 46) * 0.93; return <path key={`h${i}`} d="M-17 -9 L-3 -18 L15 -11 L18 6 L4 17 L-14 9 Z" fill="none" stroke={d * 1.05 > 1 - ic * 0.55 ? '#FFE9B0' : '#D9BE74'} strokeWidth={4} strokeLinejoin="round" opacity={0.85} transform={`translate(${cx + Math.cos(a) * d * rx} ${cy + Math.sin(a) * d * ry}) rotate(${i * 37})`} />; })}
+          {Array.from({ length: 22 }, (_, i) => { const a = i * 0.29 * 2.1, ph = (T * 1.6 + r1(i + 190)) % 1; return <circle key={`s${i}`} cx={cx + Math.cos(a) * rx * 0.9} cy={cy + Math.sin(a) * ry * 0.9 - ph * 18} r={9 * Math.sin(ph * Math.PI) * lin(T, 16.5, 18)} fill="#FFF4C4" stroke="#C8502A" strokeWidth={3} />; })}
         </g>
       </g>
+      {/* sıcak kenardan tüten buhar */}
+      <Buhar x={cx} y={cy - ry - 24} t={T} s={1.1} o={0.7 * lin(T, 17, 18.4)} n={6} />
       <clipPath id="y7-firin"><rect x={150} y={300} width={820} height={1290} /></clipPath>
       {/* sol ve sağdan giren dalgalar, derinde sönümlenir */}
       <g clipPath="url(#y7-firin)">{[-1, 1].map((yon) => [0, 1, 2].map((i) => {
@@ -516,7 +539,7 @@ const Patates: React.FC<{ T: number }> = ({ T }) => {
         return <path key={`${yon}${i}`} d={pts.join(' ')} stroke={SARI} strokeWidth={8} fill="none" strokeLinecap="round" opacity={lin(T, 15.0 + i * 0.1, 15.4 + i * 0.1)} />;
       }))}</g>
       <g opacity={lin(T, 18.6, 18.9)}>
-        <text x={cx} y={cy + ry + 170} textAnchor="middle" fontFamily={fontDuz} fontSize={52} fill={MERCAN} stroke={INK} strokeWidth={8} paintOrder="stroke">HOT EDGE</text>
+        <text x={cx} y={cy + ry + 196} textAnchor="middle" fontFamily={fontDuz} fontSize={52} fill={MERCAN} stroke={INK} strokeWidth={8} paintOrder="stroke">HOT EDGE</text>
       </g>
       <g opacity={lin(T, 18.9, 19.2)}>
         <text x={cx} y={cy + 16} textAnchor="middle" fontFamily={fontDuz} fontSize={44} fill="#7A5A2A">still cool</text>

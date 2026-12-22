@@ -5,8 +5,11 @@ import { Caption } from '../../components/Caption';
 import type { Word } from '../../captions';
 import { fontDuz } from '../../fonts';
 import { INK } from '../../kit';
-import { Cizgi, FPS, OFF, SDefs } from '../ortak';
+import { FPS, OFF, SDefs } from '../ortak';
 import type { Agiz, Goz } from '../ortak';
+import { Cizgi } from './cizgi7';
+import { Tanim7 } from './esya7';
+import { ArkaCan, Fayans } from './fon7';
 import { ik, lin } from '../sessiz/kit';
 import { Baslik, KREM, r1 } from '../y7sb/parcalar';
 
@@ -24,7 +27,7 @@ const TON: Record<Ton, [string, string, string, string]> = {
   deniz: ['#2F6AA0', '#101A3C', '#5BB8FF', '#BFE8FF'],
 };
 /** Anlatım sahnelerinin katmanlı fonu: ışık huzmeleri, bulanık ışık topları, raflı duvar ve zemin. */
-export const Arka: React.FC<{ ton: Ton; t: number }> = ({ ton, t }) => {
+export const Arka: React.FC<{ ton: Ton; t: number; sade?: boolean }> = ({ ton, t, sade }) => {
   const [ust, alt, vurgu, isik] = TON[ton];
   return (
     <svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}>
@@ -39,18 +42,20 @@ export const Arka: React.FC<{ ton: Ton; t: number }> = ({ ton, t }) => {
       {Array.from({ length: 9 }, (_, i) => <circle key={i} cx={(r1(i + 811) * 1200 + t * (8 + i * 3)) % 1240 - 80} cy={200 + r1(i + 812) * 1250 + Math.sin(t * 0.8 + i) * 24} r={70 + r1(i + 813) * 130} fill="url(#a7-b)" />)}
       <rect y={1640} width={1080} height={280} fill="url(#a7-z)" />
       <path d="M0 1640 H1080" stroke={isik} strokeWidth={4} opacity={0.35} />
+      {!sade && <ArkaCan t={t} vurgu={vurgu} isik={isik} />}
       <ellipse cx={900} cy={1880} rx={330} ry={60} fill={isik} opacity={0.16} />
     </svg>
   );
 };
 
-export const Sahne: React.FC<{ ad: string; u: number; ox: number; oy: number; z0?: number; karart?: number; sars?: number; ayna?: boolean; ton?: Ton; zaman?: number; children?: React.ReactNode; on?: React.ReactNode }> = ({ ad, u, ox, oy, z0 = 1, karart = 0, sars = 0, ayna = false, ton = 'mor', zaman = 0, children, on }) => (
+export const Sahne: React.FC<{ ad: string; u: number; ox: number; oy: number; z0?: number; karart?: number; sars?: number; ayna?: boolean; ton?: Ton; zaman?: number; sade?: boolean; children?: React.ReactNode; on?: React.ReactNode }> = ({ sade, ad, u, ox, oy, z0 = 1, karart = 0, sars = 0, ayna = false, ton = 'mor', zaman = 0, children, on }) => (
   <AbsoluteFill>
     <div style={{ position: 'absolute', inset: 0, transform: `translate(${sars * Math.sin(u * 400)}px, ${sars * Math.cos(u * 330)}px) scale(${z0 * (1 + 0.035 * io(u))})`, transformOrigin: `${ox}px ${oy}px` }}>
-      {ad ? <Img src={staticFile(`${ad}.png`)} style={{ position: 'absolute', left: 0, top: -8, width: 1080, height: 1936, objectFit: 'cover', transform: ayna ? 'scaleX(-1)' : undefined }} /> : <Arka ton={ton} t={zaman} />}
+      {ad ? <Img src={staticFile(`${ad}.png`)} style={{ position: 'absolute', left: 0, top: -8, width: 1080, height: 1936, objectFit: 'cover', transform: ayna ? 'scaleX(-1)' : undefined }} /> : <Arka ton={ton} t={zaman} sade={sade} />}
       {karart > 0 && <div style={{ position: 'absolute', inset: 0, background: `rgba(14,10,30,${karart})` }} />}
       <svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}>
         <SDefs />
+        <Tanim7 />
         {children}
       </svg>
     </div>
@@ -78,7 +83,7 @@ export const Sunucu7: React.FC<{ T: number; hedef: [number, number] | null; goz?
     <g>
       <ellipse cx={X} cy={1892} rx={100 - zip * 30} ry={14} fill="#000" opacity={0.4} />
       <Cizgi x={X + kork} y={Y} s={s} goz={goz} agiz={agiz ?? (Math.floor(T * 7) % 3 ? 'o' : 'acik')} kas={kas} bakis={hedef ? [-1, hedef[1] < 1300 ? -0.6 : 0] : [-0.4, 0]}
-        bacak={g < 1 ? Math.sin(T * 16) * 20 : 0} egim={hal === 'goster' ? -3 + sal * 1.6 : 0} bas={sal * 3} golge={false} nefes kolSol={sol} kolSag={sag} elSag={elSag} />
+        bacak={g < 1 ? Math.sin(T * 16) * 20 : 0} egim={hal === 'goster' ? -3 + sal * 1.6 : 0} bas={sal * 3} golge={false} nefes kolSol={sol} kolSag={sag} elSag={elSag} elTipSol={hal === 'goster' && hedef ? 'isaret' : undefined} />
       {ek?.(X + kork, Y, s)}
     </g>
   );
@@ -120,19 +125,7 @@ export const Buhar: React.FC<{ x: number; y: number; t: number; s?: number; o?: 
   </g>
 );
 
-export const Zemin: React.FC<{ y?: number }> = ({ y = 1760 }) => (
-  <g>
-    <defs>
-      <linearGradient id="y7-zemin" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#1C1430" stopOpacity={0} />
-        <stop offset="0.25" stopColor="#1C1430" stopOpacity={0.85} />
-        <stop offset="1" stopColor="#120C22" stopOpacity={1} />
-      </linearGradient>
-    </defs>
-    <rect x={0} y={y} width={1080} height={1920 - y} fill="url(#y7-zemin)" />
-    <path d={`M0 ${y + 46} H1080`} stroke="#3A2A5C" strokeWidth={4} opacity={0.6} />
-  </g>
-);
+export const Zemin: React.FC<{ y?: number }> = ({ y = 1760 }) => <Fayans y={y} />;
 
 /** Titreşen, canlı alev (zamanla dalgalanır). x merkez, y taban. */
 export const CanliAlev: React.FC<{ x: number; y: number; t: number; w?: number; h?: number; o?: number; n?: number }> = ({ x, y, t, w = 220, h = 260, o = 1, n = 9 }) => (
