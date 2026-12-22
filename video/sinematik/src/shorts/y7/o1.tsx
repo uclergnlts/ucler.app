@@ -95,7 +95,7 @@ const Kase: React.FC<{ t: number; don?: number; kaynar?: number; buhar?: number 
 };
 
 /* ---------------- Çizgi (mutfakta, tam boy) ---------------- */
-const CZ = { x: 868, y: 1872, s: 1.64 };
+const CZ = { x: 235, y: 1872, s: 1.6 };
 const BUTON: [number, number] = [968, 1040];
 const KAPAK_C: [number, number] = [700, 968]; // mikrodalga camının ortası
 
@@ -104,56 +104,38 @@ const kol = (tx: number, ty: number, side: 1 | -1 = 1, x = CZ.x, y = CZ.y) => ik
 /** Mutfaktaki Çizgi pozu (zamana bağlı, T = ses saniyesi). */
 const mutfakPoz = (T: number): Poz => {
   const base: Poz = { x: CZ.x, y: CZ.y, s: CZ.s, goz: 'acik', agiz: 'duz', kas: 'duz', bakis: [-1, 0.2], golge: true, nefes: true };
-  // S2: düğmeye basar (0.82-1.25), "No fire" -> camdan bakar, "how does it cook?" -> başını kaşır
+  const D: [number, number] = [12, 10];
+  const kar = (p: [number, number], q: [number, number], u: number): [number, number] => [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u];
+  // S2: mikrodalgaya eğilip camı gösterir, sonra başını kaşır
   if (T < C.ic) {
-    const bas = tepe(T, 0.82, 1.0, 1.15, 1.35);
-    const kasi = tepe(T, 1.45, 1.7, 2.6, 2.85);
-    const egil = tepe(T, 1.0, 1.3, 1.45, 1.7);
-    const sag = kol(BUTON[0] - 8, BUTON[1] + 30 * (1 - bas) + 4, 1);
-    const sol = kol(CZ.x - 40, CZ.y - 1120 * CZ.s / 1.72 + 30, -1);
+    const goster = tepe(T, 0.75, 1.0, 1.5, 1.75);
+    const kasi = tepe(T, 1.6, 1.85, 2.65, 2.9);
+    const el = Math.sin(T * 24) * 12 * kasi;
     return {
-      ...base,
-      x: CZ.x - 30 * egil,
-      egim: -9 * egil,
-      goz: kasi > 0.3 ? 'yari' : 'acik',
-      agiz: kasi > 0.3 ? 'eksi' : egil > 0.3 ? 'o' : 'duz',
-      kas: kasi > 0.3 ? 'catik' : 'kalkik',
-      bakis: kasi > 0.3 ? [0, 0.3] : [-1, 0.3],
-      bas: kasi > 0.3 ? 8 : -4,
-      kolSag: bas > 0.01 ? [sag[0] * bas + 12 * (1 - bas), sag[1] * bas + 10 * (1 - bas)] : [12, 10],
-      kolSol: kasi > 0.01 ? [sol[0] * kasi + 12 * (1 - kasi), sol[1] * kasi + 10 * (1 - kasi)] : [12, 10],
+      ...base, egim: 8 * goster - 3 * kasi, bas: 9 * kasi + 4 * goster,
+      goz: goster > 0.4 ? 'sok' : 'acik', agiz: kasi > 0.3 ? 'eksi' : 'o', kas: kasi > 0.3 ? 'catik' : 'kalkik',
+      bakis: [1, kasi > 0.3 ? -0.5 : 0.3],
+      kolSag: kar(D, kol(520, 1010 + Math.sin(T * 14) * 10, 1), goster),
+      kolSol: kar(D, kol(CZ.x - 92 + el, CZ.y - 600 * CZ.s, -1), kasi),
     };
   }
-  // S7: kapağa yaklaşır, camdan bakar (kapak sahnesi)
+  // S7: kapaktaki ağı gösterir, dalga geri sekince irkilir
   if (T < C.son) {
-    const yak = io(lin(T, C.kapak, C.kapak + 0.6));
-    const sasir = T > 24.0;
+    const yak = io(lin(T, C.kapak, C.kapak + 0.5));
+    const sasir = T > 23.9;
+    const irk = tepe(T, 23.9, 24.05, 24.3, 24.7);
     return {
-      ...base,
-      x: CZ.x + 10 * yak,
-      egim: -6 * yak,
-      bas: -8 * yak,
-      goz: sasir ? 'sok' : 'acik',
-      agiz: sasir ? 'o' : 'duz',
-      kas: 'kalkik',
-      bakis: [-1, 0.5],
-      kolSag: [12 + 50 * yak, 10 + 40 * yak],
-      kolSol: [12, 10],
+      ...base, y: CZ.y - 34 * irk, egim: 5 * yak - 14 * irk, bas: -4 * yak + Math.sin(T * 3) * 2,
+      goz: sasir ? 'sok' : 'acik', agiz: sasir ? 'kocaman' : Math.floor(T * 7) % 3 ? 'o' : 'acik', kas: 'kalkik', bakis: [0.9, sasir ? -0.8 : 0.1],
+      kolSag: kar(D, kol(515, 960 + Math.sin(T * 5) * 26, 1), yak * (1 - irk)), kolSol: kar(kar(D, [40, -75], yak), [120, 40], irk),
     };
   }
-  // S8: ding -> kameraya döner, omuz silker, sonra başlangıç pozuna döner (döngü)
-  const don = tepe(T, C.son + 0.15, C.son + 0.4, SES + 0.1, SES + 0.6);
-  const omuz = tepe(T, C.son + 0.5, C.son + 0.7, C.son + 1.0, C.son + 1.2);
+  // S8: ding -> sevinir, kameraya döner, sonra başlangıca döner (döngü)
+  const don = tepe(T, C.son + 0.05, C.son + 0.3, SES + 0.1, SES + 0.5);
+  const zip = Math.max(0, Math.sin((T - C.son) * 11)) * don * (T < C.son + 0.9 ? 1 : 0);
   return {
-    ...base,
-    goz: don > 0.5 ? 'mutlu' : 'acik',
-    agiz: don > 0.5 ? 'sirit' : 'duz',
-    kas: 'kalkik',
-    bakis: [-1 + don * 1.0, 0.2 - don * 0.3],
-    bas: 6 * don,
-    kolSag: [12 + 60 * omuz, 10 + 70 * omuz],
-    kolSol: [12 + 60 * omuz, 10 + 70 * omuz],
-    y: CZ.y - 14 * omuz,
+    ...base, y: CZ.y - 50 * zip, goz: don > 0.5 ? 'mutlu' : 'acik', agiz: don > 0.5 ? 'kocaman' : 'o', kas: 'kalkik', bakis: [1 - don, 0.2 - don * 0.3], bas: 6 * don * Math.sin(T * 8),
+    kolSag: kar(D, [140, 20], don), kolSol: kar(D, [140, 20], don),
   };
 };
 const mutfakPozY = yumusat(mutfakPoz, 0);
@@ -257,7 +239,7 @@ const Mutfak: React.FC<{ T: number }> = ({ T }) => {
       <ellipse cx={p.x} cy={CZ.y + 6} rx={150} ry={22} fill="#000" opacity={0.35} />
       <Cizgi {...p} />
       {ates > 0 && <AtesYok x={700} y={700} u={ates} />}
-      {T < C.ic && <><SoruIsaret t={T} a={1.6} x={640} y={700} r={-12} /><SoruIsaret t={T} a={1.8} x={1000} y={640} r={14} /></>}
+      {T < C.ic && <><SoruIsaret t={T} a={1.65} x={420} y={840} r={14} /><SoruIsaret t={T} a={1.85} x={80} y={800} r={-14} /></>}
       {ding && (
         <g opacity={1 - lin(T, C.son + 0.3, C.son + 0.6)}>
           {[0, 1, 2].map((i) => <path key={i} d={`M${920 + i * 34} ${760} l${10 + i * 8} -40`} stroke={SARI} strokeWidth={8} strokeLinecap="round" />)}
@@ -271,9 +253,9 @@ const Mutfak: React.FC<{ T: number }> = ({ T }) => {
 
 /** S7: kapak ağı büyüteci — delikler dalgadan çok küçük, dalga geri seker, ışık geçer. */
 const Buyutec: React.FC<{ T: number; u: number }> = ({ T, u }) => {
-  const cx = 480, cy = 610, R = 290 * ob(u);
+  const cx = 560, cy = 590, R = 310 * ob(u);
   const ag = cx + 10; // ağın ortası
-  const gel = io(lin(T, 20.4, 23.2)); // dalga ağa ulaşır
+  const gel = io(lin(T, 20.0, 22.4)); // dalga ağa ulaşır
   const sek = io(lin(T, 23.6, 24.9)); // geri seker
   const isikO = lin(T, 21.5, 22.0);
   const L = 300; // ekrandaki dalga boyu (~12 cm)
@@ -297,8 +279,8 @@ const Buyutec: React.FC<{ T: number; u: number }> = ({ T, u }) => {
       <g clipPath="url(#y7-buyutec)">
         <rect x={cx - R} y={cy - R} width={R + 10} height={R * 2} fill="#3A1A20" />
         <rect x={ag} y={cy - R} width={R} height={R * 2} fill="#2A2442" />
-        <text x={cx - 150} y={cy - 170} textAnchor="middle" fontFamily={fontDuz} fontSize={30} fill={KREM} opacity={0.75}>INSIDE</text>
-        <text x={cx + 160} y={cy - 170} textAnchor="middle" fontFamily={fontDuz} fontSize={30} fill={KREM} opacity={0.75}>OUTSIDE</text>
+        <text x={cx - 125} y={cy - 172} textAnchor="middle" fontFamily={fontDuz} fontSize={36} fill={KREM}>INSIDE</text>
+        <text x={cx + 138} y={cy - 172} textAnchor="middle" fontFamily={fontDuz} fontSize={36} fill={KREM}>OUTSIDE</text>
         {/* gelen büyük mikrodalga */}
         <path d={dalga(cx - R, on, 1)} stroke={SARI} strokeWidth={16} fill="none" strokeLinecap="round" style={{ filter: 'drop-shadow(0 0 12px #FFB25C)' }} />
         {/* geri seken dalga */}
@@ -316,7 +298,7 @@ const Buyutec: React.FC<{ T: number; u: number }> = ({ T, u }) => {
         {/* metal ağ (delikli) */}
         <rect x={ag - 35} y={cy - R} width={70} height={R * 2} fill="url(#y7-ag)" stroke="#120C22" strokeWidth={4} />
         {/* ölçüler */}
-        <g opacity={lin(T, 21.7, 22.2)}>
+        <g opacity={lin(T, 21.1, 21.5)}>
           <path d={`M${cx - 270} ${cy + 120} h${L - 30} M${cx - 270} ${cy + 105} v30 M${cx - 270 + L - 30} ${cy + 105} v30`} stroke={SARI} strokeWidth={6} />
           <text x={cx - 105} y={cy + 175} textAnchor="middle" fontFamily={fontDuz} fontSize={36} fill={SARI} stroke={INK} strokeWidth={6} paintOrder="stroke">wave ≈ 12 cm</text>
           <path d={`M${ag + 60} ${cy - 92} L${ag + 14} ${cy - 104}`} stroke={KREM} strokeWidth={5} />
@@ -337,9 +319,9 @@ const sunucuPoz = (T: number): Poz => {
   if (T < C.alan) {
     const goster = io(lin(T, 3.05, 3.35));
     const sok = io(lin(T, 4.4, 4.6));
-    const g = k(MAG[0] - 30, MAG[1] + 40, 1);
-    return { ...b, goz: sok > 0.5 ? 'sok' : 'acik', agiz: sok > 0.5 ? 'o' : 'duz', egim: 6 * sok, bakis: sok > 0.5 ? [-1, -0.8] : [0.6, -0.8],
-      kolSag: [12 + (g[0] - 12) * goster * (1 - sok), 10 + (g[1] - 10) * goster * (1 - sok) + 120 * sok], kolSol: [12 + 100 * sok, 10 + 60 * sok] };
+    const g = k(800, 1310 + Math.sin(T * 6) * 12, -1);
+    return { ...b, goz: sok > 0.5 ? 'sok' : 'acik', agiz: sok > 0.5 ? 'o' : 'duz', egim: 6 * sok, bakis: sok > 0.5 ? [-1, -0.8] : [-0.6, -0.5],
+      kolSol: [12 + (g[0] - 12) * goster * (1 - sok) + 100 * sok, 10 + (g[1] - 10) * goster * (1 - sok) + 60 * sok], kolSag: [38, -78] };
   }
   if (T < C.isi) {
     const alan = Math.tanh(Math.sin(T * Math.PI * 2 * 0.9) * 4);
@@ -354,10 +336,10 @@ const sunucuPoz = (T: number): Poz => {
   }
   const sol = io(lin(T, 15.6, 15.9)) * (1 - io(lin(T, 18.7, 19.0)));
   const orta = io(lin(T, 18.85, 19.15));
-  const g1 = k(300, 1180, 1);
-  const g2 = k(551, 1060, 1);
+  const g1 = k(700, 1250 + Math.sin(T * 5) * 16, -1);
+  const g2 = k(690, 1180, -1);
   return { ...b, goz: orta > 0.5 ? 'mutlu' : 'acik', agiz: orta > 0.5 ? 'sirit' : 'o', bakis: [-1, -0.5],
-    kolSag: sol > 0.01 ? [12 + (g1[0] - 12) * sol, 10 + (g1[1] - 10) * sol] : orta > 0.01 ? [12 + (g2[0] - 12) * orta, 10 + (g2[1] - 10) * orta] : [12, 10] };
+    kolSag: [38, -78], kolSol: sol > 0.01 ? [12 + (g1[0] - 12) * sol, 10 + (g1[1] - 10) * sol] : orta > 0.01 ? [12 + (g2[0] - 12) * orta, 10 + (g2[1] - 10) * orta] : [12, 10] };
 };
 const sunucuPozY = yumusat(sunucuPoz, 0);
 const Sunucu: React.FC<{ T: number }> = ({ T }) => {
@@ -456,11 +438,13 @@ const Molekuller: React.FC<{ T: number }> = ({ T }) => {
           const gx = 250 + (i % 4) * 195, gy = 560 + Math.floor(i / 4) * 195;
           const gecik = r1(i + 120) * 0.25; // biraz geriden gelir
           const f = Math.tanh(Math.sin((T - gecik) * Math.PI * 2 * 0.9) * 4);
-          const hedef = f > 0 ? -90 : 90; // dipol alana hizalanır
+          const hedef = 90 + 90 * f; // dipol alana hizalanır: H ucu alan yönüne bakar
           const sallan = kaos * (Math.sin(T * 31 + i * 2.1) * 40 + Math.sin(T * 47 + i) * 25);
           const jx = kaos * Math.sin(T * 53 + i * 3) * 16, jy = kaos * Math.cos(T * 41 + i * 5) * 16;
-          return <H2O key={i} x={gx + jx} y={gy + jy} aci={hedef * (1 - kaos * 0.3) + sallan} s={1.5} sicak={isi > 0.35} />;
+          return <H2O key={i} x={gx + jx} y={gy + jy} aci={hedef + sallan} s={1.75} sicak={isi > 0.35} />;
         })}
+        {/* yağ halkaları ve sebze parçaları */}
+        {Array.from({ length: 7 }, (_, i) => <g key={`s${i}`} transform={`translate(${170 + r1(i + 230) * 740} ${500 + r1(i + 231) * 780}) rotate(${T * 20 + i * 50})`} opacity={0.4}>{i % 2 ? <rect x={-30} y={-22} width={60} height={44} rx={12} fill="#FF7A2E" stroke="#A8481C" strokeWidth={5} /> : <ellipse rx={44} ry={36} fill="none" stroke="#FFE0A0" strokeWidth={6} />}</g>).reverse()}
         {/* çarpışma kıvılcımları */}
         {kaos > 0 && Array.from({ length: 10 }, (_, i) => {
           const ph = (T * 3 + r1(i + 150)) % 1;
@@ -475,11 +459,11 @@ const Molekuller: React.FC<{ T: number }> = ({ T }) => {
           <path d="M-44 -250 L0 -320 L44 -250" stroke={SARI} strokeWidth={22} fill="none" strokeLinecap="round" strokeLinejoin="round" />
         </g>
       ))}
-      <text x={540} y={1395} textAnchor="middle" fontFamily={fontDuz} fontSize={30} fill={KREM} opacity={0.8 * (1 - kaos)}>shown ~1,000,000,000× slower</text>
+      <text x={540} y={1312} textAnchor="middle" fontFamily={fontDuz} fontSize={40} fill={KREM} stroke={INK} strokeWidth={8} paintOrder="stroke" opacity={1 - kaos}>shown ~1,000,000,000× slower</text>
       {/* sayaç */}
       <g opacity={lin(T, 7.2, 7.4) * (1 - lin(T, C.isi - 0.2, C.isi))}>
-        <rect x={150} y={1420} width={620} height={100} rx={24} fill="#120C22" opacity={0.9} stroke={SARI} strokeWidth={4} />
-        <text x={460} y={1490} textAnchor="middle" fontFamily={fontDuz} fontSize={54} fill={SARI}>{sayi.toLocaleString('en-US')} /s</text>
+        <rect x={110} y={1366} width={620} height={100} rx={24} fill="#120C22" opacity={0.9} stroke={SARI} strokeWidth={4} />
+        <text x={420} y={1436} textAnchor="middle" fontFamily={fontDuz} fontSize={54} fill={SARI}>{sayi.toLocaleString('en-US')} /s</text>
       </g>
       {/* termometre */}
       <g transform="translate(1010 1000)" opacity={lin(T, C.isi, C.isi + 0.3)}>
@@ -549,7 +533,7 @@ const BASLIK: [number, number, string, number][] = [
   [C.alan, C.isi, 'FIELD FLIPS\n2.45 BILLION×/S', 230],
   [14.2, C.patates, 'JOSTLING = HEAT', 250],
   [C.patates + 0.3, C.kapak, 'WEAKER\nWITH DEPTH', 250],
-  [C.kapak + 0.6, C.son, 'HOLES < WAVES', 170],
+  [C.kapak + 0.6, C.son, 'HOLES < WAVES', 150],
 ];
 
 /** Efektler: [dosya, ses saniyesi, kazanç]. */
@@ -586,6 +570,7 @@ export const Y7O1: React.FC = () => {
   else if (T < C.kapak) sahne = <Patates T={T} />;
   else sahne = <Mutfak T={T} />;
   const b = BASLIK.find(([a, z]) => T >= a && T < z);
+  const mutfakta = (T >= C.mutfak && T < C.ic) || T >= C.kapak;
   const bu = b ? ob(lin(T, b[0], b[0] + 0.22)) : 1;
   // kesimlerde kısa beyaz parlama
   const kesim = [C.mutfak, C.ic, C.alan, C.patates, C.kapak].map((c) => tepe(T, c - 0.03, c, c, c + 0.07)).reduce((a, x) => Math.max(a, x), 0);
@@ -601,7 +586,7 @@ export const Y7O1: React.FC = () => {
       {kesim > 0 && <AbsoluteFill style={{ background: '#FFF4DC', opacity: kesim * 0.22 }} />}
       {b && <div style={{ position: 'absolute', inset: 0, transform: `scale(${0.6 + 0.4 * bu})`, transformOrigin: `540px ${b[3] + 60}px` }}><Baslik s={b[2]} y={b[3]} boy={b[2].length > 14 ? 84 : 96} /></div>}
       <Sequence from={Math.round(OFF * FPS)} durationInFrames={Math.round((SES + 0.1) * FPS)}>
-        <div style={{ position: 'absolute', left: 60, right: 60, bottom: 330, display: 'flex', justifyContent: 'center', textAlign: 'center' }}>
+        <div style={{ position: 'absolute', left: mutfakta ? 400 : 40, right: mutfakta ? 40 : 290, bottom: 330, display: 'flex', justifyContent: 'center', textAlign: 'center' }}>
           <Caption words={words} color="#fff" accent="#FFD54A" size={70} style={{ fontFamily: fontDuz, transformOrigin: 'center', textShadow: `0 4px 0 ${INK}, 0 0 20px rgba(0,0,0,0.9)`, WebkitTextStroke: `2px ${INK}` }} />
         </div>
       </Sequence>

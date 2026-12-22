@@ -12,7 +12,7 @@ import { INK } from '../../kit';
 import { Cizgi, FPS, OFF } from '../ortak';
 import { ik, lin, Poz, yumusat } from '../sessiz/kit';
 import { KREM, r1, SARI } from '../y7sb/parcalar';
-import { GeriSarKatman, io, Katmanlar, kolKaris, ob, Sahne, tepe, Toz, Zemin } from './ortak7';
+import { Etiket7, GeriSarKatman, io, Katmanlar, kolKaris, ob, Sahne, Sunucu7, tepe, Toz, Vurgu, Zemin } from './ortak7';
 import WORDS from './o9-words.json';
 
 const words = WORDS as Word[];
@@ -98,7 +98,7 @@ const cizgiPoz = (P: number): Poz => {
   if (P < C.hucre) return { ...b, kolSag: dogra(P), kolSol: kol(TAHTA[0] - 200, 1200, 1), goz: 'sikis', agiz: 'eksi' };
   // gözlükle mutlu doğrar, sonra gözlüğü çıkarır
   const cik = io(lin(P, C.cikar, C.cikar + 0.35));
-  const kolSol: [number, number] = kolKaris(kol(TAHTA[0] - 200, 1200, 1), kol(CZ.x - 10, CZ.y - 548 * CZ.s - 60, 1), tepe(P, C.cikar - 0.1, C.cikar + 0.15, C.cikar + 0.45, C.cikar + 0.7));
+  const kolSol: [number, number] = kolKaris(kol(TAHTA[0] - 200, 1200, 1), kol(CZ.x - 130, CZ.y - 548 * CZ.s, -1), tepe(P, C.cikar - 0.1, C.cikar + 0.15, C.cikar + 0.45, C.cikar + 0.7));
   return { ...b, goz: P > C.cikar + 0.5 ? 'sikis' : 'mutlu', agiz: P > C.cikar + 0.5 ? 'eksi' : 'sirit', kas: P > C.cikar + 0.5 ? 'uzgun' : 'kalkik',
     kolSag: kolKaris(dogra(P, 9), DUZ, cik * 0), kolSol, bas: Math.sin(P * 4.5) * 3 * (1 - cik) };
 };
@@ -108,6 +108,7 @@ const Mutfak: React.FC<{ T: number; P?: number; fiskiye?: boolean }> = ({ T, P, 
   const t = P ?? T;
   const p = cizgiPozY(t);
   const gozluk = t >= C.gozluk && t < C.cikar + 0.3;
+  const cek = io(lin(t, C.cikar + 0.08, C.cikar + 0.3)); // gözlük yüzden yana çekilir, sonra elde kalır
   const yas = fiskiye ? 1.8 : t < C.hucre ? 0.9 : t > C.cikar + 0.5 ? lin(t, C.cikar + 0.5, 24.8) * 1.6 : 0;
   return (
     <Sahne ad="y7/mw-mutfak" u={lin(T, 0, 25)} ox={520} oy={1100}>
@@ -123,113 +124,121 @@ const Mutfak: React.FC<{ T: number; P?: number; fiskiye?: boolean }> = ({ T, P, 
       })}
       <Zemin />
       <ellipse cx={p.x} cy={CZ.y + 6} rx={150} ry={22} fill="#000" opacity={0.35} />
-      <Cizgi {...p} elSag={<g transform="rotate(-60)"><rect x={-7} y={-6} width={14} height={50} rx={5} fill="#3A2A2A" /><path d="M-8 44 H10 L4 160 Q-4 160 -8 130 Z" fill="#DDE2EA" stroke={INK} strokeWidth={3} /></g>} />
-      {gozluk && <Gozluk x={p.x} y={p.y} s={CZ.s} />}
-      {t >= C.cikar && t < C.cikar + 0.55 && <g transform={`translate(${p.x - 120} ${CZ.y - 548 * CZ.s - 60})`}><Gozluk x={0} y={548 * CZ.s} s={CZ.s * 0.8} /></g>}
+      <Cizgi {...p} elSol={t >= C.cikar + 0.3 ? <Gozluk x={0} y={548} s={0.9} /> : undefined} elSag={<g transform="rotate(-60)"><rect x={-7} y={-6} width={14} height={50} rx={5} fill="#3A2A2A" /><path d="M-8 44 H10 L4 160 Q-4 160 -8 130 Z" fill="#DDE2EA" stroke={INK} strokeWidth={3} /></g>} />
+      {gozluk && <Gozluk x={p.x - 130 * cek} y={p.y} s={CZ.s} />}
       {yas > 0 && <Gozyasi x={p.x} y={p.y} s={CZ.s} t={T} g={yas} />}
     </Sahne>
   );
 };
 
-/* ---------- sunucu ---------- */
-const Sunucu: React.FC<{ T: number; hedef: [number, number] }> = ({ T, hedef }) => {
-  const SN = { x: 930, y: 1888, s: 0.9 };
-  const g = io(lin(T, 0, 0.35));
+/* ---------- sunucu (gözü yaşlı) ---------- */
+const Sunucu: React.FC<{ T: number; hedef: [number, number]; vur?: number[]; iyi?: boolean }> = ({ T, hedef, vur, iyi }) => (
+  <Sunucu7 T={T} hedef={hedef} vur={vur} goz={iyi ? 'mutlu' : 'yari'} agiz={iyi ? 'sirit' : undefined} kas={iyi ? 'kalkik' : 'uzgun'} ek={(x, y, s) => iyi ? null : <Gozyasi x={x} y={y} s={s} t={T} g={0.9} />} />
+);
+const Enzim: React.FC<{ x: number; y: number; r: number; t: number; yon?: number }> = ({ x, y, r, t, yon = 0 }) => {
+  const a = 0.16 + 0.42 * Math.abs(Math.sin(t * 9));
   return (
-    <g>
-      <Cizgi x={SN.x} y={SN.y} s={SN.s} goz="sikis" agiz={Math.floor(T * 6) % 3 ? 'o' : 'eksi'} kas="uzgun" bakis={[-1, -0.4]} golge nefes
-        kolSol={kolKaris(DUZ, ik(SN.x, SN.y, SN.s, hedef[0], hedef[1], -1), g)} kolSag={DUZ} />
-      <Gozyasi x={SN.x} y={SN.y} s={SN.s} t={T} g={0.9} />
+    <g transform={`translate(${x} ${y}) rotate(${yon})`}>
+      <path d={`M0 0 L${Math.cos(a) * r} ${-Math.sin(a) * r} A${r} ${r} 0 1 0 ${Math.cos(a) * r} ${Math.sin(a) * r} Z`} fill="#2FBF70" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+      <circle cx={0} cy={-r * 0.5} r={r * 0.17} fill="#fff" /><circle cx={r * 0.05} cy={-r * 0.5} r={r * 0.08} fill={INK} />
     </g>
   );
 };
+const Molekul: React.FC<{ x: number; y: number; t: number; s?: number }> = ({ x, y, t, s = 1 }) => (
+  <g transform={`translate(${x} ${y}) rotate(${t * 90}) scale(${s})`}>
+    <path d="M0 0 L34 -12 M0 0 L-30 16" stroke={INK} strokeWidth={13} /><circle r={26} fill={SARI} stroke={INK} strokeWidth={5} /><circle cx={34} cy={-12} r={17} fill="#FF8A3A" stroke={INK} strokeWidth={5} /><circle cx={-30} cy={16} r={14} fill="#fff" stroke={INK} strokeWidth={5} /><circle cx={-8} cy={-9} r={7} fill="#fff" opacity={0.8} />
+  </g>
+);
 
-/* ---------- hücreler ---------- */
+/* ---------- hücreler: bıçak iki sütunun ortasından geçer ---------- */
 const Hucre: React.FC<{ T: number }> = ({ T }) => {
-  const kes = lin(T, 2.9, 3.6);
-  const bx = 540 - 40 + Math.sin(0) * 0;
-  const karis = io(lin(T, 5.2, 6.3));
-  const cols = 4, rows = 3, W = 220, H = 180, x0 = 100, y0 = 470;
+  const ilerle = lin(T, 2.75, 3.7);
+  const uc = 330 + 1000 * io(ilerle); // bıçak ucunun y'si
+  const W = 400, H = 262, y0 = 400;
+  const karisim = io(lin(T, 5.25, 6.2));
   return (
-    <Sahne ad="" u={lin(T, C.hucre, C.gaz)} ox={540} oy={800}>
-      <Toz t={T} renk="#C8F0A0" />
-      {Array.from({ length: cols * rows }, (_, i) => {
-        const c = i % cols, r = Math.floor(i / cols);
-        const x = x0 + c * W, y = y0 + r * H;
-        const kesik = c === 1 || c === 2; // bıçak ortadan geçer
-        const kir = kesik ? kes : 0;
+    <Sahne ad="y7/sogan-hucre" u={lin(T, C.hucre, C.gaz)} ox={500} oy={800} karart={0.5} sars={T > 2.9 && T < 3.7 ? 5 : 0}>
+      <defs>
+        <radialGradient id="o9-h" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stopColor="#FFFBE0" /><stop offset="0.7" stopColor="#F2E2A8" /><stop offset="1" stopColor="#D9B070" /></radialGradient>
+        <radialGradient id="o9-m" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stopColor="#F0E0FF" /><stop offset="1" stopColor="#B48AE8" /></radialGradient>
+        <radialGradient id="o9-y" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stopColor="#E4FFE8" /><stop offset="1" stopColor="#8ADFA8" /></radialGradient>
+      </defs>
+      <Toz t={T} renk="#FFF4B0" />
+      {Array.from({ length: 6 }, (_, i) => {
+        const c = i % 2, r = Math.floor(i / 2);
+        const yon = c ? 1 : -1;
+        const my = y0 + r * (H + 26) + H / 2;
+        const kir = ob(lin(uc, my - 60, my + 130));
+        const mx = 500 + yon * (W / 2 + 12 + 34 * kir);
+        const sal = Math.sin(T * 3 + i) * 3;
+        const kx = -yon; // kesilen kenar: ortaya bakan taraf
+        const acik = kir > 0.4;
+        const kenar = acik
+          ? `M${-kx * 150} ${-H / 2} Q${-kx * 200} ${-H / 2} ${-kx * 200} ${-H / 2 + 60} V${H / 2 - 60} Q${-kx * 200} ${H / 2} ${-kx * 150} ${H / 2} H${kx * 178} l${kx * 26} -48 ${-kx * 44} -42 ${kx * 40} -44 ${-kx * 36} -46 ${kx * 34} ${-(H - 180)} Z`
+          : `M-150 ${-H / 2} H150 Q200 ${-H / 2} 200 ${-H / 2 + 60} V${H / 2 - 60} Q200 ${H / 2} 150 ${H / 2} H-150 Q-200 ${H / 2} -200 ${H / 2 - 60} V${-H / 2 + 60} Q-200 ${-H / 2} -150 ${-H / 2} Z`;
         return (
-          <g key={i}>
-            <rect x={x + 6} y={y + 6} width={W - 12} height={H - 12} rx={30} fill="#DFF3C8" stroke="#6E9A4A" strokeWidth={kir > 0.5 ? 0 : 6} opacity={0.9} />
-            {kir > 0.5 && <path d={`M${x + 6} ${y + 6} h${W * 0.4} l20 30 -24 30 M${x + W - 6} ${y + H - 6} h${-W * 0.4} l-18 -26 22 -28`} stroke="#6E9A4A" strokeWidth={6} fill="none" />}
-            {/* iki bölme */}
-            <rect x={x + 22} y={y + 24} width={W / 2 - 30} height={H - 48} rx={16} fill="#E9D4FF" stroke="#8A5AC8" strokeWidth={kir > 0.5 ? 0 : 4} opacity={1 - karis * (kesik ? 0.6 : 0)} />
-            <rect x={x + W / 2 + 8} y={y + 24} width={W / 2 - 30} height={H - 48} rx={16} fill="#CFF7E0" stroke="#2FA866" strokeWidth={kir > 0.5 ? 0 : 4} opacity={1 - karis * (kesik ? 0.6 : 0)} />
-            {Array.from({ length: 5 }, (_, j) => {
-              const mx = kesik ? karis * (W / 2 - 40 + Math.sin(T * 3 + j) * 20) : 0;
-              return <circle key={j} cx={x + 40 + (j % 3) * 18 + mx} cy={y + 50 + Math.floor(j / 3) * 40 + Math.sin(T * 4 + j) * 3} r={8} fill="#8A5AC8" />;
+          <g key={i} transform={`translate(${mx} ${my + sal}) rotate(${yon * kir * 3})`}>
+            <path d={kenar} fill="url(#o9-h)" stroke="#6E4A2A" strokeWidth={13} strokeLinejoin="round" />
+            <path d="M-160 -72 q14 -30 52 -34" stroke="#fff" strokeWidth={11} fill="none" strokeLinecap="round" />
+            {/* iki ayrı kese; kesilince açılır */}
+            <ellipse cx={-92} cy={4} rx={82} ry={88} fill="url(#o9-m)" stroke="#7A4AC0" strokeWidth={8} strokeDasharray={acik ? '40 26' : undefined} opacity={1 - 0.75 * karisim} />
+            <ellipse cx={92} cy={4} rx={82} ry={88} fill="url(#o9-y)" stroke="#2A9A5A" strokeWidth={8} strokeDasharray={acik ? '40 26' : undefined} opacity={1 - 0.75 * karisim} />
+            {Array.from({ length: 6 }, (_, j) => {
+              const a = j * 1.05 + T * 0.6; const yen = lin(karisim, 0.45 + j * 0.08, 0.6 + j * 0.08);
+              return <circle key={j} cx={-92 + Math.cos(a) * 44 + karisim * (95 + j * 9)} cy={4 + Math.sin(a) * 48} r={16 * (1 - yen)} fill="#7A3AD0" stroke={INK} strokeWidth={4} opacity={yen >= 1 ? 0 : 1} />;
             })}
-            {Array.from({ length: 3 }, (_, j) => {
-              const mx = kesik ? -karis * (W / 2 - 40) : 0;
-              const cx = x + W / 2 + 40 + (j % 2) * 30 + mx, cy = y + 60 + j * 26;
-              return <path key={j} d={`M${cx} ${cy} L${cx + 15} ${cy - 8} A16 16 0 1 0 ${cx + 15} ${cy + 8} Z`} fill="#2FA866" />;
-            })}
+            {[0, 1].map((j) => <Enzim key={j} x={92 + Math.cos(T * 1.4 + j * 3) * 30 - karisim * 90} y={-34 + j * 78} r={32} t={T + j * 0.4} yon={180} />)}
+            {karisim > 0.5 && Array.from({ length: 3 }, (_, j) => { const ph = (T * 1.1 + j / 3 + i * 0.2) % 1; return <Molekul key={j} x={-10 + (j - 1) * 60} y={20 - ph * 130} t={T + j} s={0.75 * Math.sin(ph * Math.PI)} />; })}
           </g>
         );
       })}
       {/* bıçak */}
-      {T < 4.3 && (
-        <g transform={`translate(${bx + 80} ${300 + 900 * io(kes)})`}>
-          <path d="M-60 -260 L60 -260 L50 60 Q0 120 -50 60 Z" fill="#DDE2EA" stroke={INK} strokeWidth={6} />
-          <path d="M-40 -240 L-30 40" stroke="#fff" strokeWidth={8} opacity={0.6} />
+      {T < 4.35 && (
+        <g transform={`translate(500 ${uc - 1500 * io(lin(T, 3.85, 4.3))})`}>
+          <path d="M-46 -900 H46 L40 -130 Q34 -30 0 0 Q-34 -30 -40 -130 Z" fill="#E6EAF2" stroke={INK} strokeWidth={9} strokeLinejoin="round" />
+          <path d="M-22 -880 L-18 -130" stroke="#fff" strokeWidth={15} strokeLinecap="round" /><path d="M24 -880 L18 -120" stroke="#A8B0C4" strokeWidth={11} strokeLinecap="round" />
         </g>
       )}
-      <g opacity={lin(T, 4.5, 4.9)}>
-        <circle cx={160} cy={1100} r={14} fill="#8A5AC8" /><text x={186} y={1112} fontFamily={fontDuz} fontSize={34} fill={KREM}>chemical A</text>
-        <path d="M450 1100 L465 1092 A16 16 0 1 0 465 1108 Z" fill="#2FA866" /><text x={490} y={1112} fontFamily={fontDuz} fontSize={34} fill={KREM}>enzyme</text>
-      </g>
-      <Sunucu T={T - C.hucre} hedef={[700, 1000]} />
+      {[0, 1, 2].map((r) => { const my = y0 + r * (H + 26) + H / 2; const a = lin(uc, my, my + 230); return <Vurgu key={r} x={500} y={my} u={a} r={130} renk="#FFE27A" />; })}
+      <Etiket7 x={210} y={1330} s="chemical" renk="#D0AAFF" o={lin(T, 4.45, 4.7)} />
+      <Etiket7 x={530} y={1330} s="enzyme" renk="#7FF0A8" o={lin(T, 4.7, 4.95)} />
+      <Sunucu T={T - C.hucre} hedef={[740, 1280]} vur={[0.75, 3.5]} />
     </Sahne>
   );
 };
 
 /* ---------- enzim makinesi ---------- */
-const Gaz: React.FC<{ T: number }> = ({ T }) => (
-  <Sahne ad="" u={lin(T, C.gaz, C.goz)} ox={540} oy={900}>
-    <Toz t={T} renk="#FFE58A" />
-    <g transform={`translate(420 1000) scale(${ob(lin(T, C.gaz, C.gaz + 0.35))})`}>
-      <rect x={-200} y={-150} width={400} height={300} rx={50} fill="#2FA866" stroke={INK} strokeWidth={8} />
-      {[-90, 0, 90].map((d, i) => (
-        <g key={i} transform={`translate(${d} 0) rotate(${T * 200 * (i % 2 ? -1 : 1)})`}>
-          <circle r={44} fill="#7FD9A4" stroke={INK} strokeWidth={5} />
-          {[0, 60, 120, 180, 240, 300].map((a) => <rect key={a} x={-9} y={-58} width={18} height={18} fill="#7FD9A4" stroke={INK} strokeWidth={4} transform={`rotate(${a})`} />)}
-        </g>
-      ))}
-      <text x={0} y={120} textAnchor="middle" fontFamily={fontDuz} fontSize={36} fill="#fff">2 STEPS</text>
-    </g>
-    {/* giren mor kimyasallar */}
-    {Array.from({ length: 6 }, (_, i) => {
-      const ph = ((T - C.gaz) * 0.8 + i / 6) % 1;
-      return <circle key={i} cx={-20 + ph * 240} cy={1000 + Math.sin(i * 2) * 60} r={14} fill="#8A5AC8" opacity={ph < 0.95 ? 1 : 0} />;
-    })}
-    {/* çıkan gaz molekülleri */}
-    {Array.from({ length: 10 }, (_, i) => {
-      const ph = ((T - 7.1) * 0.45 + i / 10) % 1;
-      if (T < 7.1) return null;
-      const x = 420 + Math.sin(T * 3 + i) * 50 + (r1(i + 50) - 0.5) * 140;
-      const y = 830 - ph * 520;
-      return (
-        <g key={`g${i}`} transform={`translate(${x} ${y}) rotate(${T * 90 + i * 40})`} opacity={Math.sin(ph * Math.PI)}>
-          <circle r={18} fill={SARI} stroke={INK} strokeWidth={3} /><circle cx={22} cy={-8} r={11} fill="#FF9A3A" stroke={INK} strokeWidth={3} /><circle cx={-20} cy={10} r={9} fill="#fff" stroke={INK} strokeWidth={3} />
-        </g>
-      );
-    })}
-    <path d="M680 760 v-260" stroke={KREM} strokeWidth={10} strokeLinecap="round" opacity={lin(T, 8.4, 8.7)} />
-    <path d="M650 530 l30 -40 30 40" stroke={KREM} strokeWidth={10} fill="none" strokeLinecap="round" opacity={lin(T, 8.4, 8.7)} />
-    <text x={720} y={640} fontFamily={fontDuz} fontSize={40} fill={KREM} opacity={lin(T, 8.4, 8.7)}>floats up</text>
-    <Sunucu T={T - C.gaz} hedef={[620, 1000]} />
-  </Sahne>
-);
+const Gaz: React.FC<{ T: number }> = ({ T }) => {
+  const u = T - C.gaz;
+  const cal = 1 + 0.025 * Math.sin(T * 24);
+  return (
+    <Sahne ad="" ton="yesil" zaman={T} u={lin(T, C.gaz, C.goz)} ox={540} oy={900}>
+      <Toz t={T} renk="#FFE58A" />
+      {/* yürüyen bant: mor kimyasallar */}
+      <path d="M-20 1160 H250" stroke="#2A2A3A" strokeWidth={34} />{Array.from({ length: 6 }, (_, i) => <circle key={i} cx={((i * 56 + T * 130) % 330) - 50} cy={1160} r={11} fill="#8A8FA0" />)}
+      {Array.from({ length: 5 }, (_, i) => { const ph = (u * 0.75 + i / 5) % 1; return <g key={i}><circle cx={-60 + ph * 320} cy={1108 - Math.abs(Math.sin(ph * 14)) * 16} r={33} fill="#8A4AE0" stroke={INK} strokeWidth={6} /><circle cx={-70 + ph * 320} cy={1096 - Math.abs(Math.sin(ph * 14)) * 16} r={9} fill="#fff" opacity={0.7} /></g>; })}
+      {/* gaz: bacadan yukarı */}
+      {Array.from({ length: 15 }, (_, i) => {
+        const ph = ((T - 7.0) * 0.5 + i / 15) % 1;
+        if ((T - 7.0) * 0.5 < i / 15 - 0.4 || T < 7.0) return null;
+        const x = 470 + Math.sin(T * 2 + i * 1.7) * (30 + 190 * ph) + (r1(i + 50) - 0.5) * 260 * ph, y = 790 - ph * 450;
+        return <g key={`g${i}`} opacity={Math.min(1, Math.sin(ph * Math.PI) * 1.6)}><circle cx={x} cy={y} r={70 + 70 * ph} fill="#FFE27A" opacity={0.17} /><Molekul x={x} y={y} t={T + i} s={1.25} /></g>;
+      })}
+      <g transform={`translate(470 1060) scale(${ob(lin(u, 0, 0.35)) * cal} ${ob(lin(u, 0, 0.35)) * (2 - cal)})`}>
+        <path d="M-70 -190 L-54 -290 H54 L70 -190 Z" fill="#1F7A4C" stroke={INK} strokeWidth={9} /><rect x={-70} y={-312} width={140} height={34} rx={14} fill="#5BD68A" stroke={INK} strokeWidth={8} />
+        <rect x={-235} y={-200} width={470} height={390} rx={70} fill="#2FA866" stroke={INK} strokeWidth={11} />
+        <path d="M-196 -60 q0 -96 90 -104" stroke="#8AF0B4" strokeWidth={19} fill="none" strokeLinecap="round" />
+        {/* yüz: enzim makinesi çiğner */}
+        {[-78, 78].map((e) => <g key={e}><circle cx={e} cy={-72} r={44} fill="#fff" stroke={INK} strokeWidth={7} /><circle cx={e - 14} cy={-66} r={18} fill={INK} /></g>)}
+        <path d={`M-112 18 H112 V${40 + 40 * Math.abs(Math.sin(T * 9))} H-112 Z`} fill="#0E3A26" stroke={INK} strokeWidth={8} strokeLinejoin="round" />
+        {[-84, -28, 28, 84].map((x) => <rect key={x} x={x - 22} y={18} width={44} height={22} rx={6} fill="#fff" stroke={INK} strokeWidth={4} />)}
+        {[-168, 168].map((x, i) => <g key={x} transform={`translate(${x} 128) rotate(${T * 200 * (i ? -1 : 1)})`}>{[0, 60, 120].map((a) => <rect key={a} x={-13} y={-56} width={26} height={112} rx={6} fill="#BFF5D2" stroke={INK} strokeWidth={6} transform={`rotate(${a})`} />)}<circle r={34} fill="#BFF5D2" stroke={INK} strokeWidth={6} /><circle r={11} fill={INK} /></g>)}
+        <text x={0} y={152} textAnchor="middle" fontFamily={fontDuz} fontSize={44} fill="#fff" stroke={INK} strokeWidth={8} paintOrder="stroke">enzymes</text>
+      </g>
+      <Sunucu T={u} hedef={T > 8.4 ? [800, 1150] : [735, 1210]} vur={[0.75, 2.4]} />
+    </Sahne>
+  );
+};
 
 /* ---------- yüz yakın: alarm ve fıskiye ---------- */
 const YUZ = { x: 540, s: 3.2, y: 2566 };
@@ -238,9 +247,9 @@ const Yuz: React.FC<{ T: number; fiskiye?: boolean }> = ({ T, fiskiye }) => {
   const yas = fiskiye ? 1.9 : T < 12.75 ? lin(T, 12.0, 12.7) * 0.9 : 1 + lin(T, 12.75, 13.2);
   const [g1, g2] = GOZ(YUZ.x, YUZ.y, YUZ.s);
   return (
-    <Sahne ad="" u={lin(T, C.goz, C.sor)} ox={540} oy={800}>
+    <Sahne ad="" ton={T >= 11.25 ? 'sicak' : 'mor'} zaman={T} u={lin(T, C.goz, C.sor)} ox={540} oy={800}>
       <Toz t={T} renk="#FFE58A" />
-      <Cizgi x={YUZ.x} y={YUZ.y} s={YUZ.s} goz={fiskiye || T > 11.3 ? 'sikis' : 'acik'} agiz={fiskiye || T > 11.3 ? 'kocaman' : 'o'} kas={fiskiye || T > 11.3 ? 'uzgun' : 'kalkik'} bakis={[0, 0.6]} nefes />
+      <Cizgi x={YUZ.x} y={YUZ.y} s={YUZ.s} goz={fiskiye || T > 11.3 ? 'sikis' : 'acik'} agiz={fiskiye || T > 11.3 ? 'acik' : 'o'} kas={fiskiye || T > 11.3 ? 'uzgun' : 'kalkik'} bakis={[0, 0.6]} nefes />
       {/* gaz gözlere süzülür */}
       {!fiskiye && T < 11.6 && Array.from({ length: 10 }, (_, i) => {
         const u = lin(T, 9.95 + i * 0.07, 10.9 + i * 0.07);
@@ -248,7 +257,7 @@ const Yuz: React.FC<{ T: number; fiskiye?: boolean }> = ({ T, fiskiye }) => {
         const x0 = 540 + (r1(i + 60) - 0.5) * 700;
         const x = x0 + (hedef[0] - x0) * io(u);
         const y = 1500 + (hedef[1] - 1500) * io(u);
-        return <circle key={i} cx={x} cy={y} r={14} fill={SARI} stroke={INK} strokeWidth={3} opacity={u < 1 ? 1 : 0} />;
+        return u < 1 && u > 0 ? <Molekul key={i} x={x} y={y} t={T + i} s={1.1} /> : null;
       })}
       {alarm && [g1, g2].map(([x, y], k) => (
         <g key={k} opacity={Math.floor(T * 8) % 2 ? 1 : 0.4}>
@@ -259,7 +268,7 @@ const Yuz: React.FC<{ T: number; fiskiye?: boolean }> = ({ T, fiskiye }) => {
         </g>
       ))}
       {alarm && <rect x={0} y={0} width={1080} height={1920} fill="#FF2A2A" opacity={Math.floor(T * 8) % 2 ? 0.12 : 0} />}
-      {yas > 0 && <Gozyasi x={YUZ.x} y={YUZ.y} s={YUZ.s} b={0.55} t={T} g={yas} />}
+      {yas > 0 && <Gozyasi x={YUZ.x} y={YUZ.y} s={YUZ.s} b={0.85} t={T} g={yas} />}
     </Sahne>
   );
 };
@@ -269,20 +278,20 @@ const Soru: React.FC<{ T: number }> = ({ T }) => {
   const kart = (i: number, ad: string, ic: React.ReactNode) => {
     const g = ob(lin(T, C.sor + 0.1 + i * 0.25, C.sor + 0.4 + i * 0.25));
     return (
-      <g key={i} transform={`translate(${200 + i * 340} 900) scale(${g})`}>
+      <g key={i} transform={`translate(${200 + i * 340} ${800 + Math.sin(T * 4 + i * 1.4) * 14}) rotate(${Math.sin(T * 3 + i) * 3}) scale(${g * 1.06})`}>
         <rect x={-150} y={-180} width={300} height={360} rx={30} fill={KREM} stroke={INK} strokeWidth={6} />
         {ic}
-        <text x={0} y={140} textAnchor="middle" fontFamily={fontDuz} fontSize={36} fill={INK}>{ad}</text>
+        <text x={0} y={140} textAnchor="middle" fontFamily={fontDuz} fontSize={38} fill={INK}>{ad}</text>
       </g>
     );
   };
   return (
-    <Sahne ad="" u={lin(T, C.sor, C.kiyas)} ox={540} oy={900}>
+    <Sahne ad="y7/sogan-tahta" karart={0.35} u={lin(T, C.sor, C.kiyas)} ox={540} oy={900}>
       <Toz t={T} />
       {kart(0, 'SHARP KNIFE?', <g transform="rotate(-30)"><path d="M-14 -120 H14 V-50 H-14 Z" fill="#3A2A2A" /><path d="M-16 -50 H16 L6 90 Q-6 90 -16 50 Z" fill="#DDE2EA" stroke={INK} strokeWidth={4} /></g>)}
       {kart(1, 'COLD ONION?', <Sogan x={0} y={-10} kes={0} s={0.8} buz={1} />)}
       {kart(2, 'GOGGLES?', <g transform="translate(0 -20)"><ellipse cx={-55} cy={0} rx={48} ry={40} fill="#8FE3FF" fillOpacity={0.5} stroke="#2A8FD8" strokeWidth={10} /><ellipse cx={55} cy={0} rx={48} ry={40} fill="#8FE3FF" fillOpacity={0.5} stroke="#2A8FD8" strokeWidth={10} /><path d="M-8 0 H8" stroke="#2A8FD8" strokeWidth={10} /></g>)}
-      {Array.from({ length: 2 }, (_, i) => <text key={i} x={540} y={1250} textAnchor="middle" fontFamily={fontDuz} fontSize={70} fill={SARI} opacity={i ? 0 : 0.9}>?</text>)}
+      <Sunucu T={T - C.sor} hedef={[760, 1130]} vur={[0.9]} />
     </Sahne>
   );
 };
@@ -293,8 +302,8 @@ const Kiyas: React.FC<{ T: number }> = ({ T }) => {
   const kes = lin(T, soguk ? C.soguk + 0.3 : C.kiyas + 0.4, soguk ? C.soguk + 0.9 : C.kiyas + 1.0);
   const panel = (x: number, ad: string, ezik: number, bulut: number, renk: string, icerik?: React.ReactNode, hucreli = true) => (
     <g transform={`translate(${x} 0)`}>
-      <rect x={-250} y={420} width={500} height={880} rx={30} fill={renk} opacity={0.18} />
-      <text x={0} y={500} textAnchor="middle" fontFamily={fontDuz} fontSize={50} fill={KREM}>{ad}</text>
+      <rect x={-250} y={420} width={500} height={880} rx={36} fill={renk} fillOpacity={0.4} stroke={KREM} strokeWidth={6} />
+      <text x={0} y={500} textAnchor="middle" fontFamily={fontDuz} fontSize={62} fill={KREM} stroke={INK} strokeWidth={9} paintOrder="stroke">{ad}</text>
       {/* hücre sırası */}
       {hucreli && Array.from({ length: 12 }, (_, i) => {
         const cx = -165 + (i % 4) * 110, cy = 980 + Math.floor(i / 4) * 95;
@@ -304,18 +313,18 @@ const Kiyas: React.FC<{ T: number }> = ({ T }) => {
       {icerik}
       {/* gaz bulutu */}
       {Array.from({ length: Math.round(bulut * 14) }, (_, i) => {
-        const ph = ((T - C.kiyas) * 0.5 + i / 14) % 1;
-        return <circle key={i} cx={(r1(i + 70) - 0.5) * 300 * bulut} cy={(hucreli ? 900 : 760) - ph * 300 * kes} r={14} fill={SARI} stroke={INK} strokeWidth={2} opacity={kes * Math.sin(ph * Math.PI)} />;
+        const ph = ((T - C.kiyas) * 0.5 + (i * 0.382) % 1) % 1;
+        return <g key={i} opacity={kes * Math.sin(ph * Math.PI)}><Molekul x={(((i * 0.755 + 0.2) % 1) - 0.5) * (120 + 260 * bulut)} y={(hucreli ? 900 : 770) - ph * 250 * kes} t={T + i} s={0.95} /></g>;
       })}
     </g>
   );
   const bicak = (keskin: boolean) => (
-    <g transform={`translate(0 ${640 + 280 * io(kes)})`}>
+    <g transform={`translate(0 ${735 + 185 * io(kes)})`}>
       <path d={keskin ? 'M-8 -160 L8 -160 L4 60 L0 80 L-4 60 Z' : 'M-30 -160 L30 -160 L28 60 Q0 80 -28 60 Z'} fill="#DDE2EA" stroke={INK} strokeWidth={5} />
     </g>
   );
   return (
-    <Sahne ad="" u={lin(T, C.kiyas, C.gozluk)} ox={540} oy={900}>
+    <Sahne ad="" ton={soguk ? 'deniz' : 'yesil'} zaman={T} u={lin(T, C.kiyas, C.gozluk)} ox={540} oy={900}>
       <Toz t={T} />
       {!soguk ? (
         <g>
@@ -328,7 +337,7 @@ const Kiyas: React.FC<{ T: number }> = ({ T }) => {
           {panel(795, 'COLD', 0.3, 0.3, '#5BB8FF', <Sogan x={0} y={900} kes={0} s={1.3} buz={1} />, false)}
         </g>
       )}
-      <Sunucu T={T - C.kiyas} hedef={[760, 1150]} />
+      <Sunucu T={T - C.kiyas} hedef={[790, 1240]} vur={[1.1, C.soguk - C.kiyas + 0.3]} iyi={T > 17.6} />
     </Sahne>
   );
 };
@@ -378,7 +387,7 @@ export const Y7O9: React.FC = () => {
       {sahne}
       {geri > 0 && geri < 1 && <GeriSarKatman f={f} />}
       <Katmanlar T={T} f={f} words={words} ses="shorts/y7/o9/ses.mp3" sesSure={SES} baslik={BASLIK} efekt={EFEKT}
-        kesimler={[C.mutfak, C.hucre, C.gaz, C.goz, C.sor, C.kiyas, C.soguk, C.gozluk]} />
+        yer={[[C.mutfak, C.hucre, 430, 40], [C.hucre, C.goz, 40, 290], [C.sor, C.gozluk, 40, 290], [C.gozluk, 26, 430, 40]]} plaka={[[0, C.geri], [C.goz, C.sor]]} kesimler={[C.mutfak, C.hucre, C.gaz, C.goz, C.sor, C.kiyas, C.soguk, C.gozluk]} />
     </AbsoluteFill>
   );
 };
