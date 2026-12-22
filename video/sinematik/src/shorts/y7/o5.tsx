@@ -365,10 +365,10 @@ export const Y7O5: React.FC = () => {
   const T = f / FPS - OFF;
   let sahne: React.ReactNode;
   let geri = 0;
-  if (T < C.geri) sahne = <Mutfak T={Math.max(0, T)} P={C.pat + 0.1 + donarak(T) * 0.5} dev={1.45} />;
+  if (T < C.geri) sahne = <Mutfak T={Math.max(0, T)} P={C.pat + 0.1 + donarak(T) * 0.2} dev={1.45} />;
   else if (T < C.mutfak) {
     geri = lin(T, C.geri, C.mutfak);
-    sahne = <Mutfak T={T} P={C.pat + 0.21 - (C.pat + 0.21 - 0.95) * io(geri)} />;
+    sahne = <Mutfak T={T} P={C.pat + 0.144 - (C.pat + 0.144 - 0.95) * io(geri)} />;
   } else if (T < C.kesit) sahne = <Mutfak T={T} />;
   else if (T < C.catal) sahne = <Kesit T={T} />;
   else if (T < C.olcum) sahne = <Mutfak T={T} />;
