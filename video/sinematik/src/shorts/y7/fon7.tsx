@@ -91,6 +91,7 @@ export const RampaCan: React.FC<{ t: number }> = ({ t }) => (
     <path d={`M430 336 H650 L${800 + Math.sin(t * 1.3) * 34} 1060 H${290 + Math.sin(t * 1.3) * 34} Z`} fill="url(#f7-lam)" opacity={0.75} />
     <circle cx={539} cy={326} r={34 + 3 * Math.sin(t * 8)} fill="#FFF6D0" opacity={0.6} />
     {/* flamalar */}
+    <g transform="translate(0 48)">
     <path d="M-10 432 Q270 540 540 470 T1090 430" stroke={INK} strokeWidth={6} fill="none" />
     {Array.from({ length: 13 }, (_, i) => {
       const u = (i + 0.5) / 13, x = -10 + u * 1100;
@@ -98,6 +99,7 @@ export const RampaCan: React.FC<{ t: number }> = ({ t }) => (
       const y = u < 0.5 ? (1 - q) * (1 - q) * 432 + 2 * q * (1 - q) * 540 + q * q * 470 : (1 - q) * (1 - q) * 470 + 2 * q * (1 - q) * 400 + q * q * 430;
       return <g key={i} transform={`translate(${x} ${y}) rotate(${Math.sin(t * 3 + i * 0.7) * 7})`}><path d="M-28 0 H28 L0 62 Z" fill={['#E8413A', '#FFF4DC', '#3BA7B5', '#FFC46B'][i % 4]} stroke={INK} strokeWidth={4} strokeLinejoin="round" /><path d="M-16 7 L-3 40" stroke="#fff" strokeWidth={4} opacity={0.45} strokeLinecap="round" /></g>;
     })}
+    </g>
     {/* masanın altındaki dolap çekmeceleri ve uyuyan kedi */}
     {[[420, 640], [670, 890]].map(([a, b]) => <g key={a}><rect x={a} y={1452} width={b - a} height={296} rx={10} fill="#241A48" stroke="#3E2F6A" strokeWidth={5} /><path d={`M${a} 1612 H${b}`} stroke="#3E2F6A" strokeWidth={5} /><path d={`M${(a + b) / 2 - 34} 1650 h68`} stroke={INK} strokeWidth={13} strokeLinecap="round" /><path d={`M${(a + b) / 2 - 34} 1649 h68`} stroke="#A9683A" strokeWidth={7} strokeLinecap="round" /></g>)}
     <g transform={`translate(880 1816) scale(1 ${1 + 0.025 * Math.sin(t * 2.6)})`}>
