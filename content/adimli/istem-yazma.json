@@ -1,0 +1,111 @@
+{
+ "id": "istem-yazma",
+ "ders": "yapay-zeka",
+ "konu": "istem-yazma",
+ "baslik": "İyi bir istem nasıl yazılır?",
+ "ozet": "Aynı göreve kitle, bağlam, biçim ve örnek ekle. Modelin cevabının nasıl değiştiğini kendin gör.",
+ "adimlar": [
+  {
+   "baslik": "İstem kurucu",
+   "metin": "Görev hep aynı: <b>Fotosentezi anlat.</b> Anahtarları açarak isteme parça ekle ve modelin cevabının nasıl değiştiğine bak.",
+   "sahne": {
+    "tur": "yz-istem"
+   },
+   "deger": {
+    "kitle": 0,
+    "baglam": 0,
+    "bicim": 0,
+    "ornek": 0
+   },
+   "kontroller": [
+    {
+     "ad": "kitle",
+     "etiket": "Kime yazıyor?",
+     "min": 0,
+     "max": 1,
+     "tur": "anahtar"
+    },
+    {
+     "ad": "baglam",
+     "etiket": "Bağlam",
+     "min": 0,
+     "max": 1,
+     "tur": "anahtar"
+    },
+    {
+     "ad": "bicim",
+     "etiket": "Biçim",
+     "min": 0,
+     "max": 1,
+     "tur": "anahtar"
+    },
+    {
+     "ad": "ornek",
+     "etiket": "Örnek",
+     "min": 0,
+     "max": 1,
+     "tur": "anahtar"
+    }
+   ],
+   "gorev": {
+    "tur": "kesfet",
+    "bulgular": [
+     {
+      "yazi": "<b>Kime yazıyor?</b> anahtarını aç ve cevabın düzeyine bak.",
+      "hedef": {
+       "kitle": [
+        1,
+        1
+       ]
+      },
+      "coz": [
+       {
+        "kitle": 1
+       }
+      ],
+      "tamam": "Model kiminle konuştuğunu öğrenince düzeyi ona göre ayarladı. Kitle yazılmazsa ortalama bir okura yazar."
+     },
+     {
+      "yazi": "<b>Biçim</b> anahtarını aç: uzun paragraf neye dönüşüyor?",
+      "hedef": {
+       "bicim": [
+        1,
+        1
+       ]
+      },
+      "coz": [
+       {
+        "bicim": 1
+       }
+      ],
+      "tamam": "Tek bir cümle, uzun paragrafı beş kısa maddeye çevirdi. Biçimi söylemezsen model en yaygın olanı seçer."
+     },
+     {
+      "yazi": "Dört parçayı da ekle: uygunluk <b>%100</b> olsun.",
+      "hedef": {
+       "uyum": [
+        100,
+        100
+       ]
+      },
+      "coz": [
+       {
+        "kitle": 1,
+        "baglam": 1,
+        "bicim": 1,
+        "ornek": 1
+       }
+      ],
+      "tamam": "Görev hiç değişmedi, ama cevap artık tam sana göre. Her parça modelin tahmin etmek zorunda kaldığı bir boşluğu kapattı."
+     }
+    ]
+   },
+   "kart": 4
+  }
+ ],
+ "kapanis": [
+  "Model yalnızca istemde yazanı görür, gerisini tahmin eder.",
+  "Kitle, bağlam, biçim ve örnek cevabı sana göre ayarlar.",
+  "Görev aynı kalsa bile istemin her parçası cevabı değiştirir."
+ ]
+}

@@ -349,5 +349,314 @@
         ]
       }
     ]
+  },
+  "istem-yazma": {
+    "title": "İyi bir istem nasıl yazılır?",
+    "summary": "Aynı soruya parça ekle, cevabın nasıl değiştiğini gör.",
+    "olay": {
+      "yer": "2023 · San Francisco",
+      "h": "İstem yazana 335 bin dolarlık iş ilanı",
+      "p": "Yapay zeka şirketi Anthropic, \"istem mühendisi\" arayan bir ilan yayımladı. İş, modele ne yazılacağını bulmaktı. İlandaki yıllık maaş 175 bin ile 335 bin dolar arasındaydı ve haber dünya basınında geniş yer buldu."
+    },
+    "cards": [
+      {
+        "h": "Model yalnızca yazdığını görür",
+        "once": {
+          "soru": "Bir sohbet botuna yalnızca \"Bana bir yazı yaz\" dedin. Ne yapar?",
+          "secenekler": [
+            {
+              "yazi": "Konuyu kendi tahmin eder",
+              "dogru": true,
+              "neden": "Model eksik bilgiyi en olası tahminle doldurur. Konu, uzunluk ve üslup senin istediğin gibi çıkmayabilir."
+            },
+            {
+              "yazi": "Aklındaki konuyu bulur",
+              "neden": "Model aklından geçeni göremez. Yalnızca yazdığın metni görür."
+            },
+            {
+              "yazi": "Hata mesajı verir",
+              "neden": "Model belirsiz bir isteği geri çevirmez. Olası bir yazı üretir."
+            }
+          ]
+        },
+        "p": "Modele yazdığın metne <b>istem</b> (prompt) denir. Model yalnızca istemde yazanı görür. Aklından geçeni göremez. Eksik bıraktığın her ayrıntıyı en olası tahminle doldurur. İyi bir cevap, eksiği olmayan bir istemle başlar.",
+        "svg": "<svg viewBox='0 0 320 200'><rect x='14' y='70' width='120' height='44' rx='14' fill='var(--c1)' fill-opacity='0.2'/><text x='74' y='97' font-size='12' font-weight='700' fill='var(--ink)' text-anchor='middle'>Bana bir yazı yaz</text><line x1='140' y1='92' x2='170' y2='92' stroke='var(--ink)' stroke-width='1.5'/><path d='M170 92l-7-4v8z' fill='var(--ink)'/><rect x='178' y='40' width='128' height='104' rx='10' fill='var(--panel)'/><text x='190' y='66' font-size='12' fill='var(--ink)'>Konu:</text><text x='294' y='66' font-size='13' font-weight='700' fill='var(--c2)' text-anchor='end'>?</text><text x='190' y='96' font-size='12' fill='var(--ink)'>Uzunluk:</text><text x='294' y='96' font-size='13' font-weight='700' fill='var(--c2)' text-anchor='end'>?</text><text x='190' y='126' font-size='12' fill='var(--ink)'>Üslup:</text><text x='294' y='126' font-size='13' font-weight='700' fill='var(--c2)' text-anchor='end'>?</text><text x='242' y='166' font-size='11' fill='var(--muted)' text-anchor='middle'>model tahmin eder</text></svg>"
+      },
+      {
+        "h": "Seni tanımayan bir stajyer",
+        "once": {
+          "soru": "İşe yeni başlayan bir stajyere yalnızca \"Sunum hazırla\" dedin. Eline ne geçer?",
+          "secenekler": [
+            {
+              "yazi": "Tahmine dayalı bir sunum",
+              "dogru": true,
+              "neden": "Stajyer konuyu, süreyi ve dinleyiciyi bilmez. Boşlukları kendi tahminiyle doldurur."
+            },
+            {
+              "yazi": "Tam istediğin sunum",
+              "neden": "Ne istediğini söylemedin. Stajyer bunu ancak şans eseri tutturabilir."
+            },
+            {
+              "yazi": "Boş bir dosya",
+              "neden": "Stajyer bir şey hazırlar, ama senin aklındakine benzemesi zordur."
+            }
+          ]
+        },
+        "p": "Modeli çok bilgili ama seni hiç tanımayan bir stajyer gibi düşün. Dersini, öğretmenini ve neye ihtiyacın olduğunu bilmez. İşi bir insana nasıl anlatacaksan modele de öyle anlat.",
+        "key": "İstemini bir arkadaşın okuyunca ne istediğini anlamıyorsa model de zorlanır."
+      },
+      {
+        "h": "Görevi açık söyle",
+        "once": {
+          "soru": "Modele yalnızca \"Fotosentez\" yazıp gönderdin. Ne yapacağını nasıl bilir?",
+          "secenekler": [
+            {
+              "yazi": "Bilemez, tahmin eder",
+              "dogru": true,
+              "neden": "Tek kelime bir görev değildir. Model büyük olasılıkla genel bir tanım yazar."
+            },
+            {
+              "yazi": "Ders notlarına bakar",
+              "neden": "Model senin notlarını görmez. Yalnızca ona yazılanı bilir."
+            },
+            {
+              "yazi": "Tek bir doğru cevap vardır",
+              "neden": "Aynı konuda özet, soru ya da benzetme istenebilir. Hangisini istediğini sen söylersin."
+            }
+          ]
+        },
+        "p": "İstem bir <b>görev</b> cümlesiyle başlar: anlat, özetle, karşılaştır, soru hazırla, hatamı bul. \"Fotosentez\" bir konudur. \"Fotosentezin iki aşamasını karşılaştır\" ise bir görevdir. Fiil ne kadar netse cevap o kadar isabetli olur."
+      },
+      {
+        "h": "Bağlam ve kitle",
+        "p": "<b>Bağlam</b>, modelin bilmediği arka plandır: neden soruyorsun, neyi biliyorsun, cevap kimin için? \"9. sınıftayım, yarın sınavım var\" demek cevabın düzeyini ve odağını değiştirir. Model kitleyi bilmezse ortalama bir okura yazar."
+      },
+      {
+        "h": "Biçimi sen belirle",
+        "once": {
+          "soru": "İsteminde cevabın biçimini söylemedin. Cevap büyük olasılıkla nasıl gelir?",
+          "secenekler": [
+            {
+              "yazi": "Birkaç paragraf hâlinde",
+              "dogru": true,
+              "neden": "Biçim söylenmezse model en yaygın biçimi seçer. Bu çoğu zaman birkaç paragraftır."
+            },
+            {
+              "yazi": "Tablo hâlinde",
+              "neden": "Model tabloyu çoğu zaman ancak istenirse ya da veri buna çok uygunsa kullanır."
+            },
+            {
+              "yazi": "Tek kelime olarak",
+              "neden": "Model kısa cevabı ancak sen sınır koyarsan verir."
+            }
+          ]
+        },
+        "p": "Cevabın <b>biçimini</b> de sen söylersin: kaç madde, kaç kelime, tablo mu, adım adım mı? \"Üç maddede, her biri tek cümle\" gibi bir sınır okumanı kolaylaştırır ve modelin cevabı gereksiz yere uzatmasını önler.",
+        "svg": "<svg viewBox='0 0 320 200'><rect x='14' y='30' width='134' height='140' rx='10' fill='var(--panel)'/><rect x='26' y='46' width='110' height='6' rx='3' fill='var(--muted)' fill-opacity='0.45'/><rect x='26' y='60' width='104' height='6' rx='3' fill='var(--muted)' fill-opacity='0.45'/><rect x='26' y='74' width='110' height='6' rx='3' fill='var(--muted)' fill-opacity='0.45'/><rect x='26' y='88' width='96' height='6' rx='3' fill='var(--muted)' fill-opacity='0.45'/><rect x='26' y='102' width='110' height='6' rx='3' fill='var(--muted)' fill-opacity='0.45'/><rect x='26' y='116' width='100' height='6' rx='3' fill='var(--muted)' fill-opacity='0.45'/><rect x='26' y='130' width='108' height='6' rx='3' fill='var(--muted)' fill-opacity='0.45'/><rect x='26' y='144' width='70' height='6' rx='3' fill='var(--muted)' fill-opacity='0.45'/><text x='81' y='190' font-size='11' fill='var(--muted)' text-anchor='middle'>biçim söylenmedi</text><rect x='172' y='30' width='134' height='140' rx='10' fill='var(--panel)'/><circle cx='188' cy='65' r='4' fill='var(--c3)'/><rect x='200' y='62' width='92' height='6' rx='3' fill='var(--ink)' fill-opacity='0.55'/><circle cx='188' cy='100' r='4' fill='var(--c3)'/><rect x='200' y='97' width='78' height='6' rx='3' fill='var(--ink)' fill-opacity='0.55'/><circle cx='188' cy='135' r='4' fill='var(--c3)'/><rect x='200' y='132' width='86' height='6' rx='3' fill='var(--ink)' fill-opacity='0.55'/><text x='239' y='190' font-size='11' fill='var(--muted)' text-anchor='middle'>3 madde, tek cümle</text></svg>"
+      },
+      {
+        "h": "Örnek göster",
+        "once": {
+          "soru": "Modele istediğin üslubu anlatmanın en kısa yolu hangisi?",
+          "secenekler": [
+            {
+              "yazi": "Bir iki örnek vermek",
+              "dogru": true,
+              "neden": "Model örnekteki uzunluğu, tonu ve düzeni taklit eder."
+            },
+            {
+              "yazi": "Sıfatları çoğaltmak",
+              "neden": "\"Çok güzel, çok akıcı\" gibi sıfatlar belirsizdir. Örnek ise neyi kastettiğini gösterir."
+            },
+            {
+              "yazi": "Büyük harfle yazmak",
+              "neden": "Büyük harf modele yeni bilgi vermez. Ne istediğini örnekle göstermek daha etkilidir."
+            }
+          ]
+        },
+        "p": "Bazen anlatmak yerine göstermek daha kolaydır. İsteme bir iki <b>örnek</b> koyarsan model onların uzunluğunu, tonunu ve düzenini taklit eder. Dikkatli seç: model, örnekteki hatayı da kopyalar.",
+        "key": "Örnek vererek yönlendirmenin İngilizce adı few-shot prompting'dir."
+      },
+      {
+        "h": "Adım adım düşündür",
+        "once": {
+          "soru": "Çok adımlı bir problemde modelden ne istersen hatayı daha kolay yakalarsın?",
+          "secenekler": [
+            {
+              "yazi": "Adımları sırayla yazmasını",
+              "dogru": true,
+              "neden": "Ara sonuçlar görünür olur. Model sonraki adımı öncekine dayandırır, sen de hatanın yerini görürsün."
+            },
+            {
+              "yazi": "Yalnızca sonucu yazmasını",
+              "neden": "Tek satırlık cevapta ara adımlar görünmez. Hata olsa bile yerini bulamazsın."
+            },
+            {
+              "yazi": "Daha hızlı cevap vermesini",
+              "neden": "Hız istemek cevabı daha doğru yapmaz."
+            }
+          ]
+        },
+        "p": "Çok adımlı bir problemde modelden çözümü <b>adım adım</b> yazmasını iste. Model her adımı yazarken bir sonrakini ona dayandırır ve daha az hata yapar. Sen de yanlışın hangi adımda olduğunu görebilirsin.",
+        "key": "Yeni modeller bunu çoğu zaman kendisi yapar. Adımları görmek kontrolü kolaylaştırır."
+      },
+      {
+        "h": "İlk cevap bir taslaktır",
+        "p": "İlk cevap çoğu zaman bir taslaktır. Aynı sohbette düzeltme iste: \"Daha kısa yaz\", \"ikinci maddeyi bir örnekle aç\", \"daha sade anlat\". Model önceki mesajları görür. Baştan başlamana gerek yoktur, neyin eksik olduğunu söylemen yeter.",
+        "svg": "<svg viewBox='0 0 320 200'><rect x='20' y='20' width='84' height='34' rx='10' fill='var(--c1)' fill-opacity='0.2'/><text x='62' y='42' font-size='12' font-weight='700' fill='var(--ink)' text-anchor='middle'>İstem</text><rect x='216' y='20' width='84' height='34' rx='10' fill='var(--panel)'/><text x='258' y='42' font-size='12' font-weight='700' fill='var(--ink)' text-anchor='middle'>Cevap</text><rect x='118' y='140' width='84' height='34' rx='10' fill='var(--c4)' fill-opacity='0.25'/><text x='160' y='162' font-size='12' font-weight='700' fill='var(--ink)' text-anchor='middle'>Düzeltme</text><line x1='108' y1='37' x2='204' y2='37' stroke='var(--ink)' stroke-width='1.5'/><path d='M212 37l-8-4v8z' fill='var(--ink)'/><line x1='250' y1='58' x2='206' y2='136' stroke='var(--ink)' stroke-width='1.5'/><path d='M202 143l1-9 7 4z' fill='var(--ink)'/><line x1='114' y1='136' x2='70' y2='60' stroke='var(--ink)' stroke-width='1.5'/><path d='M66 54l8 4-7 4z' fill='var(--ink)'/><text x='160' y='100' font-size='11' fill='var(--muted)' text-anchor='middle'>aynı sohbette</text></svg>",
+        "etk": {
+          "tur": "sirala",
+          "soru": "İyi bir cevaba hangi sırayla ulaşırsın? Sırala.",
+          "ogeler": [
+            "Görevi yaz",
+            "Bağlam ve biçim ekle",
+            "Cevabı oku",
+            "Eksiği söyle"
+          ]
+        }
+      },
+      {
+        "h": "Neyi yazmamalısın?",
+        "once": {
+          "soru": "Hangisini bir sohbet botuna yazmak sakıncalıdır?",
+          "secenekler": [
+            {
+              "yazi": "Okul hesabının şifresi",
+              "dogru": true,
+              "neden": "Yazdıkların şirketin sunucularına gider ve orada saklanabilir. Şifre isteme yazılmaz."
+            },
+            {
+              "yazi": "Bir fizik sorusu",
+              "neden": "Ders sorusunda özel bilgi yoktur. Rahatça sorabilirsin."
+            },
+            {
+              "yazi": "Kendi yazdığın bir paragraf",
+              "neden": "İçinde özel bilgi yoksa kendi yazını düzelttirmek sakıncalı değildir."
+            }
+          ]
+        },
+        "p": "İsteme yazdığın her şey, hizmeti sunan şirketin sunucularına gider ve orada saklanabilir. Şifreni, kimlik numaranı, adresini ve başkalarının özel bilgilerini yazma. Bir metni paylaşmadan önce içindeki adları ve numaraları sil."
+      },
+      {
+        "h": "İyi istem doğruluk garantisi değil",
+        "once": {
+          "soru": "İstemini çok iyi yazdın. Modelin verdiği bir tarih kesinlikle doğru mudur?",
+          "secenekler": [
+            {
+              "yazi": "Hayır, yine kontrol gerekir",
+              "dogru": true,
+              "neden": "İyi istem cevabı sana uygun hâle getirir. Modelin olası ama yanlış bir bilgi üretmesini engellemez."
+            },
+            {
+              "yazi": "Evet, iyi istem yeterlidir",
+              "neden": "İstem cevabın biçimini ve odağını iyileştirir. Bilginin doğru olduğunu garanti etmez."
+            },
+            {
+              "yazi": "Yalnızca uzun cevaplarda",
+              "neden": "Kısa cevaplar da yanlış olabilir. Uzunluk doğruluğun ölçüsü değildir."
+            }
+          ]
+        },
+        "p": "İyi bir istem cevabı sana daha uygun yapar ama doğru olduğunu garanti etmez. Model yine yanlış ya da uydurma bilgi verebilir. Sayıları, tarihleri ve kaynakları güvenilir bir yerden kontrol et. Cevabın sorumluluğu onu kullanandadır."
+      },
+      {
+        "h": "Özet",
+        "p": "• İstem, modele yazdığın metindir. Model yalnızca onu görür.<br>• Görevi bir fiille söyle, bağlamı ve kitleyi ekle.<br>• Biçimi belirle, gerekirse örnek ver.<br>• İlk cevap taslaktır. Eksiği söyleyip düzelttir.<br>• Özel bilgi yazma, önemli bilgiyi kontrol et."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "Bir dil modeli cevap yazarken senin isteğin hakkında neyi bilir?",
+        "o": [
+          "Aklından geçen konuyu",
+          "Öğretmeninin beklentisini",
+          "Ona yazılan metni",
+          "Okuldaki notlarını"
+        ],
+        "a": 2,
+        "e": "Model yalnızca ona yazılan metni görür. Eksik kalan ayrıntıları en olası tahminle doldurur.",
+        "y": [
+          "Model aklından geçeni göremez. Yazmadığın şeyi tahmin eder.",
+          "Öğretmeninin ne beklediğini ancak sen yazarsan bilir.",
+          "",
+          "Model okul kayıtlarına bakmaz. Yalnızca ona yazılanı bilir."
+        ]
+      },
+      {
+        "tur": "ayir",
+        "q": "Bu özellikler iyi bir istemi mi, zayıf bir istemi mi anlatır?",
+        "gruplar": [
+          "İyi istem",
+          "Zayıf istem"
+        ],
+        "ogeler": [
+          [
+            "Görev bir fiille söylenmiş",
+            0
+          ],
+          [
+            "Kitle belli değil",
+            1
+          ],
+          [
+            "Cevabın biçimi yazılmış",
+            0
+          ],
+          [
+            "Tek kelimeden oluşuyor",
+            1
+          ],
+          [
+            "İçinde bir örnek var",
+            0
+          ],
+          [
+            "İçinde bir şifre var",
+            1
+          ]
+        ],
+        "e": "İyi istemde görev, biçim ve gerekirse örnek bulunur. Kitle belli değilse ya da istem tek kelimeyse model tahmin yürütür. Şifre gibi özel bilgiler isteme yazılmaz."
+      },
+      {
+        "tur": "eslestir",
+        "q": "İstemin her parçasını anlamıyla eşleştir.",
+        "ciftler": [
+          [
+            "Görev",
+            "Modelden yapmasını istediğin iş"
+          ],
+          [
+            "Bağlam",
+            "Modelin bilmediği arka plan"
+          ],
+          [
+            "Biçim",
+            "Cevabın uzunluğu ve düzeni"
+          ],
+          [
+            "Örnek",
+            "Taklit edilecek numune"
+          ]
+        ],
+        "e": "Görev ne yapılacağını, bağlam arka planı, biçim cevabın düzenini söyler. Örnek ise modele taklit edeceği bir numune verir."
+      },
+      {
+        "q": "Hangi istem modelden en isabetli cevabı alır?",
+        "o": [
+          "Hücre",
+          "Hücreyi anlat",
+          "Hücreyi çok güzel anlat",
+          "9. sınıf için hücreyi 4 maddede anlat"
+        ],
+        "a": 3,
+        "e": "Bu istemde görev, kitle ve biçim bellidir. Diğerlerinde model bu ayrıntıları tahmin etmek zorunda kalır.",
+        "y": [
+          "Tek kelime bir konudur, görev değildir.",
+          "Görev var ama kitle ve biçim belli değil.",
+          "\"Çok güzel\" modele yeni bir bilgi vermez.",
+          ""
+        ]
+      }
+    ]
   }
 }
