@@ -1,7 +1,8 @@
 "use client";
 // Puan, günlük giriş, seri ve günlük görevler. Hepsi yalnızca bu cihazda (localStorage) durur.
 // Veri gün gün sayaç olarak tutulur; hesap gelince aynı sayaçlar sunucuya taşınabilir ve puan listesi onlardan kurulur.
-import { cev } from "@/lib/dil";
+import { cev, DIL } from "@/lib/dil";
+import { olay, ortam } from "@/lib/olay";
 import { useSyncExternalStore } from "react";
 import { bugunku, gun, KEYS, read, subscribe, write, type Tekrar } from "./store";
 import { yeniRozetler } from "./rozet";
@@ -172,7 +173,12 @@ export function kaydet(tur: Sayac | "giris", n = 1, puan = 0) {
 /** Günün ilk açılışında giriş puanı verir. Gün değişmişse yeni görevleri de hazırlar. */
 export function girisYap() {
   gorevOku();
-  if (!puanOku().gunler?.[gun()]?.giris) kaydet("giris", 1, PUAN.giris);
+  if (puanOku().gunler?.[gun()]?.giris) return;
+  kaydet("giris", 1, PUAN.giris);
+  // Günde bir kez, hesap açmamış öğrenci için de: kaçıncı günü olduğu (1 = ilk gün) ve ilk günden bu yana geçen gün.
+  // Kişisel bilgi yok; geri gelme oranı (1. gün, 7. gün) bu olaydan okunur.
+  const gunler = Object.keys(puanOku().gunler ?? {}).sort();
+  olay("gun_acilis", { ortam: ortam(), dil: DIL, kacinci: gunler.length, gecen: Math.round((Date.parse(gun()) - Date.parse(gunler[0])) / 864e5) });
 }
 
 export const usePuan = () => useSyncExternalStore(subscribe, puanOku, () => EMPTY);
