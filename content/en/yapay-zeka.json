@@ -349,5 +349,314 @@
     ]
    }
   ]
+ },
+ "istem-yazma": {
+  "title": "How to write a good prompt",
+  "summary": "Add parts to the same question and watch the answer change.",
+  "olay": {
+   "yer": "2023 · San Francisco",
+   "h": "A $335K job ad for writing prompts",
+   "p": "The AI company Anthropic posted a job ad for a \"prompt engineer.\" The job was to work out what to write to the model. The listed salary ran from $175K to $335K a year, and the story made news worldwide."
+  },
+  "cards": [
+   {
+    "h": "The model sees only what you write",
+    "once": {
+     "soru": "You tell a chatbot only \"Write me an essay.\" What does it do?",
+     "secenekler": [
+      {
+       "yazi": "It guesses the topic itself",
+       "dogru": true,
+       "neden": "The model fills in missing information with its most likely guess. The topic, length, and style may not be what you wanted."
+      },
+      {
+       "yazi": "It finds the topic you had in mind",
+       "neden": "The model can't see what you are thinking. It sees only the text you write."
+      },
+      {
+       "yazi": "It shows an error message",
+       "neden": "The model doesn't turn down a vague request. It produces a likely essay."
+      }
+     ]
+    },
+    "p": "The text you write to the model is called a <b>prompt</b>. The model sees only the prompt, not your thoughts. It fills every gap with its most likely guess. A good answer starts with a complete prompt.",
+    "svg": "<svg viewBox='0 0 320 200'><rect x='14' y='70' width='120' height='44' rx='14' fill='var(--c1)' fill-opacity='0.2'/><text x='74' y='97' font-size='12' font-weight='700' fill='var(--ink)' text-anchor='middle'>Write me an essay</text><line x1='140' y1='92' x2='170' y2='92' stroke='var(--ink)' stroke-width='1.5'/><path d='M170 92l-7-4v8z' fill='var(--ink)'/><rect x='178' y='40' width='128' height='104' rx='10' fill='var(--panel)'/><text x='190' y='66' font-size='12' fill='var(--ink)'>Topic:</text><text x='294' y='66' font-size='13' font-weight='700' fill='var(--c2)' text-anchor='end'>?</text><text x='190' y='96' font-size='12' fill='var(--ink)'>Length:</text><text x='294' y='96' font-size='13' font-weight='700' fill='var(--c2)' text-anchor='end'>?</text><text x='190' y='126' font-size='12' fill='var(--ink)'>Style:</text><text x='294' y='126' font-size='13' font-weight='700' fill='var(--c2)' text-anchor='end'>?</text><text x='242' y='166' font-size='11' fill='var(--muted)' text-anchor='middle'>the model guesses</text></svg>"
+   },
+   {
+    "h": "An intern who doesn't know you",
+    "once": {
+     "soru": "You tell a brand-new intern only \"Make a presentation.\" What do you get?",
+     "secenekler": [
+      {
+       "yazi": "A presentation built on guesses",
+       "dogru": true,
+       "neden": "The intern doesn't know the topic, the time limit, or the audience. They fill the gaps with their own guesses."
+      },
+      {
+       "yazi": "Exactly the one you wanted",
+       "neden": "You never said what you wanted. The intern could only get it right by luck."
+      },
+      {
+       "yazi": "An empty file",
+       "neden": "The intern will make something, but it is unlikely to match what you had in mind."
+      }
+     ]
+    },
+    "p": "Think of the model as an intern who knows a lot but has never met you. It doesn't know your class, your teacher, or what you need. Explain the job the way you would explain it to a person.",
+    "key": "If a friend can't tell what you want from your prompt, the model will struggle too."
+   },
+   {
+    "h": "State the task clearly",
+    "once": {
+     "soru": "You send the model only the word \"Photosynthesis.\" How does it know what to do?",
+     "secenekler": [
+      {
+       "yazi": "It doesn't, so it guesses",
+       "dogru": true,
+       "neden": "A single word is not a task. The model will most likely write a general definition."
+      },
+      {
+       "yazi": "It checks your class notes",
+       "neden": "The model can't see your notes. It knows only what is written to it."
+      },
+      {
+       "yazi": "There is only one right answer",
+       "neden": "You could want a summary, practice questions, or an analogy on the same topic. You have to say which."
+      }
+     ]
+    },
+    "p": "A prompt starts with a <b>task</b>: explain, summarize, compare, write questions, find my mistake. \"Photosynthesis\" is a topic. \"Compare the two stages of photosynthesis\" is a task. The clearer the verb, the closer the answer."
+   },
+   {
+    "h": "Context and audience",
+    "p": "<b>Context</b> is the background the model lacks: what you know and who the answer is for. \"I'm in 9th grade and have a test tomorrow\" changes the level and focus. Without an audience, the model writes for an average reader."
+   },
+   {
+    "h": "You set the format",
+    "once": {
+     "soru": "Your prompt doesn't say what format you want. How will the answer most likely arrive?",
+     "secenekler": [
+      {
+       "yazi": "As a few paragraphs",
+       "dogru": true,
+       "neden": "When no format is given, the model picks the most common one. That is usually a few paragraphs."
+      },
+      {
+       "yazi": "As a table",
+       "neden": "The model usually uses a table only when asked, or when the data clearly calls for one."
+      },
+      {
+       "yazi": "As a single word",
+       "neden": "The model gives a short answer only when you set a limit."
+      }
+     ]
+    },
+    "p": "You also choose the <b>format</b>: how many points, how many words, a table, step by step? A limit like \"three bullet points, one sentence each\" makes the answer easier to read and stops the model from padding it.",
+    "svg": "<svg viewBox='0 0 320 200'><rect x='14' y='30' width='134' height='140' rx='10' fill='var(--panel)'/><rect x='26' y='46' width='110' height='6' rx='3' fill='var(--muted)' fill-opacity='0.45'/><rect x='26' y='60' width='104' height='6' rx='3' fill='var(--muted)' fill-opacity='0.45'/><rect x='26' y='74' width='110' height='6' rx='3' fill='var(--muted)' fill-opacity='0.45'/><rect x='26' y='88' width='96' height='6' rx='3' fill='var(--muted)' fill-opacity='0.45'/><rect x='26' y='102' width='110' height='6' rx='3' fill='var(--muted)' fill-opacity='0.45'/><rect x='26' y='116' width='100' height='6' rx='3' fill='var(--muted)' fill-opacity='0.45'/><rect x='26' y='130' width='108' height='6' rx='3' fill='var(--muted)' fill-opacity='0.45'/><rect x='26' y='144' width='70' height='6' rx='3' fill='var(--muted)' fill-opacity='0.45'/><text x='81' y='190' font-size='11' fill='var(--muted)' text-anchor='middle'>no format given</text><rect x='172' y='30' width='134' height='140' rx='10' fill='var(--panel)'/><circle cx='188' cy='65' r='4' fill='var(--c3)'/><rect x='200' y='62' width='92' height='6' rx='3' fill='var(--ink)' fill-opacity='0.55'/><circle cx='188' cy='100' r='4' fill='var(--c3)'/><rect x='200' y='97' width='78' height='6' rx='3' fill='var(--ink)' fill-opacity='0.55'/><circle cx='188' cy='135' r='4' fill='var(--c3)'/><rect x='200' y='132' width='86' height='6' rx='3' fill='var(--ink)' fill-opacity='0.55'/><text x='239' y='190' font-size='11' fill='var(--muted)' text-anchor='middle'>3 points, one sentence</text></svg>"
+   },
+   {
+    "h": "Show an example",
+    "once": {
+     "soru": "What is the quickest way to tell the model the style you want?",
+     "secenekler": [
+      {
+       "yazi": "Give one or two examples",
+       "dogru": true,
+       "neden": "The model copies the length, tone, and layout of the example."
+      },
+      {
+       "yazi": "Add more adjectives",
+       "neden": "Adjectives like \"really good, really smooth\" are vague. An example shows what you mean."
+      },
+      {
+       "yazi": "Write in capital letters",
+       "neden": "Capital letters give the model no new information. Showing an example works better."
+      }
+     ]
+    },
+    "p": "Sometimes showing is easier than telling. Put one or two <b>examples</b> in your prompt and the model copies their length, tone, and layout. Choose them carefully: the model copies the mistakes in an example too.",
+    "key": "Guiding the model with examples is called few-shot prompting."
+   },
+   {
+    "h": "Ask for step-by-step thinking",
+    "once": {
+     "soru": "On a multi-step problem, what should you ask for so that mistakes are easier to catch?",
+     "secenekler": [
+      {
+       "yazi": "The steps written in order",
+       "dogru": true,
+       "neden": "The intermediate results become visible. The model builds each step on the last, and you can see where an error is."
+      },
+      {
+       "yazi": "Only the final result",
+       "neden": "A one-line answer hides the steps in between. If there is a mistake, you can't find where it is."
+      },
+      {
+       "yazi": "A faster answer",
+       "neden": "Asking for speed does not make the answer more accurate."
+      }
+     ]
+    },
+    "p": "On a multi-step problem, ask the model to write the solution <b>step by step</b>. As it writes each step, it builds the next one on it and makes fewer mistakes. You can also see which step went wrong.",
+    "key": "Newer models often do this on their own. Seeing the steps makes checking easier."
+   },
+   {
+    "h": "The first answer is a draft",
+    "p": "The first answer is usually a draft. Ask for changes in the same chat: \"Make it shorter,\" \"add an example to the second point.\" The model sees the earlier messages, so just say what is missing.",
+    "svg": "<svg viewBox='0 0 320 200'><rect x='20' y='20' width='84' height='34' rx='10' fill='var(--c1)' fill-opacity='0.2'/><text x='62' y='42' font-size='12' font-weight='700' fill='var(--ink)' text-anchor='middle'>Prompt</text><rect x='216' y='20' width='84' height='34' rx='10' fill='var(--panel)'/><text x='258' y='42' font-size='12' font-weight='700' fill='var(--ink)' text-anchor='middle'>Answer</text><rect x='118' y='140' width='84' height='34' rx='10' fill='var(--c4)' fill-opacity='0.25'/><text x='160' y='162' font-size='12' font-weight='700' fill='var(--ink)' text-anchor='middle'>Revision</text><line x1='108' y1='37' x2='204' y2='37' stroke='var(--ink)' stroke-width='1.5'/><path d='M212 37l-8-4v8z' fill='var(--ink)'/><line x1='250' y1='58' x2='206' y2='136' stroke='var(--ink)' stroke-width='1.5'/><path d='M202 143l1-9 7 4z' fill='var(--ink)'/><line x1='114' y1='136' x2='70' y2='60' stroke='var(--ink)' stroke-width='1.5'/><path d='M66 54l8 4-7 4z' fill='var(--ink)'/><text x='160' y='100' font-size='11' fill='var(--muted)' text-anchor='middle'>in the same chat</text></svg>",
+    "etk": {
+     "tur": "sirala",
+     "soru": "In what order do you get to a good answer? Put the steps in order.",
+     "ogeler": [
+      "Write the task",
+      "Add context and format",
+      "Read the answer",
+      "Say what is missing"
+     ]
+    }
+   },
+   {
+    "h": "What should you leave out?",
+    "once": {
+     "soru": "Which of these is unsafe to type into a chatbot?",
+     "secenekler": [
+      {
+       "yazi": "Your school account password",
+       "dogru": true,
+       "neden": "What you type goes to the company's servers and may be stored there. Passwords never belong in a prompt."
+      },
+      {
+       "yazi": "A physics question",
+       "neden": "A homework question holds no private information. Ask away."
+      },
+      {
+       "yazi": "A paragraph you wrote",
+       "neden": "Having your own writing edited is fine as long as it holds no private information."
+      }
+     ]
+    },
+    "p": "Everything you type goes to the servers of the company running the service and may be stored there. Leave out your password, ID number, address, and other people's private details. Remove names and numbers before sharing a text."
+   },
+   {
+    "h": "A good prompt doesn't guarantee truth",
+    "once": {
+     "soru": "You wrote an excellent prompt. Is a date the model gives you certain to be correct?",
+     "secenekler": [
+      {
+       "yazi": "No, it still needs checking",
+       "dogru": true,
+       "neden": "A good prompt makes the answer fit you. It does not stop the model from producing something likely but wrong."
+      },
+      {
+       "yazi": "Yes, a good prompt is enough",
+       "neden": "A prompt improves the format and focus of the answer. It does not guarantee the facts are right."
+      },
+      {
+       "yazi": "Only in long answers",
+       "neden": "Short answers can be wrong too. Length is not a measure of accuracy."
+      }
+     ]
+    },
+    "p": "A good prompt makes the answer fit you better, but it doesn't make it true. The model can still give wrong or made-up information. Check numbers, dates, and sources somewhere reliable. Whoever uses the answer is responsible for it."
+   },
+   {
+    "h": "Summary",
+    "p": "• A prompt is the text you write to the model. It is all the model sees.<br>• State the task with a verb, then add context and audience.<br>• Set the format, and give an example if needed.<br>• The first answer is a draft. Say what is missing and ask for a revision.<br>• Leave out private information and check important facts."
+   }
+  ],
+  "quiz": [
+   {
+    "q": "When a language model writes an answer, what does it know about your request?",
+    "o": [
+     "The topic you have in mind",
+     "What your teacher expects",
+     "The text written to it",
+     "Your grades at school"
+    ],
+    "a": 2,
+    "e": "The model sees only the text written to it. It fills in any missing details with its most likely guess.",
+    "y": [
+     "The model can't see what you are thinking. It guesses whatever you leave out.",
+     "It knows what your teacher expects only if you write it down.",
+     "",
+     "The model doesn't look at school records. It knows only what is written to it."
+    ]
+   },
+   {
+    "tur": "ayir",
+    "q": "Does each feature describe a strong prompt or a weak prompt?",
+    "gruplar": [
+     "Strong prompt",
+     "Weak prompt"
+    ],
+    "ogeler": [
+     [
+      "The task is stated with a verb",
+      0
+     ],
+     [
+      "The audience is unclear",
+      1
+     ],
+     [
+      "The answer format is given",
+      0
+     ],
+     [
+      "It is a single word",
+      1
+     ],
+     [
+      "It includes an example",
+      0
+     ],
+     [
+      "It includes a password",
+      1
+     ]
+    ],
+    "e": "A strong prompt has a task, a format, and an example when needed. If the audience is unclear or the prompt is one word, the model has to guess. Private information like passwords never goes in a prompt."
+   },
+   {
+    "tur": "eslestir",
+    "q": "Match each part of a prompt with its meaning.",
+    "ciftler": [
+     [
+      "Task",
+      "What you want the model to do"
+     ],
+     [
+      "Context",
+      "Background the model lacks"
+     ],
+     [
+      "Format",
+      "Length and layout of the answer"
+     ],
+     [
+      "Example",
+      "A sample to imitate"
+     ]
+    ],
+    "e": "The task says what to do, the context gives the background, and the format sets the layout of the answer. An example gives the model a sample to imitate."
+   },
+   {
+    "q": "Which prompt gets the most on-target answer from the model?",
+    "o": [
+     "The cell",
+     "Explain the cell",
+     "Explain the cell really well",
+     "Explain the cell in 4 points for 9th grade"
+    ],
+    "a": 3,
+    "e": "This prompt makes the task, the audience, and the format clear. In the others, the model has to guess those details.",
+    "y": [
+     "A single word is a topic, not a task.",
+     "There is a task, but the audience and format are unclear.",
+     "\"Really well\" gives the model no new information.",
+     ""
+    ]
+   }
+  ]
  }
 }

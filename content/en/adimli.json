@@ -22002,5 +22002,116 @@
    "At a low temperature the likeliest token is picked; at a high one the choice varies.",
    "Answers are picked by probability, so the same question can get different answers."
   ]
+ },
+ "istem-yazma": {
+  "id": "istem-yazma",
+  "ders": "yapay-zeka",
+  "konu": "istem-yazma",
+  "baslik": "How to write a good prompt",
+  "ozet": "Add an audience, context, a format, and an example to the same task. See for yourself how the model's answer changes.",
+  "adimlar": [
+   {
+    "baslik": "Prompt builder",
+    "metin": "The task stays the same: <b>Explain photosynthesis.</b> Turn on the switches to add parts to the prompt and watch how the model's answer changes.",
+    "sahne": {
+     "tur": "yz-istem"
+    },
+    "deger": {
+     "kitle": 0,
+     "baglam": 0,
+     "bicim": 0,
+     "ornek": 0
+    },
+    "kontroller": [
+     {
+      "ad": "kitle",
+      "etiket": "Who is it for?",
+      "min": 0,
+      "max": 1,
+      "tur": "anahtar"
+     },
+     {
+      "ad": "baglam",
+      "etiket": "Context",
+      "min": 0,
+      "max": 1,
+      "tur": "anahtar"
+     },
+     {
+      "ad": "bicim",
+      "etiket": "Format",
+      "min": 0,
+      "max": 1,
+      "tur": "anahtar"
+     },
+     {
+      "ad": "ornek",
+      "etiket": "Example",
+      "min": 0,
+      "max": 1,
+      "tur": "anahtar"
+     }
+    ],
+    "gorev": {
+     "tur": "kesfet",
+     "bulgular": [
+      {
+       "yazi": "Turn on <b>Who is it for?</b> and look at the level of the answer.",
+       "hedef": {
+        "kitle": [
+         1,
+         1
+        ]
+       },
+       "coz": [
+        {
+         "kitle": 1
+        }
+       ],
+       "tamam": "Once the model knew who it was talking to, it adjusted the level. With no audience, it writes for an average reader."
+      },
+      {
+       "yazi": "Turn on <b>Format</b>: what does the long paragraph turn into?",
+       "hedef": {
+        "bicim": [
+         1,
+         1
+        ]
+       },
+       "coz": [
+        {
+         "bicim": 1
+        }
+       ],
+       "tamam": "One sentence turned the long paragraph into five short points. If you don't state a format, the model picks the most common one."
+      },
+      {
+       "yazi": "Add all four parts: bring the fit to <b>100%</b>.",
+       "hedef": {
+        "uyum": [
+         100,
+         100
+        ]
+       },
+       "coz": [
+        {
+         "kitle": 1,
+         "baglam": 1,
+         "bicim": 1,
+         "ornek": 1
+        }
+       ],
+       "tamam": "The task never changed, but the answer now fits you exactly. Each part closed a gap the model had been forced to guess."
+      }
+     ]
+    },
+    "kart": 4
+   }
+  ],
+  "kapanis": [
+   "The model sees only what the prompt says and guesses the rest.",
+   "Audience, context, format, and example fit the answer to you.",
+   "Even when the task stays the same, every part of the prompt changes the answer."
+  ]
  }
 }
