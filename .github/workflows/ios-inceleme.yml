@@ -6,7 +6,7 @@ on:
     inputs:
       surum:
         description: "Sürüm adı (content/surumler.json'da notu olmalı)"
-        default: "1.2.1"
+        default: "1.5"
       build:
         description: "Build numarası (iOS TestFlight çalıştırma numarası)"
         required: true

@@ -2,8 +2,32 @@
   "_not": "Uygulamanın sürüm notları. Sayfa: /updates/ (İngilizce) ve /tr/guncellemeler/ (Türkçe), components/SurumNotlari.tsx. Yeni sürüm: listenin EN ÜSTÜNE bir öğe ekle. Yalnızca tek platforma çıkan sürümde 'yayin' içine yalnızca o platformu yaz. Mağazada yayına girdiği gün 'yayin' içine o platformun tarihini yaz (YYYY-AA-GG). Tarihi boş olan platform sayfada 'mağaza onayında' görünür. İki platformun da tarihi boşsa sürüm 'yakında' etiketiyle görünür. Maddeler tam cümleyle yazılır (docs/DOGAL-TURKCE.md).",
   "surumler": [
     {
+      "surum": "1.5",
+      "yayin": {
+        "ios": "",
+        "android": ""
+      },
+      "tr": {
+        "baslik": "Yapay Zeka dersine yeni konu: İyi bir istem nasıl yazılır?",
+        "maddeler": [
+          "Yapay Zeka dersine ikinci konuyu ekledik: İyi bir istem nasıl yazılır? İstem kurucuda aynı soruya parça ekleyip cevabın nasıl değiştiğini görebilirsin.",
+          "Küçük hataları düzelttik ve uygulamayı daha iyi hâle getirmek için kişisel bilgi içermeyen kullanım ölçümleri ekledik."
+        ]
+      },
+      "en": {
+        "baslik": "New AI lesson: How to write a good prompt",
+        "maddeler": [
+          "We added a second lesson to the AI subject: How to write a good prompt. In the prompt builder you add parts to the same question and watch the answer change.",
+          "We fixed small bugs and added anonymous usage measurements, with no personal information, to help us improve the app."
+        ]
+      }
+    },
+    {
       "surum": "1.4",
-      "yayin": { "ios": "", "android": "" },
+      "yayin": {
+        "ios": "2026-12-08",
+        "android": "2026-12-08"
+      },
       "tr": {
         "baslik": "Yeni ders: Yapay Zeka, yeni konu: Bağışıklık",
         "maddeler": [
@@ -29,7 +53,10 @@
     },
     {
       "surum": "1.3",
-      "yayin": { "ios": "2026-12-01", "android": "2026-12-01" },
+      "yayin": {
+        "ios": "2026-12-01",
+        "android": "2026-12-01"
+      },
       "tr": {
         "baslik": "Yeni konu: Gazlar ve kinetik teori",
         "maddeler": [
@@ -47,7 +74,10 @@
     },
     {
       "surum": "1.2.1",
-      "yayin": { "ios": "2026-11-30", "android": "2026-11-30" },
+      "yayin": {
+        "ios": "2026-11-30",
+        "android": "2026-11-30"
+      },
       "tr": {
         "baslik": "Günün sorusunda cevabın kaybolmuyor",
         "maddeler": [
@@ -65,7 +95,9 @@
     },
     {
       "surum": "1.2",
-      "yayin": { "ios": "2026-11-29" },
+      "yayin": {
+        "ios": "2026-11-29"
+      },
       "tr": {
         "baslik": "App Store'da İngilizce görünüyor",
         "maddeler": [
@@ -83,7 +115,10 @@
     },
     {
       "surum": "1.1.1",
-      "yayin": { "ios": "2026-11-25", "android": "2026-11-25" },
+      "yayin": {
+        "ios": "2026-11-25",
+        "android": "2026-11-25"
+      },
       "tr": {
         "baslik": "Google ile giriş düzeldi",
         "maddeler": [
@@ -103,7 +138,10 @@
     },
     {
       "surum": "1.1",
-      "yayin": { "ios": "2026-11-24", "android": "2026-11-24" },
+      "yayin": {
+        "ios": "2026-11-24",
+        "android": "2026-11-24"
+      },
       "tr": {
         "baslik": "ucler artık İngilizce de var",
         "maddeler": [
@@ -127,7 +165,10 @@
     },
     {
       "surum": "1.0",
-      "yayin": { "ios": "2026-11-24", "android": "2026-11-17" },
+      "yayin": {
+        "ios": "2026-11-24",
+        "android": "2026-11-17"
+      },
       "tr": {
         "baslik": "İlk sürüm",
         "maddeler": [
