@@ -17,7 +17,7 @@ import {
 import { asamalar, kartinAsamasi, sureDk } from "@/lib/asama";
 import { acik, bekledigi, GECME, seviyeHref, siradaki } from "@/lib/kilit";
 import { kaydet, PUAN } from "@/lib/puan";
-import { olay } from "@/lib/olay";
+import { olay, ortam } from "@/lib/olay";
 import { kartVideolari, sureYaz, type Video } from "@/lib/videolar";
 import { Icon } from "./icons";
 import { AnimatePresence, motion } from "motion/react";
@@ -155,7 +155,11 @@ export default function Lesson({
     yon.current = dir;
     setBildirim(null);
     if (akista && s.i === ilkOge + 1) ipucuGoruldu("akis");
-    if (s.q < 0 && s.a < 0) return asamaAc(prog[konuKey] ? 0 : yer ? yer.a : bitenA);
+    if (s.q < 0 && s.a < 0) {
+      // Yalnızca konuya ilk kez başlanırken (bitmiş ya da yarıda kalmış konu yeniden açılınca değil).
+      if (!prog[konuKey] && !yer && bitenA === 0) olay("konu_basla", { konu: konuKey, ortam: ortam() });
+      return asamaAc(prog[konuKey] ? 0 : yer ? yer.a : bitenA);
+    }
     if (s.ara) return asamaAc(s.a + 1);
     if (akista) {
       if (ogeler[s.i].tur === "kart") kaydet("kart", 1, PUAN.kart);
@@ -163,6 +167,7 @@ export default function Lesson({
       // Puan yalnızca aşama ilk kez bittiğinde; görev sayacı tekrarda da ilerler.
       const ilk = s.a === bitenA && asamaBitir(konuKey, s.a);
       kaydet("asama", 1, ilk ? PUAN.asama : 0);
+      if (ilk) olay("asama_bitti", { konu: konuKey, asama: s.a + 1, ortam: ortam() });
       ses("asama");
       return setS({ ...s, ara: true, odul: ilk ? PUAN.asama : 0 });
     }
@@ -170,6 +175,7 @@ export default function Lesson({
       if (s.q === nQuiz - 1) {
         const ilk = !prog[konuKey];
         kaydet("konu", 1, ilk ? PUAN.konu : 0);
+        if (ilk) olay("konu_bitti", { konu: konuKey, dogru: s.right, ortam: ortam() });
         ses("seviye");
         return setS({ ...s, q: s.q + 1, cevap: null, sonuc: null, odul: ilk ? PUAN.konu : 0 });
       }

@@ -36,7 +36,8 @@ Authentication → Sign In / Providers → **Apple** → Enable:
 Derin bağlantı ve Apple yetkisi uygulamanın içinde olduğu için iOS ve Android yeniden derlenmeli
 (Actions → iOS TestFlight / Android mağaza paketi).
 
-## Bilinen eksik
-Apple, Apple ile açılan hesap silinirken Apple jetonunun iptal edilmesini istiyor (kural 5.1.1(v)). Şu an hesap
-silinince Supabase'teki kullanıcı silinir ama Apple tarafındaki bağlantı kullanıcı Apple ayarlarından kaldırana kadar
-kalır. İncelemede sorun çıkarsa hesap-sil fonksiyonuna eklenecek.
+## Hesap silinince Apple bağlantısı
+Apple, Apple ile açılan hesap silinirken Apple jetonunun iptal edilmesini istiyor (kural 5.1.1(v)). Uygulama silmeden
+önce Apple'dan taze bir yetki kodu alır (`lib/bulut.ts` `hesabiSil`), `hesap-sil` fonksiyonu bu kodla jetonu iptal eder.
+Fonksiyonun çalışması için Supabase > Edge Functions > Secrets içinde `APPLE_P8`, `APPLE_KEY_ID` ve `APPLE_TEAM_ID`
+bulunmalıdır. Sırlar yoksa hesap yine silinir, yalnızca Apple tarafındaki bağlantı kalır.
